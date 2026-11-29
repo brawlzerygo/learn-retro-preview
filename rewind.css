@@ -155,3 +155,11 @@ html[data-rw=hub] .fmt .go .btn span{display:none}
   html:is([data-rw=edison],[data-rw=goat])[data-theme] .lmain td .cref{text-underline-offset:3px}
 }
 html:is([data-rw=edison],[data-rw=goat]) td button.cref{text-align:left}
+/* "Everything on the site" tiles show the card's art alone, never the frame or text (Zack, 2026-11-29). The square art
+   window (51,112 to 371,432 of the 421x614 scan) is sized to cover the cover column, whatever its shape. */
+html:is([data-rw=edison],[data-rw=goat]) .hsec{grid-template-columns:190px minmax(0,1fr);padding-top:10px}
+html:is([data-rw=edison],[data-rw=goat]) .hcover{position:relative;overflow:hidden;container-type:size;min-height:190px;background-size:0 0}
+html:is([data-rw=edison],[data-rw=goat]) .hcover::before{content:"";position:absolute;left:50%;top:50%;width:100cqmax;height:100cqmax;transform:translate(-50%,-50%);
+  background-image:inherit;background-repeat:no-repeat;background-size:133% auto;background-position:50.5% 38.2%}
+@media (max-width:640px){html:is([data-rw=edison],[data-rw=goat]) .hsec{grid-template-columns:104px minmax(0,1fr)}
+  html:is([data-rw=edison],[data-rw=goat]) .hcover{align-self:center;width:92px;height:92px;min-height:0;margin-left:12px;border-radius:6px}}
