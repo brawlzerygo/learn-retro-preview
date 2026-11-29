@@ -178,11 +178,11 @@ html:is([data-rw=edison],[data-rw=goat]):not([data-rw-home]) #app:not(:has(.aren
 html[data-rw] .arena{--you:#ff6a1f;--opp:#5aa8ff;--cream:#efe3cf;--slab:#14151a;--hud:"Barlow Condensed","Space Grotesk",sans-serif;
   --gold:#ff6a1f;--gold-soft:rgba(239,227,207,.22);--ink-a:#f6eee2;--panel:rgba(20,21,26,.94);
   background:radial-gradient(ellipse at 50% 42%,rgba(226,120,60,.22),transparent 62%),repeating-linear-gradient(90deg,#3a2318 0 92px,#2f1c13 92px 94px,#36211a 94px 188px,#2a1911 188px 190px);color:var(--ink-a)}
-html[data-rw] .arena .astage{padding-top:8px}
+html[data-rw] .arena .astage{padding-top:0}
 /* the deck slab and the two rings round it */
 html[data-rw] .arena .amat{border-radius:16px;border:1px solid rgba(239,227,207,.35);
   background:radial-gradient(ellipse at 50% 50%,rgba(255,236,214,.05),rgba(0,0,0,.35) 100%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .94  0 0 0 0 .86  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),#1a1411;
-  box-shadow:0 0 0 5px #1a1411,0 0 0 7px #3a2d26,0 0 0 12px rgba(26,18,14,.85),0 0 0 14px rgba(239,227,207,.45),0 0 0 18px rgba(122,52,26,.75),0 0 0 20px rgba(255,91,31,.5),0 26px 60px 20px rgba(0,0,0,.5);margin:12px 0 6px}
+  box-shadow:0 0 0 5px #1a1411,0 0 0 7px #3a2d26,0 0 0 12px rgba(26,18,14,.85),0 0 0 14px rgba(239,227,207,.45),0 0 0 18px rgba(122,52,26,.75),0 0 0 20px rgba(255,91,31,.5),0 26px 60px 20px rgba(0,0,0,.5);margin:4px 0 0}
 html[data-rw] .arena .ahalf.opp{filter:none}
 /* zones: cream outlines with a tape-label tab at one corner */
 html[data-rw] .arena .arow .zone{border:1.5px solid rgba(239,227,207,.55);border-radius:4px;background:rgba(0,0,0,.22);box-shadow:none}
@@ -199,12 +199,12 @@ html[data-rw] .arena .pzicon{color:rgba(239,227,207,.28)}
 html[data-rw] .arena .pcount{font:italic 800 13px/1.5 var(--hud);text-transform:uppercase;letter-spacing:.04em;background:var(--you);color:#1a0d06;border:0;border-radius:2px;padding:0 9px;transform:translate(-50%,50%) skewX(-8deg)}
 html[data-rw] .arena .ahalf.opp .pcount{background:var(--opp);color:#06121f}
 /* the tape window across the middle: two reels, and the status on the tape between them */
-html[data-rw] .arena .astrip{min-height:46px;margin:10px 0;width:100%;border-radius:99px;background:#0d0a09;border:1.5px solid rgba(239,227,207,.5)}
-html[data-rw] .arena .astrip::before,html[data-rw] .arena .astrip::after{content:"";position:absolute;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;opacity:1;
+html[data-rw] .arena .astrip{min-height:36px;margin:5px 0;width:100%;border-radius:99px;background:#0d0a09;border:1.5px solid rgba(239,227,207,.5)}
+html[data-rw] .arena .astrip::before,html[data-rw] .arena .astrip::after{content:"";position:absolute;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;opacity:1;
   background:radial-gradient(circle,#0d0a09 0 4px,var(--cream) 4px 6px,transparent 6px),repeating-conic-gradient(#2b221d 0 30deg,#6b5c4f 30deg 60deg);box-shadow:0 0 0 2px rgba(239,227,207,.55)}
 html[data-rw] .arena .astrip::before{left:7%;right:auto}
-html[data-rw] .arena .astrip::after{right:7%;left:auto;height:32px;top:50%}
-html[data-rw] .arena .phase{font:italic 800 17px/1.15 var(--hud);text-transform:uppercase;letter-spacing:.05em;background:var(--slab);color:var(--ink-a);border:0;border-radius:3px;padding:6px 18px;transform:skewX(-8deg);box-shadow:inset 0 -3px 0 var(--you);max-width:68%;text-align:center}
+html[data-rw] .arena .astrip::after{right:7%;left:auto;top:50%}
+html[data-rw] .arena .phase{font:italic 800 17px/1.15 var(--hud);text-transform:uppercase;letter-spacing:.05em;background:var(--slab);color:var(--ink-a);border:0;border-radius:3px;padding:3px 18px;transform:skewX(-8deg);box-shadow:inset 0 -3px 0 var(--you);max-width:68%;text-align:center}
 html[data-rw] .arena .phase::before{content:"◀◀";color:var(--you);margin-right:10px;font-size:.75em}
 html[data-rw] .arena .astrip .phase.hint{box-shadow:inset 0 -3px 0 #ffd77a;color:#ffe7a6}
 /* HUD: slanted dark slabs */
