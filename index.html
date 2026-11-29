@@ -28,16 +28,12 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
 a{color:inherit}
 
-/* Stage: warm glow, a faint playmat grid, rising motes (canvas) */
+/* Stage: warm glow, the day's three monsters (bg-monsters.js), rising motes (canvas) */
 .stage{position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
     radial-gradient(900px 520px at 78% 18%,rgba(226,96,42,.20),transparent 70%),
     radial-gradient(760px 480px at 12% 70%,rgba(160,120,80,.12),transparent 70%),
     linear-gradient(180deg,var(--bg-2),var(--bg) 60%)}
-.stage::before{content:"";position:absolute;inset:0;opacity:.5;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:64px 64px;
-  -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 70%)}
 #motes{position:absolute;inset:0;width:100%;height:100%}
 
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
@@ -59,7 +55,6 @@ h1 .glow{background:linear-gradient(100deg,#ffd7a8 0%,var(--accent) 45%,#ffb36b 
 .fmt.play{animation-delay:.4s}
 a.fmt.play:hover,a.fmt.play:focus-visible{border-color:rgba(245,158,11,.7);box-shadow:0 24px 60px -20px rgba(245,158,11,.45),0 0 0 1px rgba(245,158,11,.25) inset}
 .fmt.play::after{background:radial-gradient(600px 300px at var(--mx,50%) var(--my,0%),rgba(245,158,11,.18),transparent 60%)}
-.play .chip.live{color:#ffe6b3;border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.14)}
 .play li::before{background:#f59e0b}
 .play .btn{background:linear-gradient(180deg,#f7b02e,#d97706);color:#1c1208;box-shadow:0 8px 20px -8px rgba(245,158,11,.8)}
 .play .btn span{transition:transform .25s}
@@ -100,7 +95,6 @@ a.fmt:hover .fan.ready .card:nth-child(3){transform:translateY(-22px) scale(1.06
 /* Goat: open since 2026-11-23 (Zack: "remove coming soon from goat so it looks active"), in its green accent */
 a.fmt.goat:hover,a.fmt.goat:focus-visible{border-color:rgba(34,160,84,.7);box-shadow:0 24px 60px -20px rgba(34,160,84,.45),0 0 0 1px rgba(34,160,84,.25) inset}
 .fmt.goat::after{background:radial-gradient(600px 300px at var(--mx,50%) var(--my,0%),rgba(34,160,84,.18),transparent 60%)}
-.goat .chip.live{color:#c9f2d6;border-color:rgba(34,160,84,.55);background:rgba(34,160,84,.14)}
 .goat li::before{background:#22a054}
 .stamp{white-space:nowrap;position:absolute;left:50%;top:40%;z-index:5;transform:translate(-50%,-50%) rotate(-9deg);font-family:var(--label);font-weight:bold;font-size:15px;letter-spacing:.16em;text-transform:uppercase;
   color:#ffe2c4;border:2px solid rgba(255,226,196,.75);border-radius:8px;padding:8px 16px;background:rgba(22,17,14,.72);backdrop-filter:blur(3px);
@@ -109,9 +103,10 @@ a.fmt.goat:hover,a.fmt.goat:focus-visible{border-color:rgba(34,160,84,.7);box-sh
 .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fmt h2{font-size:32px;line-height:1.1;margin:0;letter-spacing:-.015em}
 .chip{font-family:var(--label);font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 10px;border:1px solid var(--line);color:var(--muted)}
-.chip.live{color:#ffd8bd;border-color:rgba(226,96,42,.55);background:rgba(226,96,42,.14)}
-.chip.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#4ade80;margin-right:6px;vertical-align:1px;box-shadow:0 0 8px #4ade80}
 .fmt p{margin:6px 0 0;color:var(--muted)}
+/* plain format descriptor under the title (Zack, 2026-11-27) */
+.fmt p.sub{margin:4px 0 0;font-family:var(--label);font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:#ffd8bd}
+.goat p.sub{color:#c9f2d6}
 .fmt ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
 .fmt li{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15.5px}
 .fmt li::before{content:"";flex:none;width:8px;height:8px;margin-top:8px;border-radius:2px;transform:rotate(45deg);background:var(--accent)}
@@ -174,6 +169,7 @@ header .wrap{position:relative}
 }
 </style>
 <script src="/consent.js" defer></script>
+<script src="/bg-monsters.js?v=1" defer></script>
 <script src="/announce.js" defer></script>
 </head>
 <body>
@@ -195,8 +191,9 @@ header .wrap{position:relative}
         <div class="card"><img src="img/73915051.webp" alt="Scapegoat" width="421" height="614"></div>
         <div class="card"><img src="img/63519819.webp" alt="Thousand-Eyes Restrict" width="421" height="614"></div>
       </div>
-      <div class="meta"><h2>Goat</h2><span class="chip">April 2005</span><span class="chip live">Open now</span></div>
-      <p>Yu-Gi-Oh! as it was in the summer of 2005.</p>
+      <div class="meta"><h2>Goat</h2><span class="chip">April 2005</span></div>
+      <p class="sub">Original Yu-Gi-Oh!</p>
+      <p>Yu-Gi-Oh! from its early years, with the iconic cards from the first sets ever printed.</p>
       <ul>
         <li>A full course, from your first summon to a tournament deck</li>
         <li>Every Goat-legal card, the banlist and the top decks</li>
@@ -212,8 +209,9 @@ header .wrap{position:relative}
         <div class="card"><img src="img/50321796.webp" alt="Brionac, Dragon of the Ice Barrier" width="421" height="614"></div>
         <div class="card"><img src="img/65192027.webp" alt="Dark Armed Dragon" width="421" height="614"></div>
       </div>
-      <div class="meta"><h2>Edison</h2><span class="chip">April 2010</span><span class="chip live">Open now</span></div>
-      <p>Yu-Gi-Oh! as it was in April 2010.</p>
+      <div class="meta"><h2>Edison</h2><span class="chip">April 2010</span></div>
+      <p class="sub">Synchro Origins</p>
+      <p>Yu-Gi-Oh! in the early Synchro era, with the first Synchro monsters and the Extra Deck.</p>
       <ul>
         <li>A full course, from your first summon to a tournament deck</li>
         <li>Every card, ruling and deck in one place</li>
@@ -229,7 +227,7 @@ header .wrap{position:relative}
         <div class="card"><img src="img/44508094.webp" alt="Stardust Dragon" width="421" height="614"></div>
         <div class="card"><img src="img/9596126.webp" alt="Chaos Sorcerer" width="421" height="614"></div>
       </div>
-      <div class="meta"><h2>Play</h2><span class="chip">Goat &amp; Edison</span><span class="chip live">New</span></div>
+      <div class="meta"><h2>Play</h2><span class="chip">Goat &amp; Edison</span></div>
       <p>Duel the computer, free in your browser.</p>
       <ul>
         <li>Every Goat and Edison deck, or build your own</li>
