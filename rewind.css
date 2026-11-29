@@ -163,3 +163,9 @@ html:is([data-rw=edison],[data-rw=goat]) .hcover::before{content:"";position:abs
   background-image:inherit;background-repeat:no-repeat;background-size:133% auto;background-position:50.5% 38.2%}
 @media (max-width:640px){html:is([data-rw=edison],[data-rw=goat]) .hsec{grid-template-columns:104px minmax(0,1fr)}
   html:is([data-rw=edison],[data-rw=goat]) .hcover{align-self:center;width:92px;height:92px;min-height:0;margin-left:12px;border-radius:6px}}
+/* Reading pages (Zack, 2026-11-29: text was hard to read over the monsters): the page's content sits on a solid cream
+   sheet, so the monsters show around it, never behind the words. Home pages and the practice board keep the open view. */
+html:is([data-rw=edison],[data-rw=goat]):not([data-rw-home]) #app:not(:has(.arena)){background:#fdf9f1;border:1px solid var(--line);border-radius:12px;margin-top:18px;margin-bottom:18px;padding:24px 28px 56px;max-width:1220px;box-shadow:0 24px 48px -36px rgba(43,28,12,.5)}
+@media (max-width:1260px){html:is([data-rw=edison],[data-rw=goat]):not([data-rw-home]) #app:not(:has(.arena)){margin-left:10px;margin-right:10px}}
+@media (max-width:640px){html:is([data-rw=edison],[data-rw=goat]):not([data-rw-home]) #app:not(:has(.arena)){margin:8px 6px;padding:16px 12px 40px;background:rgba(253,249,241,.96)}
+  html:is([data-rw=edison],[data-rw=goat]) .lesson-foot{margin:0 -12px}}
