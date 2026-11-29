@@ -111,13 +111,19 @@
   var fade = 'radial-gradient(circle closest-side,#000 28%,rgba(0,0,0,.75) 71%,transparent)';
   var css = '.lrm{position:absolute;top:80px;width:clamp(170px,44vw,640px);aspect-ratio:1;overflow:hidden;' +
     'transform:translateX(-50%);-webkit-mask-image:' + fade + ';mask-image:' + fade + '}' +
-    '.lrm img{position:absolute;width:131.56%;max-width:none;height:auto;left:-15.94%;top:-35%}';
+    '.lrm img{position:absolute;width:131.56%;max-width:none;height:auto;left:-15.94%;top:-35%}' +
+    '.lrm0{left:17%}.lrm1{left:50%}.lrm2{left:83%}';
   css += format === 'hub'
     ? '.stage .lrm{top:40px;opacity:.22;mix-blend-mode:screen;filter:sepia(.35) saturate(1.15)}'
     : '.lrbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:' +
       'radial-gradient(900px 560px at 85% 8%,rgba(' + glow + ',.20),transparent 70%),' +
       'radial-gradient(800px 520px at 5% 85%,rgba(' + glow + ',.13),transparent 70%),var(--bg,#fbfaf7)}' +
       '.lrbg .lrm{opacity:.2;mix-blend-mode:multiply}@media print{.lrbg{display:none}}';
+  // Phones and upright tablets (Zack, 2026-11-29: they fill the whole screen; two, since three looked awkward): one
+  // large monster in the top half and one in the bottom half; tablets step them left, right.
+  css += '@media (orientation:portrait),(max-width:760px){div>.lrm{width:min(112%,52vh);height:auto;left:50%}' +
+    'div>.lrm.lrm0{top:7%}div>.lrm.lrm1{top:auto;bottom:0}div>.lrm.lrm2{display:none}}' +
+    '@media (orientation:portrait) and (min-width:601px){div>.lrm.lrm0{left:38%}div>.lrm.lrm1{left:62%}}';
   var style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
@@ -131,8 +137,7 @@
   }
   today.forEach(function (src, i) {
     var m = document.createElement('div'), img = new Image();
-    m.className = 'lrm';
-    m.style.left = [17, 50, 83][i] + '%';
+    m.className = 'lrm lrm' + i;
     img.alt = '';
     img.decoding = 'async';
     img.onerror = function () { m.remove(); };
