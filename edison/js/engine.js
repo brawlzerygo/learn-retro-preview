@@ -1460,6 +1460,9 @@ function ssLimited(g, a) {   // a summoning condition stops this Special Summon 
   if (k.zones.includes(c.zone)) return true;
   const own = ssOwnWay(g, c, a, k);
   if (k.nomi) return !own;
+  // an Extra Deck or Ritual Monster's own effect is not its own way back: only a proper summon first (R-1006, 2026-11-30: Stardust Dragon
+  // Special Summoned by Starlight Road revived itself; Starlight Road ruling: "it can't be Summoned again by any means")
+  if (dead && !k.first && (isExtraD(d) || d.k === 'ritual')) return !c.proper && !(a.proc || a.proper || (k.how && a.how === k.how));
   if (dead && (k.first || isExtraD(d) || d.k === 'ritual')) return !own && !c.proper;
   if (k.first) return !own;
   return false;
@@ -3150,7 +3153,7 @@ const SCRIPTS = {
       cost: function* (g, c, p, L) { L.data.L = g.chain[g.chain.length - 1]; move(g, c, 'gy', { reason: 'cost' }); L.data.at = c.moved; },
       res: function* (g, c, p, L) { L.data.L.negBy = p; negate(g, L.data.L, true); if (c.zone === 'gy' && c.moved === L.data.at) { (g.stardust || (g.stardust = {}))[c.u] = { t: g.turnNo, at: c.moved }; if (g.phase === 'end') emit(g, { type: 'stardustEnd', c }); } } },   // used during the End Phase: it can return again in that End Phase (ruling 11)
     { type: 'trig', loc: 'gy', tags: { ss: 1 }, on: (g, ev, c) => ((ev.type === 'phase' && ev.ph === 'end') || (ev.type === 'stardustEnd' && ev.c === c)) && g.stardust && g.stardust[c.u] && g.stardust[c.u].t === g.turnNo && g.stardust[c.u].at === c.moved,
-      cond: (g, c, p) => freeM(g, p) >= 0, res: function* (g, c, p) { if (c.zone === 'gy') ss(g, p, c); } }] },
+      cond: (g, c, p) => canSS(g, p, c, { src: c }), res: function* (g, c, p) { if (c.zone === 'gy') ss(g, p, c); } }] },   // canSS: not when it was never properly summoned (R-1006)
   'Thought Ruler Archfiend': { effs: [
     { type: 'trig', mand: true, on: (g, ev, c) => battleKill(ev, c), res: function* (g, c, p, L) { gain(g, p, baseAtk(L.ev.c)); } },
     { type: 'quick', ds: true, label: 'Pay 1000 to negate', cond: (g, c, p, x) => spellTrapAct(x.top) && x.top.t.length === 1 && isMon(x.top.t[0]) && race(x.top.t[0]) === 'Psychic' && canPay(g, p, 1000),

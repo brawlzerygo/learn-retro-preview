@@ -5,7 +5,8 @@
    - GA only ever loads on the live sites (learnretro.com and play.learnretro.com), never on a preview or a local copy.
    - A saved choice always wins: cookie lr_consent on .learnretro.com, "yes" or "no", a year. One choice covers the sites
      and the game. An older per-site localStorage choice ("lr:consent") is moved into the cookie once.
-   - No saved choice and Global Privacy Control on: treated as opted out, no banner.
+   - No saved choice and Global Privacy Control (or the older Do Not Track) on: the banner asks first, as in the EU,
+     and nothing is counted until Accept (Zack, 2026-11-29).
    - No saved choice: the learn-retro-report Worker's GET /where gives the visitor's country. In the EU and EEA, the UK
      and Switzerland a banner asks first and nothing is counted until Accept. Everywhere else GA loads at once with no
      banner, and nothing is saved, so the region is checked again on the next visit. If /where fails, takes longer
@@ -131,7 +132,7 @@
     if (!box) return;
     addCSS();
     if (!decided) { box.innerHTML = '<p class="lcs-note">Checking your cookie setting...</p>'; return; }
-    var note = why === 'gpc' ? 'Your browser sends Global Privacy Control, so analytics stay off unless you turn them on here.'
+    var note = why === 'gpc' ? 'Your browser asks sites not to track you, so nothing is counted unless you turn analytics on.'
       : why === 'ask' ? 'You haven\'t chosen yet. Nothing is counted until you turn analytics on.'
       : why === 'auto' ? 'On by default where you are.'
       : 'This is your saved choice.';
@@ -174,7 +175,7 @@
     var c = get();
     if (c === 'yes') return decide('on', 'choice');
     if (c === 'no') return decide('off', 'choice');
-    if (navigator.globalPrivacyControl === true) return decide('off', 'gpc');
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return decide('ask', 'gpc');
     paint();
     where(function (country) {
       if (!country || country === 'XX' || ASK.indexOf(country) > -1) decide('ask', 'ask');
