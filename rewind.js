@@ -47,7 +47,7 @@
     if (hero && !document.querySelector('.rw-eye')) {
       var eye = document.createElement('div');
       eye.className = 'rw-eye';
-      eye.textContent = '◀◀ Rewind to 2005 and 2010';
+      eye.textContent = '◀◀ Rewind to classic Yu-Gi-Oh!';
       hero.parentNode.insertBefore(eye, hero);
     }
     hubHeader();
