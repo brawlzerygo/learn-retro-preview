@@ -132,7 +132,8 @@
     if (!box) return;
     addCSS();
     if (!decided) { box.innerHTML = '<p class="lcs-note">Checking your cookie setting...</p>'; return; }
-    var note = why === 'gpc' ? 'Your browser asks sites not to track you, so nothing is counted unless you turn analytics on.'
+    var note = why === 'preview' ? 'This is a preview or test copy, where analytics never run.'
+      : why === 'gpc' ? 'Your browser asks sites not to track you, so nothing is counted unless you turn analytics on.'
       : why === 'ask' ? 'You haven\'t chosen yet. Nothing is counted until you turn analytics on.'
       : why === 'auto' ? 'On by default where you are.'
       : 'This is your saved choice.';
@@ -172,6 +173,9 @@
   }
   function start() {
     footerLinks();
+    // Previews and local copies never load GA, so they never show the banner either (2026-11-30, the game's preview
+    // showed it). lrConsent.open() still opens it there for testing.
+    if (!LIVE) { decided = true; on = false; why = 'preview'; paint(); return; }
     var c = get();
     if (c === 'yes') return decide('on', 'choice');
     if (c === 'no') return decide('off', 'choice');
