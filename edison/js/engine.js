@@ -2555,12 +2555,19 @@ function* turn(g) {
   for (const c of fieldMons(g)) { c.attacks = 0; c.posChanged = false; c.declared = false; c.negAtk = 0; }
   log(g, `— Turn ${g.turnNo}: ${PN(g, tp)} —`);
   g.phase = 'draw'; beginOp(g); draw(g, tp, 1, { normal: true }); yield* processTriggers(g);
+  // Draw Phase window (a player's report, Facebook 2026-11-29: Trap Dustshoot could not be activated in the Draw Phase): the same as the Standby one,
+  // its own flag so duels saved with only the Standby window replay as played (cfg.drawWin, play/js/worker.js; guard PH2).
+  if (g.cfg.drawWin) yield* openWindow(g, 1 - tp, { text: 'Draw Phase. Activate a card or effect?' });
   g.phase = 'standby'; beginOp(g);
   g.rules = g.rules.filter(r => r.sbOf !== tp);   // "until your next Standby Phase"
   // Gold Sarcophagus: the card comes to the hand in the activator's second Standby Phase
   for (const gs of g.goldSarc.filter(x => x.p === tp)) { gs.n++; if (gs.n >= 2 && gs.c.zone === 'ban') { move(g, gs.c, 'hand', { reason: 'effect' }); log(g, `${PN(g, tp)} added ${name(gs.c)} to the hand (Gold Sarcophagus).`); gs.done = true; } }
   g.goldSarc = g.goldSarc.filter(x => !x.done);
   emit(g, { type: 'phase', ph: 'standby', tp }); yield* processTriggers(g);
+  // Both players may activate cards in the Standby Phase (Trap Dustshoot, MST, Call of the Haunted in the opponent's Standby Phase;
+  // a player 2026-11-29, Zack: "yes add it"). openWindow only asks a player who has something to activate, so most turns show
+  // no prompt. Asked in the play game (cfg.standbyWin, set with askPos in play/js/worker.js); scripted tests keep the old flow (guard PH1).
+  if (g.cfg.standbyWin) yield* openWindow(g, 1 - tp, { text: 'Standby Phase. Activate a card or effect?' });
   g.bpCount = 0; g.phase = 'main1'; g.mainStart = true; yield* mainPhase(g);
   while (g.goBattle) { g.goBattle = false; if (g.bpCount) for (const c of fieldMons(g)) { c.attacks = 0; c.declared = false; c.negAtk = 0; } g.bpCount++;
     yield* battlePhase(g); g.phase = 'main2'; g.mainStart = false; yield* mainPhase(g); }
@@ -3596,7 +3603,8 @@ E.lib.umiOn = g => allField(g).some(x => faceUp(x) && isUmi(x)) || (![0, 1].some
 const ROOM_RE = /(?:place|put|placing)[^.]*Spell Counters?[^.]*on (?:this card|it)\b/i;
 E.lib.spellRoom = (g, c) => { if (!c || !faceUp(c) || (isMon(c) && c.zone === 'm' && negd(g, c))) return false; const d = D(c), t = `${d.ps || ''} ${d.tx || ''}`;
   if (!ROOM_RE.test(t)) return false; const m = t.match(/\(max(?:imum)?\.?\s*(\d+)\)|maximum (?:of )?(\d+)/i); return !m || ctr(c, 'spell') < +(m[1] || m[2]); };
-E.lib.heldByBattle = heldByBattle; E.lib.isNormalMon = isNormalMon; E.lib.isNonTokenNormal = c => isNormalMon(c) && D(c).k !== 'token';   // "(except Tokens)" texts E.lib.protectedST = protectedST;
+E.lib.heldByBattle = heldByBattle; E.lib.isNormalMon = isNormalMon; E.lib.isNonTokenNormal = c => isNormalMon(c) && D(c).k !== 'token';   // "(except Tokens)" texts
+E.lib.protectedST = protectedST;
 // actsThisTurn(g, f): the activations this turn ({p, n: name, k: kind, card: a card activation, u, L}); a negated activation counts unless f says
 E.lib.actsThisTurn = (g, f = () => true) => (g.acts || []).filter(e => e.turn === g.turnNo && f(e));
 // the original ATK/DEF of a monster now, or as it was on the field when it left it (Gladiator Beast Gaiodiaz, Guardian Angel Joan)
