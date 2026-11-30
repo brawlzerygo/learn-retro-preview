@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script src="/preview-gate.js?v=1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Synchro Summoning Works in Yu-Gi-Oh! Edison Format | Learn Retro</title>
+<meta name="description" content="A beginner's guide to Synchro Summoning in Yu-Gi-Oh! Edison format: what a Tuner is, how the Level math works, and what happens when a summon gets stopped.">
+<link rel="canonical" href="https://learnretro.com/blog/how-synchro-summoning-works/"><link rel="alternate" type="application/rss+xml" title="The Learn Retro blog" href="/blog/feed.xml">
+<meta property="og:type" content="article"><meta property="og:title" content="How Synchro Summoning Works in Yu-Gi-Oh! Edison Format | Learn Retro"><meta property="og:description" content="A beginner's guide to Synchro Summoning in Yu-Gi-Oh! Edison format: what a Tuner is, how the Level math works, and what happens when a summon gets stopped."><meta property="og:url" content="https://learnretro.com/blog/how-synchro-summoning-works/">
+<meta property="og:image" content="https://learnretro.com/blog/how-synchro-summoning-works/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://learnretro.com/blog/how-synchro-summoning-works/og.jpg">
+<meta name="theme-color" content="#16110e">
+<link rel="icon" href="/img/icon-d3-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/img/icon-d3-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="/blog/blog.css?v=3">
+<link rel="stylesheet" href="/rewind.css?v=3">
+<script src="/rewind.js?v=3"></script>
+<script src="/consent.js" defer></script>
+<script src="/announce.js" defer></script>
+</head>
+<body>
+<a href="https://learnretro.com/" title="This is the preview site. Open the live site." style="position:fixed;right:12px;bottom:12px;z-index:9999;background:#c2410c;color:#fff;font:700 12px/1 Verdana,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border-radius:6px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">Preview</a>
+<header><div class="wrap"><a class="brand" href="/"><img class="blogo" src="/img/icon-t3-512.png" alt="" width="32" height="32">Learn<em>Retro</em></a><nav><a href="/">Formats</a><a href="/blog/">Blog</a><a href="/goat/">Goat</a><a href="/edison/">Edison</a><a class="soc" href="https://www.youtube.com/@LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on YouTube" title="YouTube"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="currentColor"/><path d="M10 8.8v6.4l5.6-3.2z" fill="var(--soc-bg,#fff)"/></svg></a><a class="soc" href="https://www.instagram.com/learnretroygo/" target="_blank" rel="noopener" aria-label="Learn Retro on Instagram" title="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a></nav></div></header>
+<main class="wrap">
+<article class="post">
+<p class="crumbs"><a href="/blog/">Blog</a></p>
+<h1>How Synchro Summoning Works in Yu-Gi-Oh! Edison Format</h1>
+<p class="date"><time datetime="2026-11-30">November 30, 2026</time></p>
+<div class="pfan n3" aria-hidden="true"><img src="/edison/img/73580471.webp" alt="" width="421" height="614" style="--i:0" loading="eager"><img src="/edison/img/33420078.webp" alt="" width="421" height="614" style="--i:1" loading="eager"><img src="/edison/img/70095154.webp" alt="" width="421" height="614" style="--i:2" loading="eager"></div>
+<p>Synchro Summoning is the move that defines Edison format. You take small monsters already on your field and turn them into one bigger monster from your Extra Deck. It looks complicated the first time, but it comes down to one recipe and some simple addition.</p>
+<h2 id="the-recipe-on-the-card">The recipe on the card</h2>
+<p>Every Synchro Monster lists its materials at the top of its text. Most of them say the same thing: <strong>1 Tuner + 1 or more non-Tuner monsters</strong>.</p>
+<h3 id="the-tuner">The Tuner</h3>
+<p>A Tuner is a monster with the word &quot;Tuner&quot; on its type line. <strong><a href="/edison/cards/plaguespreader-zombie/">Plaguespreader Zombie</a></strong>, for example, is a Level 2 Zombie Tuner. You always use exactly one Tuner. Two Tuners and nothing else can't make a Synchro.</p>
+<h3 id="the-non-tuners">The non-Tuners</h3>
+<p>A non-Tuner is any monster that isn't a Tuner. That covers most monsters in the game. You can use one non-Tuner or several, as long as the Levels work out.</p>
+<h2 id="the-level-math">The Level math</h2>
+<p>Add up the Levels of every monster you use. The total has to match the Synchro Monster's Level exactly. Close isn't good enough.</p>
+<ul><li>A Level 2 Tuner and a Level 5 monster make 7.</li><li>A Level 3 Tuner and a Level 5 monster make 8.</li><li>A Level 2 Tuner and two Level 3 monsters make 8.</li></ul>
+<h2 id="one-summon-step-by-step">One summon, step by step</h2>
+<p>Say you control Plaguespreader Zombie (Level 2) and <strong><a href="/edison/cards/cyber-dragon/">Cyber Dragon</a></strong> (Level 5), and your Extra Deck holds <strong><a href="/edison/cards/black-rose-dragon/">Black Rose Dragon</a></strong> (Level 7).</p>
+<ol><li><strong>Check the recipe.</strong> One Tuner, one non-Tuner. Good.</li><li><strong>Check the math.</strong> 2 + 5 = 7, the same as Black Rose. Good.</li><li><strong>Announce it</strong> in your Main Phase and send both monsters to the Graveyard.</li><li><strong>Place Black Rose Dragon</strong> from your Extra Deck face-up, in Attack or Defense Position.</li><li><strong>Use its effect if you want.</strong> Its text says that when it is Synchro Summoned, you can destroy all cards on the field.</li></ol>
+<h2 id="the-rules-that-trip-up-beginners">The rules that trip up beginners</h2>
+<ul><li><strong>Main Phase only</strong>, unless a card says otherwise.</li><li><strong>Face-up monsters you control only.</strong> A face-down monster or a card in your hand can't be material.</li><li><strong>It doesn't use your Normal Summon.</strong> You can Normal Summon a Tuner and Synchro Summon with it in the same turn.</li><li><strong>It is a Special Summon</strong>, so cards that stop Special Summons can stop it.</li><li><strong>Some Synchros ask for more.</strong> Mist Wurm needs two or more non-Tuners, and Dark End Dragon needs its non-Tuners to be DARK.</li><li><strong>Some Tuners have limits.</strong> <strong>Debris Dragon</strong> can only be material for a Dragon Synchro, and the other materials can't be Level 4. <strong>Quickdraw Synchron</strong> can only be material for a monster that lists a &quot;Synchron&quot; Tuner.</li></ul>
+<h2 id="when-a-synchro-summon-fails">When a Synchro Summon fails</h2>
+<p>Your opponent can answer a Synchro at two moments.</p>
+<h3 id="while-it-is-being-summoned">While it is being summoned</h3>
+<p>Some cards negate the summon itself. <strong>Solemn Judgment</strong> costs half your Life Points, and <strong>Royal Oppression</strong> lets either player pay 800 Life Points to negate a Special Summon. Of the 55 deck lists on this site, 40 run Solemn Judgment and 21 run Royal Oppression (we counted a deck if it runs the card in its Main or Side Deck).</p>
+<p>When the summon is negated, you lose a lot:</p>
+<ul><li>The materials are already in your Graveyard and stay there.</li><li>The Synchro is destroyed and goes to the Graveyard.</li><li>It was never properly summoned, so another card can't bring it back from the Graveyard later.</li><li>Effects that happen &quot;when Synchro Summoned&quot;, like Black Rose's, never start.</li></ul>
+<h3 id="right-after-it-lands">Right after it lands</h3>
+<p>Other cards let the monster arrive, then remove it. <strong>Bottomless Trap Hole</strong> destroys and banishes a monster with 1500 or more ATK when it is summoned, and 36 of the 55 lists run it. Because the Synchro did land, an effect it already started can still resolve. If Black Rose's wipe is on the Chain and your opponent answers with Bottomless, the dragon is banished but the field is still destroyed.</p>
+<h2 id="practice-it">Practice it</h2>
+<p>Lesson 4 walks through this same Black Rose example and lets you try it on the practice board: <a href="/edison/lessons/4-tuners-and-synchro-summoning/">Tuners and Synchro Summoning</a>. The two moments for answering a Synchro are in <a href="/edison/lessons/10-rules-timing-and-old-card-text/">Rules, Timing and Old Card Text</a>, and the full summoning rules are on the <a href="/edison/rules/summon/">Rules page</a>.</p>
+<h2 id="sources">Sources</h2>
+<ul><li>Learn Retro, Edison lesson 4, <a href="/edison/lessons/4-tuners-and-synchro-summoning/">Tuners and Synchro Summoning</a>: the recipe, exactly one Tuner, the Level math, the step-by-step example, and the rules on Main Phase, face-up material and the Normal Summon.</li><li>Learn Retro, Edison lesson 10, <a href="/edison/lessons/10-rules-timing-and-old-card-text/">Rules, Timing and Old Card Text</a>: the two moments to answer a Synchro, what happens when a Synchro Summon is negated, and the Black Rose Dragon and Bottomless Trap Hole example.</li><li>Learn Retro, <a href="/edison/rules/summon/">Edison rules: summoning</a>: Synchro Summons are Special Summons, placement in Attack or Defense Position, and the rule on reviving monsters that weren't properly summoned.</li><li>Card text on this site for Black Rose Dragon, Plaguespreader Zombie, Cyber Dragon, Mist Wurm, Dark End Dragon, Debris Dragon, Quickdraw Synchron, Solemn Judgment, Royal Oppression and Bottomless Trap Hole.</li><li>Deck counts are our own count over the 55 deck lists on this site.</li></ul>
+</article>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How Synchro Summoning Works in Yu-Gi-Oh! Edison Format","description":"A beginner's guide to Synchro Summoning in Yu-Gi-Oh! Edison format: what a Tuner is, how the Level math works, and what happens when a summon gets stopped.","datePublished":"2026-11-30","url":"https://learnretro.com/blog/how-synchro-summoning-works/","publisher":{"@type":"Organization","name":"Learn Retro Yu-Gi-Oh!"}}</script>
+</main>
+<footer><div class="wrap">
+  <p class="socfoot"><a class="soc" href="https://www.youtube.com/@LearnRetro" target="_blank" rel="noopener" aria-label="Learn Retro on YouTube" title="YouTube"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="currentColor"/><path d="M10 8.8v6.4l5.6-3.2z" fill="var(--soc-bg,#fff)"/></svg><span>YouTube</span></a><a class="soc" href="https://www.instagram.com/learnretroygo/" target="_blank" rel="noopener" aria-label="Learn Retro on Instagram" title="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a></p>
+  <p>The literal and graphical information presented on this site about Yu-Gi-Oh!, including Card images, Attribute, Level, Rank, Type Symbols, is copyright 4K Media Inc, a subsidiary of Konami Digital Entertainment (KDE), Inc.</p>
+  <p>This website is not produced by, endorsed by, supported by, or affiliated with 4k Media, Studio Dice, or KDE. <a href="/privacy/">Privacy</a></p>
+</div></footer>
+</body>
+</html>

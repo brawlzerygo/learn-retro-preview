@@ -2191,6 +2191,9 @@ function* resolveChain(g) {
       // (2026-11-28 audit, edison-12: Ultimate Offering and Mausoleum of the Emperor after a chained MST)
       const stillThere = L.eff.type !== 'act' ? !(['st', 'fz'].includes(L.eff.loc) && !onField(L.c) && !L.offAtAct) : onField(L.c) || !['Continuous', 'Equip', 'Field'].includes(d.sub);
       const monGone = isMonD(d) && L.eff.type !== 'trig' && L.eff.needsSelf && !onField(L.c);
+      // say so when a negated monster's effect resolves with no effect (R-1012, 2026-11-30: Magician of Faith flipped by Blade Knight, which
+      // negates it, "did not resolve" and the log said nothing)
+      if (stillThere && !monGone && isMonD(d) && onField(L.c) && negd(g, L.c) && L.eff.loc !== 'gy' && L.eff.loc !== 'hand') { const ns = negSource(g, L.c); log(g, `${name(L.c)}'s effect was negated${ns && ns.id ? ' by ' + D(ns).n : ''}.`); }
       if (stillThere && !monGone && !(isMonD(d) && onField(L.c) && negd(g, L.c) && L.eff.loc !== 'gy' && L.eff.loc !== 'hand')) { g.negL = L; const prevPlan = g.replPlan, wd = wouldDestroy(g, L); g.replPlan = (wd.length || (wd.maybe && wd.maybe.length)) ? yield* askReplace(g, [...wd, ...(wd.maybe || [])], { by: L.p, src: L.c, batch: [...wd], banish: DESBAN_RE.test(String(D(L.c).ps || D(L.c).tx || '')) }) : null; const prevR = g.resolvingL, prevW = g.flipWatch, downs = fieldMons(g).filter(x => x.pos === 'set'), posAt = fieldMons(g).filter(x => x.pos !== 'set').map(x => [x, x.pos, x.moved]), prevP = g.posWatch; g.flipWatch = []; g.posWatch = []; g.resolvingL = L; const prevB = g.ssBatch, bat = g.ssBatch = { L, parts: [], cs: [], group: null }; const wasNeg = !g.attempt || g.attempt.negated; try { yield* L.eff.res(g, L.c, L.p, L); } finally { g.ssBatch = prevB; }
         // who destroys a monster whose Summon this link negated: the negating card's controller (Royal Oppression ruling 8: your own Oppression
         // used by your opponent isn't "destroyed by an opponent's card" for Dark Necrofear)
@@ -2543,7 +2546,7 @@ function applyBoard(g, board) {
     // position can revive its Fusions, Synchros and Ritual Monsters (summoning conditions, 2026-11-27)
     for (const z of ['gy', 'ban', 'extra']) if (b[z]) for (const x of b[z]) { const c = make(x, z); if (z !== 'extra' && !(typeof x === 'object' && x.proper === false)) c.proper = true; P[z].push(c); }
     if (b.deckTop) for (const x of b.deckTop.slice().reverse()) P.deck.push(make(x, 'deck'));
-    (b.m || []).forEach((x, i) => { if (!x) return; const c = make(x, 'm'); c.pos = x.pos || 'atk'; c.turnIn = 0; P.m[x.zi != null ? x.zi : i] = c; });
+    (b.m || []).forEach((x, i) => { if (!x) return; const c = make(x, 'm'); c.pos = x.pos || 'atk'; c.turnIn = 0; if (!(typeof x === 'object' && x.proper === false)) c.proper = true; P.m[x.zi != null ? x.zi : i] = c; });   // on the field: properly summoned too (R-1006)
     (b.st || []).forEach((x, i) => { if (!x) return; const c = make(x, 'st'); c.pos = x.pos || 'set'; c.turnIn = 0; P.st[x.zi != null ? x.zi : i] = c; });
     if (b.fz) { const c = make(b.fz, 'fz'); c.pos = b.fz.pos || 'up'; c.turnIn = 0; P.fz = c; }   // a Field Spell (face-up unless {pos: 'set'})
   });
