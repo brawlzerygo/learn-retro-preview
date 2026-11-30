@@ -27,7 +27,7 @@ html:is([data-rw=edison],[data-rw=goat]) .top .top-in{min-height:68px}
 html:is([data-rw=edison],[data-rw=goat]) .top .brand{color:#f3ead9}
 html[data-rw] .brand .bhub{font-family:"Space Grotesk",Verdana,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.008em}
 html[data-rw] .brand .bhub em{color:#ff5b1f}
-html:is([data-rw=edison],[data-rw=goat]) .brand .blogo{content:url(/img/icon-t3-512.png)}
+html:is([data-rw=edison],[data-rw=goat]) .brand .blogo{content:url(/img/icon-t4-512.png)}
 html:is([data-rw=edison],[data-rw=goat]) .brand .bfmt{font-family:var(--label);text-transform:uppercase;letter-spacing:.08em;font-size:12px;border-radius:4px;border:1px solid var(--accent);background:transparent;gap:8px}
 html[data-rw] .brand .bfmt svg{width:13px;height:13px}
 html[data-rw] .brand .bfmt svg path{stroke-width:2.2}
