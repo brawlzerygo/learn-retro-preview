@@ -1,16 +1,38 @@
 /* Learn Retro: Google Analytics behind a consent banner (Zack, 2026-11-23: "GA4 + consent banner").
-   One file for the whole domain, served at /consent.js and loaded by the hub, the blog, /edison/ and /goat/.
-   - GA loads only after the visitor clicks Accept, and only on the live site (learnretro.com), never on the
-     preview or a local copy, so tests never count as visits.
-   - The choice is kept in this browser (localStorage "lr:consent" = "yes" | "no"); /privacy/ can reopen the banner.
+   One file for the whole domain, served at /consent.js and loaded by the hub, the blog, /edison/ and /goat/, and by the
+   duel game at play.learnretro.com (2026-11-29, loaded from https://learnretro.com/consent.js).
+   - GA loads only after the visitor clicks Accept, and only on the live sites (learnretro.com and play.learnretro.com),
+     never on a preview or a local copy, so tests never count as visits.
+   - The choice is kept in a cookie for all of learnretro.com ("lr_consent" = "yes" | "no", a year), so one Accept covers
+     the sites and the game; /privacy/ can reopen the banner.
    - Edison and Goat change pages without reloading; GA4's enhanced measurement counts those page changes itself. */
 (function () {
   var GA_ID = 'G-E5F52MTX9D'; // the learnretro.com web stream's measurement ID
   var KEY = 'lr:consent';
-  var LIVE = location.hostname === 'learnretro.com' || location.hostname === 'www.learnretro.com';
+  var LIVE = ['learnretro.com', 'www.learnretro.com', 'play.learnretro.com'].indexOf(location.hostname) > -1;
 
-  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  // One choice for the whole domain (Zack, 2026-11-29: "if someone clicks accept anywhere on the site ... it counts their
+  // game visits without asking them again"): a cookie on .learnretro.com, so learnretro.com and play.learnretro.com
+  // share it. Off learnretro.com (a local copy) the cookie stays on that host. The older per-site localStorage value
+  // is read once and moved into the cookie, so people who already chose aren't asked again.
+  var CK = 'lr_consent';
+  var DOMAIN = /(^|\.)learnretro\.com$/.test(location.hostname) ? '; domain=.learnretro.com; Secure' : '';
+  function readCookie() {
+    var m = document.cookie.match(/(?:^|;\s*)lr_consent=(yes|no)(?:;|$)/);
+    return m ? m[1] : null;
+  }
+  function set(v) {
+    document.cookie = CK + '=' + v + '; path=/; max-age=31536000; SameSite=Lax' + DOMAIN;
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+  }
+  function get() {
+    var c = readCookie();
+    if (c) return c;
+    var old = null;
+    try { old = localStorage.getItem(KEY); } catch (e) {}
+    if (old === 'yes' || old === 'no') { set(old); return old; }
+    return null;
+  }
 
   var loaded = false;
   function loadGA() {
@@ -48,7 +70,7 @@
     }
     var d = document.createElement('div');
     d.id = 'lr-consent'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookie choice');
-    d.innerHTML = '<p>We use Google Analytics cookies to see which lessons people use. No ads. <a href="/privacy/">Privacy</a></p>' +
+    d.innerHTML = '<p>We use Google Analytics cookies to see how people use Learn Retro. No ads. <a href="https://learnretro.com/privacy/">Privacy</a></p>' +
       '<div class="b"><button class="y" type="button">Accept</button><button class="n" type="button">Decline</button></div>';
     d.querySelector('.y').onclick = function () { set('yes'); close(); loadGA(); };
     d.querySelector('.n').onclick = function () {
