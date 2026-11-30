@@ -385,7 +385,8 @@ html[data-rw] .lrfoot a:focus-visible,html[data-rw] .lrhead :is(a,button):focus-
   html[data-rw] .lrfoot .lrf-soc{display:flex;flex-wrap:wrap;gap:8px}
   html[data-rw] .lrfoot .lrf-soc :is(a,.lrdc){width:46px;height:46px;min-height:46px;justify-content:center;border:1px solid #4a3c31;border-radius:8px;background:#221b16;color:#f3ead9;--lri-bg:#221b16}
   html[data-rw] .lrfoot .lrf-soc .lrdc{border-style:dashed}
-  html[data-rw] .lrfoot .lrf-soc :is(a,.lrdc) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  html[data-rw] .lrfoot .lrf-soc :is(a span,.lrdc .lrdc-name){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  html[data-rw] .lrfoot .lrf-soc .lrdc{width:auto;padding:0 12px;gap:2px}
   html[data-rw] .lrfoot p.lrf-links a{min-height:44px}
 }
 
@@ -429,8 +430,10 @@ html[data-rw=hub] .lrhead .lrm-ar{margin-left:auto;color:#a89c8d}
 html[data-rw=hub] .lrhead .lrdd-phone{display:none}
 @media (max-width:760px){
   html[data-rw=hub] .lrhead .lrh-barin{justify-content:space-between;gap:0}
-  html[data-rw=hub] .lrhead .lrh-t,html[data-rw=hub] .lrhead .lrh-barin > :is(a,.lrdc) span,html[data-rw=hub] .lrhead .lrh-sp,html[data-rw=hub] .lrhead .lrh-new{display:none!important}
-  html[data-rw=hub] .lrhead .lrh-barin > :is(a,.lrdc){width:46px;min-height:44px;padding:0;justify-content:center;color:#d8ccbb}
+  html[data-rw=hub] .lrhead .lrh-t,html[data-rw=hub] .lrhead .lrh-barin > a span,html[data-rw=hub] .lrhead .lrh-barin > .lrdc .lrdc-name,html[data-rw=hub] .lrhead .lrh-sp,html[data-rw=hub] .lrhead .lrh-new{display:none!important}
+  html[data-rw=hub] .lrhead .lrh-barin > :is(a,.lrdc){width:44px;min-height:44px;padding:0;justify-content:center;color:#d8ccbb}
+  html[data-rw=hub] .lrhead .lrh-barin > .lrdc{width:auto;padding:0 2px;gap:0}
+  html[data-rw=hub] .lrhead .lrh-barin .lrsoon{margin-left:5px;font-size:8.5px;padding:2px 4px}
   html[data-rw=hub] .lrhead .lrh-mainin{padding-top:12px;padding-bottom:14px}
   html[data-rw=hub] .lrhead .lrh-keys > :not(.lrkey-pri):not(.lrdd-phone){display:none}
   html[data-rw=hub] .lrhead .lrdd-phone{display:block;position:static}
