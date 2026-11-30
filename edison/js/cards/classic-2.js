@@ -8,7 +8,7 @@ const { pick, tgt, yn, choose, move, destroy, ss, draw, damage, search, addMod, 
   onField, faceUp, race, baseAtk, monsOf, stOf, allField, fieldMons, freeM, freeST, shuffleDeck, log, PN, live, opp,
   oppFaceUp, stat, num, forbid, winDuel, coin } = L;
 
-const named = (c, n) => name(c) === n;
+const named = (c, n) => D(c).n === n;
 const ATK = (g, c) => stat(g, c, 'atk');
 // "Must first be Special Summoned (by its own way)": once it has come out from the hand or Deck, it can be revived later.
 // The mark (c.nomi) stays on the card object, so it lasts through the GY. Until then it can't be Special Summoned from the GY.
@@ -16,7 +16,7 @@ const nomiLock = { loc: 'gy', forbid: (g, src, a) => a.type === 'ss' && a.c === 
 const nomiMark = { type: 'trig', on: (g, ev, c) => { if (ev.type === 'move' && ev.c === c && ev.to === 'm' && ['hand', 'deck'].includes(ev.from)) c.nomi = true; return false; }, res: function* () {} };
 // "by an effect of a card controlled by your opponent": the move's own `by` when the effect gave one, else the turn player.
 // PARTIAL: most discard and mill helpers don't pass `by`, so an effect without it counts as the turn player's.
-const byOpp = (g, ev, c) => ev.by != null && ev.by !== c.owner;   // the move's by (engine move: the resolving link's controller), never the turn player
+const byOpp = (g, ev, c) => ev.by != null ? ev.by !== c.owner : g.tp !== c.owner;
 // Flip effect shape
 const flip = (label, more) => ({ type: 'trig', mand: true, faceDownOk: true, label, on: (g, ev, c) => ev.type === 'flip' && ev.c === c, ...more });
 // Kazejin, Sanga, Suijin: the attacker's ATK becomes 0 for this damage calculation, once while face-up.
@@ -24,18 +24,27 @@ const flip = (label, more) => ({ type: 'trig', mand: true, faceDownOk: true, lab
 // the 0 lasts until damage calculation is done (removed at afterCalc).
 const guardian = [
   { type: 'quick', ds: true, label: 'Make the attacker’s ATK 0',
-    cond: (g, c, p) => (g.inDS && g.battle && g.battle.t === c && g.tp !== c.ctrl && !c.flags.guardUsed && g.battle.a && onField(g.battle.a) && !g.battle.a.mods.some(m => m.guardZero)) && !!g.battle && E.lib.canTarget(g, g.battle.a, { c, p }),
+    cond: (g, c, p) => g.inDS && g.battle && g.battle.t === c && g.tp !== c.ctrl && !c.flags.guardUsed && g.battle.a && onField(g.battle.a) && !g.battle.a.mods.some(m => m.guardZero),
     target: function* (g, c, p, L2) { L2.t = [g.battle.a]; },
     after: (g, c) => { c.flags.guardUsed = true; },
-    res: function* (g, c, p, L2) { const a = live(L2)[0]; if (!a || a.zone !== 'm' || !g.battle) return; addMod(g, a, { set: 0, which: 'atk', end: true, guardZero: true, calc: true }); g.seq++; log(g, `${name(a)}'s ATK became 0 for damage calculation.`); } },
+    res: function* (g, c, p, L2) { const a = live(L2)[0]; if (!a || a.zone !== 'm' || !g.battle) return; addMod(g, a, { set: 0, which: 'atk', end: true, guardZero: true }); g.seq++; log(g, `${name(a)}'s ATK became 0 for damage calculation.`); } },
   { type: 'trig', on: (g, ev) => { if ((ev.type === 'afterCalc' || ev.type === 'dsEnd') && ev.a && ev.a.mods.some(m => m.guardZero)) { ev.a.mods = ev.a.mods.filter(m => !m.guardZero); g.seq++; } return false; }, res: function* () {} },
 ];
-// Metalzoa and Red-Eyes Black Metal Dragon: Tribute the base monster equipped with Metalmorph, Special Summon from the Deck. The summon
-// procedure, only in your Main Phase (Netrep Q&A; pool wave 2, goat-m09/m12): shown on the monster to be Tributed.
-const metalBase = (g, p, base) => E.lib.tribPool(g, p, { known: true }).find(m => faceUp(m) && name(m) === base && allField(g).some(s => named(s, 'Metalmorph') && faceUp(s) && s.equipTo === m.u));
-const metalProc = base => ({ from: ['deck'], label: `Special Summon from the Deck (Tribute ${base})`,
-  anchor: (g, c, p) => metalBase(g, p, base).u, cond: (g, c, p) => c.zone === 'deck' && !!metalBase(g, p, base),
-  cost: function* (g, c, p, grp) { const m = metalBase(g, p, base); if (m) { move(g, m, 'gy', { reason: 'tribute', by: p, group: grp }); log(g, `${PN(g, p)} Tributed ${base}.`); } c.nomi = true; } });
+// Metalzoa and Red-Eyes Black Metal Dragon: Tribute the base monster equipped with Metalmorph, Special Summon from the Deck.
+// ENGINE: no idle action for an inherent Special Summon from the Deck. PARTIAL: it is offered as an optional trigger from the
+// Deck, at your Standby Phase, the end of your Battle Phase, and the first game event of each of your Main Phases while the
+// equipped monster is there.
+const metalBase = (g, p, base) => monsOf(g, p).find(m => faceUp(m) && name(m) === base && allField(g).some(s => named(s, 'Metalmorph') && faceUp(s) && s.equipTo === m.u));
+const metalSummon = base => ({ type: 'trig', loc: 'deck', tags: { ss: 1 }, label: `Tribute ${base}: Special Summon from the Deck`,
+  on: (g, ev, c) => {
+    if (g.tp !== c.owner || !metalBase(g, c.owner, base)) return false;
+    if (ev.type === 'phase' && (ev.ph === 'standby' || ev.ph === 'bpEnd') && ev.tp === c.owner) return true;
+    if (['main1', 'main2'].includes(g.phase) && ev.type !== 'phase') { const k = g.turnNo + g.phase; if (c.flags.metalAsk === k) return false; c.flags.metalAsk = k; return true; }
+    return false;
+  },
+  cond: (g, c, p) => !!metalBase(g, p, base) && !forbid(g, { type: 'ss', c, p, how: 'special' }),
+  cost: function* (g, c, p) { const m = metalBase(g, p, base); if (m) { move(g, m, 'gy', { reason: 'tribute', by: p }); log(g, `${PN(g, p)} Tributed ${base}.`); } },
+  res: function* (g, c, p) { if (c.zone !== 'deck' || freeM(g, p) < 0) return; c.nomi = true; ss(g, p, c, 'atk'); shuffleDeck(g, p); } });
 const HARPIE = ['Harpie Lady', 'Harpie Lady 1', 'Harpie Lady 2', 'Harpie Lady 3', 'Cyber Harpie Lady'];
 const castleUp = g => fieldMons(g).some(x => faceUp(x) && named(x, 'Castle of Dark Illusions'));
 const battleguard = other => ({ atk: (g, c) => 500 * monsOf(g, c.ctrl).filter(x => faceUp(x) && named(x, other)).length });
@@ -50,7 +59,7 @@ E.addScripts({
   'Barrel Dragon': { effs: [{ type: 'ign', opt: true, tags: { destroy: 1 }, label: 'Toss 3 coins: destroy a monster',
     cond: (g, c, p) => monsOf(g, opp(p)).length > 0,
     target: function* (g, c, p, L2) { yield* tgt(g, p, L2, 'Destroy which of their monsters?', monsOf(g, opp(p)), 1, 1, 'bad'); },
-    res: function* (g, c, p, L2) { const h = (yield* E.lib.flips(g, p, 3)).filter(Boolean).length; log(g, `${h} of 3 coins came up Heads.`); if (h >= 2) destroy(g, live(L2), { by: p, src: c }); } }] },
+    res: function* (g, c, p, L2) { let h = 0; for (let i = 0; i < 3; i++) if (coin(g, p)) h++; log(g, `${h} of 3 coins came up Heads.`); if (h >= 2) destroy(g, live(L2), { by: p, src: c }); } }] },
   // PARTIAL: it goes to a Spell & Trap Zone of the attacker's controller (if it stayed in its own zone, the engine would still
   // calculate damage against it). With no free zone there, nothing happens.
   'Blast Sphere': { effs: [
@@ -66,19 +75,11 @@ E.addScripts({
     cont: { atk: (g, src, m) => src.flags.castle && race(m) === 'Zombie' ? 200 * src.flags.castle : 0, def: (g, src, m) => src.flags.castle && race(m) === 'Zombie' ? 200 * src.flags.castle : 0 },
     effs: [flip('Zombies gain 200 ATK and DEF', { res: function* (g, c) { if (onField(c) && faceUp(c)) { c.flags.castle = 1; g.seq++; log(g, 'Zombie monsters gained 200 ATK and DEF.'); } } }),
       { type: 'trig', mand: true, label: 'Zombies gain 200 more', on: (g, ev, c) => ev.type === 'phase' && ev.ph === 'standby' && ev.tp === c.ctrl && c.flags.castle && c.flags.castle < 5,
-        res: function* (g, c) { if (onField(c) && faceUp(c) && c.flags.castle < 5) { c.flags.castle++; g.seq++; log(g, 'Zombie monsters gained 200 more ATK and DEF.'); } } },
-      // netrep: when Castle leaves or turns face-down, the gains stay on the Zombies that stay face-up
-      { type: 'trig', loc: 'any', rule: true, res: function* () {}, on: (g, ev, c) => {
-        if (onField(c) && faceUp(c) && c.flags.castle) { c.castleN = E.lib.negd(g, c) ? 0 : c.flags.castle; return false; }
-        const n = c.castleN; if (!n) return false; c.castleN = 0;
-        for (const m of fieldMons(g)) if (faceUp(m) && race(m) === 'Zombie') addMod(g, m, { atk: 200 * n, def: 200 * n });
-        g.seq++; return false; } }] },
+        res: function* (g, c) { if (onField(c) && faceUp(c) && c.flags.castle < 5) { c.flags.castle++; g.seq++; log(g, 'Zombie monsters gained 200 more ATK and DEF.'); } } }] },
   'Cocoon of Evolution': {
     cont: { atk: (g, src, m) => src.flags.cocoon && src.equipTo === m.u ? -baseAtk(m) : 0, def: (g, src, m) => src.flags.cocoon && src.equipTo === m.u ? 2000 - num(D(m).def) : 0 },
-    // Goat: equipping it uses the turn's Normal Summon or Set (Netrep ruling; pool wave 2, goat-m03)
     effs: [{ type: 'ign', loc: 'hand', label: 'Equip to Petit Moth',
-      cond: (g, c, p) => g.ns[p] < 1 && !g.noSummon[p] && freeST(g, p) >= 0 && monsOf(g, p).some(m => faceUp(m) && named(m, 'Petit Moth')),
-      cost: function* (g, c, p) { g.ns[p]++; },
+      cond: (g, c, p) => freeST(g, p) >= 0 && monsOf(g, p).some(m => faceUp(m) && named(m, 'Petit Moth')),
       target: function* (g, c, p, L2) { yield* tgt(g, p, L2, 'Equip to which Petit Moth?', monsOf(g, p).filter(m => faceUp(m) && named(m, 'Petit Moth')), 1, 1, 'good'); },
       res: function* (g, c, p, L2) { const t = live(L2)[0]; if (!t || !faceUp(t) || c.zone !== 'hand' || freeST(g, p) < 0) return;
         move(g, c, 'st', { ctrl: p, pos: 'up', reason: 'equip', by: p }); c.equipTo = t.u; c.flags.cocoon = true; c.flags.cocoonTurns = 0; g.seq++; log(g, `Cocoon of Evolution was equipped to ${name(t)}.`); } },
@@ -88,15 +89,18 @@ E.addScripts({
     cond: (g, c, p) => oppFaceUp(g, p).length > 0,
     target: function* (g, c, p, L2) { yield* tgt(g, p, L2, 'Copy which of their face-up monsters?', oppFaceUp(g, p), 1, 1, 'bad'); },
     res: function* (g, c, p, L2) { const t = live(L2)[0]; if (!t || !faceUp(t) || !onField(c) || !faceUp(c)) return;
-      addMod(g, c, { set: baseAtk(t), which: 'atk', own: true }); addMod(g, c, { set: E.lib.baseDef(t), which: 'def', own: true }); g.seq++; log(g, `Copycat became ${baseAtk(t)} ATK and ${num(D(t).def)} DEF.`); } }] },
-  // Crass Clown: the shared script (a Goat copy here shadowed its fixes; pool wave 2, group C)
+      addMod(g, c, { set: baseAtk(t), which: 'atk' }); addMod(g, c, { set: num(D(t).def), which: 'def' }); g.seq++; log(g, `Copycat became ${baseAtk(t)} ATK and ${num(D(t).def)} DEF.`); } }] },
+  'Crass Clown': { effs: [{ type: 'trig', mand: true, label: 'Return a monster to the hand',
+    on: (g, ev, c) => ev.type === 'pos' && ev.c === c && c.pos === 'atk',
+    cond: (g, c, p) => monsOf(g, opp(p)).length > 0,
+    res: function* (g, c, p) { const ms = monsOf(g, opp(p)); if (!ms.length) return; const [x] = yield* pick(g, p, 'Return which of their monsters to the hand?', ms, 1, 1, 'bad'); if (x) { const n = x.pos === 'set' ? 'a face-down monster' : name(x); move(g, x, 'hand', { reason: 'effect', by: p }); log(g, `${n} returned to the hand.`); } } }] },
   // Summoned by Time Wizard (below), from the hand or Deck.
   'Dark Sage': { cont: nomiLock, effs: [nomiMark,
     { type: 'trig', mand: true, label: 'Add a Spell from the Deck', on: (g, ev, c) => ev.type === 'summon' && ev.cs.includes(c) && c.flags.darkSage,
       res: function* (g, c, p) { yield* search(g, p, isSpell, 'Add which Spell to your hand?'); } }] },
   'Dark-Eyes Illusionist': { cont: { forbid: (g, src, a) => a.type === 'attack' && src.flags.illus && a.c.u === src.flags.illus },
     effs: [flip('A monster can’t attack', {
-      cond: (g, c) => fieldMons(g).length > 1 && !c.flags.battleDoomed,   // not when attacked face-down and destroyed (ruling 2)
+      cond: g => fieldMons(g).length > 1,
       target: function* (g, c, p, L2) { yield* tgt(g, p, L2, 'Which monster can’t attack?', fieldMons(g).filter(x => x !== c), 1, 1, 'bad'); },
       res: function* (g, c, p, L2) { const t = live(L2)[0]; if (t && t.zone === 'm' && onField(c) && faceUp(c)) { c.flags.illus = t.u; g.seq++; log(g, `${t.pos === 'set' ? 'The face-down monster' : name(t)} can't attack while Dark-Eyes Illusionist is face-up.`); } } })] },
   'Dragon Piper': { effs: [flip('Destroy Dragon Capture Jar', {
@@ -114,24 +118,33 @@ E.addScripts({
       res: function* (g, c) { if (onField(c)) { c.flags.elephantWin = g.turnNo + 1; log(g, 'If Flying Elephant deals battle damage by a direct attack next turn, its controller wins.'); } } },
     { type: 'trig', mand: true, label: 'Win the Duel', on: (g, ev, c) => ev.type === 'damage' && ev.battle && ev.direct && ev.src === c && ev.p !== c.ctrl && c.flags.elephantWin === g.turnNo,
       res: function* (g, c, p) { winDuel(g, p, `${PN(g, p)} won with Flying Elephant`); } }] },
-  // Gate Guardian: the shared script (a Goat copy here shadowed its fixes; pool wave 2)
+  'Gate Guardian': { cont: nomiLock,
+    proc: { label: 'Special Summon (Tribute Sanga, Kazejin and Suijin)',
+      cond: (g, c, p) => ['Sanga of the Thunder', 'Kazejin', 'Suijin'].every(n => monsOf(g, p).some(m => faceUp(m) && named(m, n))),
+      cost: function* (g, c, p, grp) { const ts = ['Sanga of the Thunder', 'Kazejin', 'Suijin'].map(n => monsOf(g, p).find(m => faceUp(m) && named(m, n))).filter(Boolean);
+        for (const t of ts) move(g, t, 'gy', { reason: 'tribute', by: p, group: grp }); log(g, `${PN(g, p)} Tributed Sanga of the Thunder, Kazejin and Suijin.`); c.nomi = true; } },
+    effs: [nomiMark] },
   // Summoned with Elegant Egotist.
   'Harpie Lady Sisters': { cont: nomiLock, effs: [nomiMark] },
   'Harpie\'s Pet Dragon': { self: { atk: (g, c) => 300 * fieldMons(g).filter(x => faceUp(x) && HARPIE.includes(name(x))).length, def: (g, c) => 300 * fieldMons(g).filter(x => faceUp(x) && HARPIE.includes(name(x))).length } },
-  // Jigen Bakudan: the shared script (a Goat copy here shadowed its fixes; pool wave 2, group C)
+  'Jigen Bakudan': { effs: [flip('Arm the bomb', { res: function* (g, c) { if (onField(c) && faceUp(c)) { c.flags.jigen = true; log(g, 'Jigen Bakudan is armed.'); } } }),
+    { type: 'trig', tags: { destroy: 1 }, label: 'Tribute it: destroy your monsters, burn', on: (g, ev, c) => ev.type === 'phase' && ev.ph === 'standby' && ev.tp === c.ctrl && c.flags.jigen,
+      cost: function* (g, c, p) { move(g, c, 'gy', { reason: 'cost', by: p }); log(g, `${PN(g, p)} Tributed Jigen Bakudan.`); },
+      res: function* (g, c, p) { const ms = monsOf(g, p); const at = new Map(ms.map(m => [m, faceUp(m) ? ATK(g, m) : 0]));
+        const gone = destroy(g, ms, { by: p }); const n = Math.floor(gone.reduce((s, m) => s + (at.get(m) || 0), 0) / 2); if (n > 0) damage(g, opp(p), n, { src: c, srcP: p }); } }] },
   'Kazejin': { effs: guardian },
   'Sanga of the Thunder': { effs: guardian },
   'Suijin': { effs: guardian },
   'Larvae Moth': { cont: nomiLock,
     proc: { label: 'Special Summon (Tribute Petit Moth in its Cocoon)',
-      cond: (g, c, p) => E.lib.tribPool(g, p, { known: true }).some(m => faceUp(m) && named(m, 'Petit Moth') && (cocoonOf(g, m) || {}).flags && cocoonOf(g, m).flags.cocoonTurns >= 2),
-      cost: function* (g, c, p, grp) { const ms = E.lib.tribPool(g, p, { known: true }).filter(m => faceUp(m) && named(m, 'Petit Moth') && cocoonOf(g, m) && cocoonOf(g, m).flags.cocoonTurns >= 2);
+      cond: (g, c, p) => monsOf(g, p).some(m => faceUp(m) && named(m, 'Petit Moth') && (cocoonOf(g, m) || {}).flags && cocoonOf(g, m).flags.cocoonTurns >= 2),
+      cost: function* (g, c, p, grp) { const ms = monsOf(g, p).filter(m => faceUp(m) && named(m, 'Petit Moth') && cocoonOf(g, m) && cocoonOf(g, m).flags.cocoonTurns >= 2);
         const [m] = yield* pick(g, p, 'Tribute which Petit Moth?', ms, 1, 1, 'cost'); if (m) { move(g, m, 'gy', { reason: 'tribute', by: p, group: grp }); log(g, `${PN(g, p)} Tributed Petit Moth.`); } c.nomi = true; } },
     effs: [nomiMark] },
   'Lava Battleguard': { self: battleguard('Swamp Battleguard') },
   'Swamp Battleguard': { self: battleguard('Lava Battleguard') },
-  'Metalzoa': { cont: nomiLock, proc: metalProc('Zoa'), effs: [nomiMark] },
-  'Red-Eyes Black Metal Dragon': { cont: nomiLock, proc: metalProc('Red-Eyes Black Dragon'), effs: [nomiMark] },
+  'Metalzoa': { cont: nomiLock, effs: [nomiMark, metalSummon('Zoa')] },
+  'Red-Eyes Black Metal Dragon': { cont: nomiLock, effs: [nomiMark, metalSummon('Red-Eyes Black Dragon')] },
   'Penguin Knight': { effs: [{ type: 'trig', loc: 'gy', mand: true, label: 'Shuffle the GY into the Deck',
     on: (g, ev, c) => ev.type === 'move' && ev.c === c && ev.from === 'deck' && ev.to === 'gy' && ev.reason !== 'cost' && byOpp(g, ev, c),
     res: function* (g, c, p) { const P = g.p[p]; const n = P.gy.length; for (const x of P.gy.slice()) { x.zone = 'deck'; x.pos = null; P.deck.push(x); } P.gy.length = 0; shuffleDeck(g, p); g.seq++; log(g, `${PN(g, p)} shuffled ${n} cards from the GY into the Deck.`); } }] },
@@ -152,7 +165,7 @@ E.addScripts({
   'Time Wizard': { effs: [{ type: 'ign', opt: true, tags: { destroy: 1 }, label: 'Toss a coin',
     res: function* (g, c, p) {
       const call = yield* choose(g, p, 'Call the coin toss', ['Heads', 'Tails']); log(g, `${PN(g, p)} called ${call ? 'Tails' : 'Heads'}.`);
-      const right = (yield* E.lib.flips(g, p))[0] === (call === 0);
+      const right = coin(g, p) === (call === 0);
       if (right) {
         log(g, `${PN(g, p)} called it right.`); destroy(g, monsOf(g, opp(p)), { by: p });
         // Dark Sage: Tribute Dark Magician right after a right call

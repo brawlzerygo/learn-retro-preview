@@ -10,7 +10,7 @@ const { pick, tgt, yn, move, destroy, ss, damage, pay, search, takeControl, addM
   live, opp, tributeCands, winDuel, evSummoned, fromFieldToGY } = L;
 const atk = L.atk;
 
-const named = (c, n) => name(c) === n;
+const named = (c, n) => D(c).n === n;
 function* tributeN(g, p, n, text, not) {
   const cs = monsOf(g, p).filter(x => x !== not);
   const xs = yield* pick(g, p, text, cs, n, n, 'cost');
@@ -30,15 +30,13 @@ function toon(n) {
       cond: (g, c, p) => toonWorld(g, p) && tributeCands(g, p).length >= n,
       cost: n ? function* (g, c, p) { yield* tributeN(g, p, n, `Tribute ${n} monster${n > 1 ? 's' : ''}`); } : null },
     self: {
-      cantAttack: (g, c) => E.lib.summonedThisTurn(g, c),
-      // Goat (Netrep): no Flip Summon and no revival without your own "Toon World"
-      flipCond: (g, c, p) => toonWorld(g, p), ssCond: (g, c, p) => toonWorld(g, p),
+      cantAttack: (g, c) => c.turnIn === g.turnNo,
       attackCost: () => 500,
       directAttack: (g, c) => !monsOf(g, opp(c.ctrl)).some(x => faceUp(x) && isToon(x)),
       attackOk: (g, c, t) => !monsOf(g, opp(c.ctrl)).some(x => faceUp(x) && isToon(x)) || (faceUp(t) && isToon(t)),
     },
-    effs: [{ type: 'trig', mand: true, noChain: true, tags: { destroy: 1 }, label: 'Destroyed with Toon World',
-      on: (g, ev, c) => ev.type === 'move' && ev.wasField && ev.destroyed && named(ev.c, 'Toon World'),
+    effs: [{ type: 'trig', mand: true, tags: { destroy: 1 }, label: 'Destroyed with Toon World',
+      on: (g, ev, c) => ev.type === 'move' && ev.wasField && ev.destroyed && named(ev.c, 'Toon World') && ev.prevCtrl === c.ctrl,
       res: function* (g, c) { if (onField(c)) destroy(g, [c], { rule: true }); } }],
   };
 }
@@ -52,14 +50,13 @@ const godRules = { type: 'trig', loc: 'any', res: function* () {},
 // PARTIAL: the lock lasts while the engine still treats the summon as the last thing that happened (g.sw), so the
 // summoning player's other cards stay locked until their next action. The God's own effects are left free.
 const godLock = {
-  duringSummon: true,   // it applies in its own summon negation window (engine statics skip a summoning monster otherwise: Jinzo)
   forbid: (g, src, a) => a.type === 'activate' && a.c !== src && (
     (g.attempt && g.attempt.cs.includes(src) && ['normal', 'tribute'].includes(g.attempt.how)) ||
     (g.sw && g.sw.cs.includes(src) && ['normal', 'tribute'].includes(g.sw.how))),
 };
 // "Once per turn, during the End Phase, if this card was Special Summoned: Send it to the GY."
 const godReturn = { type: 'trig', mand: true, opt: true, label: 'Send it to the GY',
-  on: (g, ev, c) => ev.type === 'phase' && ev.ph === 'end' && ['special', 'synchro', 'fusion', 'ritual'].includes(c.summonType),
+  on: (g, ev, c) => ev.type === 'phase' && ev.ph === 'end' && !['normal', 'tribute'].includes(c.summonType),
   res: function* (g, c) { if (onField(c)) { move(g, c, 'gy', { reason: 'effect' }); log(g, `${name(c)} was sent to the GY.`); } } };
 
 /* ----- Destiny Board ----- */
@@ -75,7 +72,7 @@ const spiritMessage = { cont: { loc: 'hand', forbid: (g, src, a) => a.type === '
 
 /* ----- Ritual Spells ----- */
 const ritualSpell = rn => ({ effs: [{ type: 'act', tags: { ss: 1 },
-  cond: (g, c, p) => canRitual(g, p, { monster: x => named(x, rn) }),
+  cond: (g, c, p) => freeM(g, p) >= 0 || monsOf(g, p).length > 0 ? canRitual(g, p, { monster: x => named(x, rn) }) : false,
   res: function* (g, c, p) { yield* ritualSummon(g, p, { monster: x => named(x, rn) }); } }] });
 
 E.addScripts({
@@ -95,13 +92,13 @@ E.addScripts({
     self: { tribExact: 3, cantBeTargeted: true, cantAttack: (g, c) => c.flags.obeliskUsed === g.turnNo },
     effs: [godRules, godReturn,
       { type: 'ign', tags: { destroy: 1 }, label: 'Tribute 2: destroy their monsters',
-        cond: (g, c, p) => monsOf(g, p).length >= 2 && monsOf(g, opp(p)).length > 0,   // itself too (site ruling)
-        cost: function* (g, c, p) { yield* tributeN(g, p, 2, 'Tribute 2 monsters'); },
+        cond: (g, c, p) => monsOf(g, p).filter(x => x !== c).length >= 2 && monsOf(g, opp(p)).length > 0,
+        cost: function* (g, c, p) { yield* tributeN(g, p, 2, 'Tribute 2 monsters', c); },
         after: (g, c) => { c.flags.obeliskUsed = g.turnNo; },
         res: function* (g, c, p) { destroy(g, monsOf(g, opp(p)), { by: p }); } }] },
-  // ATK/DEF "?" (base 0): 1000 for each card in the hand.
+  // ATK/DEF "?" (stored as -1): the +1 brings the base to 0 before 1000 for each card in the hand.
   'Slifer the Sky Dragon': { cont: godLock,
-    self: { tribExact: 3, atk: (g, c) => 1000 * g.p[c.ctrl].hand.length, def: (g, c) => 1000 * g.p[c.ctrl].hand.length },
+    self: { tribExact: 3, atk: (g, c) => 1 + 1000 * g.p[c.ctrl].hand.length, def: (g, c) => 1 + 1000 * g.p[c.ctrl].hand.length },
     effs: [godRules, godReturn,
       { type: 'trig', mand: true, tags: { destroy: 1 }, label: 'Summoned monster loses 2000 ATK',
         on: (g, ev, c) => ev.type === 'summon' && ev.how !== 'flip' && ev.cs.some(x => x.ctrl !== c.ctrl && x.zone === 'm' && x.pos === 'atk'),
@@ -114,15 +111,15 @@ E.addScripts({
         } }] },
   // PARTIAL: Ra's later effects (the Phoenix mode, fusing with the Tributes) aren't on this text; only the two written here are.
   'The Winged Dragon of Ra': { cont: godLock,
-    self: { tribExact: 3, atk: () => 0, def: () => 0 },
+    self: { tribExact: 3, atk: () => 1, def: () => 1 },
     effs: [godRules,
       { type: 'trig', when: true, label: 'Pay LP down to 100: gain that much ATK/DEF',
         on: (g, ev, c) => evSummoned(ev, c, ['normal', 'tribute']),
         cond: (g, c, p) => g.p[p].lp > 100,
         cost: function* (g, c, p, L2) { const n = g.p[p].lp - 100; L2.data.n = n; pay(g, p, n); },
-        res: function* (g, c, p, L2) { if (!onField(c) || !faceUp(c)) return; addMod(g, c, { set: L2.data.n, which: 'both', own: true }); log(g, `${name(c)} gained ${L2.data.n} ATK and DEF.`); } },
+        res: function* (g, c, p, L2) { if (!onField(c) || !faceUp(c)) return; addMod(g, c, { set: L2.data.n, which: 'both' }); log(g, `${name(c)} gained ${L2.data.n} ATK and DEF.`); } },
       { type: 'ign', tags: { destroy: 1 }, label: 'Pay 1000: destroy a monster',
-        cond: (g, c, p) => E.lib.canPay(g, p, 1000) && fieldMons(g).some(x => x !== c),
+        cond: (g, c, p) => g.p[p].lp > 1000 && fieldMons(g).some(x => x !== c),
         cost: function* (g, c, p) { pay(g, p, 1000); },
         target: function* (g, c, p, L2) { yield* tgt(g, p, L2, 'Destroy which monster?', fieldMons(g), 1, 1, 'bad'); },
         res: function* (g, c, p, L2) { const t = live(L2)[0]; if (t) destroy(g, [t], { by: p }); } }] },
@@ -149,7 +146,7 @@ E.addScripts({
   'Great Mammoth of Goldfine': { effs: [] },
   // Direct attack when the opponent has face-up monsters and every one of them is EARTH, WATER or FIRE.
   "Alligator's Sword Dragon": { effs: [],
-    self: { directAttack: (g, c) => { const fu = monsOf(g, opp(c.ctrl)).filter(faceUp); return fu.length > 0 && fu.every(x => E.lib.attrs(x).some(a_ => ['EARTH', 'WATER', 'FIRE'].includes(a_))); } } },
+    self: { directAttack: (g, c) => { const fu = monsOf(g, opp(c.ctrl)).filter(faceUp); return fu.length > 0 && fu.every(x => ['EARTH', 'WATER', 'FIRE'].includes(attr(x))); } } },
   'Chimera the Flying Mythical Beast': { effs: [{ type: 'trig', loc: 'any', when: true, tags: { ss: 1 }, label: 'Summon Berfomet or Gazelle',
     on: (g, ev, c) => ev.type === 'move' && ev.c === c && ev.wasField && ev.destroyed,
     cond: (g, c, p) => freeM(g, p) >= 0 && g.p[p].gy.some(x => named(x, 'Berfomet') || named(x, 'Gazelle the King of Mythical Beasts')),
@@ -161,8 +158,8 @@ E.addScripts({
     proc: { label: 'Special Summon (Tribute 2, incl. Grand Tiki Elder or Melchid)',
       cond: (g, c, p) => monsOf(g, p).length >= 2 && monsOf(g, p).some(x => faceUp(x) && (named(x, 'Grand Tiki Elder') || named(x, 'Melchid the Four-Face Beast'))),
       cost: function* (g, c, p) {
-        const [a] = yield* pick(g, p, 'Tribute Grand Tiki Elder or Melchid the Four-Face Beast', E.lib.tribPool(g, p, { known: true }).filter(x => faceUp(x) && (named(x, 'Grand Tiki Elder') || named(x, 'Melchid the Four-Face Beast'))), 1, 1, 'cost');
-        const [b] = yield* pick(g, p, 'Tribute 1 more monster', E.lib.tribPool(g, p).filter(x => x !== a), 1, 1, 'cost');
+        const [a] = yield* pick(g, p, 'Tribute Grand Tiki Elder or Melchid the Four-Face Beast', monsOf(g, p).filter(x => faceUp(x) && (named(x, 'Grand Tiki Elder') || named(x, 'Melchid the Four-Face Beast'))), 1, 1, 'cost');
+        const [b] = yield* pick(g, p, 'Tribute 1 more monster', monsOf(g, p).filter(x => x !== a), 1, 1, 'cost');
         for (const x of [a, b]) if (x) move(g, x, 'gy', { reason: 'tribute', by: p });
         log(g, `${PN(g, p)} Tributed ${[a, b].filter(Boolean).map(x => D(x).n).join(' and ')}.`);
       } },
@@ -189,8 +186,8 @@ E.addScripts({
       target: function* (g, c, p, L2) { yield* tgt(g, p, L2, 'Select which face-up Spell Card?', allField(g).filter(x => x !== c && faceUp(x) && isSpell(x)), 1, 1, 'bad'); },
       res: function* (g, c, p, L2) { const t = live(L2)[0]; if (!onField(c)) return; if (!t || !faceUp(t)) { move(g, c, 'gy', { reason: 'rule' }); return; } c.flags.dispel = t.u; log(g, `Mask of Dispel selected ${name(t)}.`); } },
     { type: 'trig', loc: 'st', mand: true, label: '500 damage', on: (g, ev, c) => ev.type === 'phase' && ev.ph === 'standby' && ev.tp === c.ctrl && !!c.flags.dispel,
-      burn: true, res: function* (g, c, p) { const t = allField(g).find(x => x.u === c.flags.dispel); if (t && onField(c)) damage(g, t.ctrl, 500, { src: c, srcP: p }); } },
-    { type: 'trig', loc: 'st', mand: true, noChain: true, tags: { destroy: 1 }, label: 'Destroy Mask of Dispel', on: (g, ev, c) => ev.type === 'move' && ev.wasField && c.flags.dispel === ev.c.u && ev.to !== 'm' && ev.to !== 'st',
+      res: function* (g, c, p) { const t = allField(g).find(x => x.u === c.flags.dispel); if (t && onField(c)) damage(g, t.ctrl, 500, { src: c, srcP: p }); } },
+    { type: 'trig', loc: 'st', mand: true, tags: { destroy: 1 }, label: 'Destroy Mask of Dispel', on: (g, ev, c) => ev.type === 'move' && ev.wasField && c.flags.dispel === ev.c.u && ev.to !== 'm' && ev.to !== 'st',
       res: function* (g, c) { if (onField(c)) destroy(g, [c], { rule: true }); } }] },
   'Mask of the Accursed': {
     cont: { grant: (g, src, m, flag) => flag === 'cantAttack' && src.equipTo === m.u },
@@ -199,9 +196,9 @@ E.addScripts({
         target: function* (g, c, p, L2) { yield* tgt(g, p, L2, 'Equip Mask of the Accursed to which monster?', fieldMons(g).filter(faceUp), 1, 1, 'bad'); },
         res: function* (g, c, p, L2) { const t = live(L2)[0]; if (t && faceUp(t) && onField(c)) L.equip(g, c, t); } },
       { type: 'trig', loc: 'st', mand: true, label: '500 damage', on: (g, ev, c) => ev.type === 'phase' && ev.ph === 'standby' && ev.tp === c.ctrl && !!c.equipTo,
-        burn: true, res: function* (g, c, p) { const t = fieldMons(g).find(x => x.u === c.equipTo); if (t && onField(c)) damage(g, t.ctrl, 500, { src: c, srcP: p }); } }] },
-  'Mask of Weakness': { effs: [{ type: 'act', ds: true, label: 'Attacker loses 700 ATK',
-    cond: (g, c, p) => (!!(g.aw && g.aw.a && g.aw.a.ctrl !== p)) && !!g.aw && E.lib.canTarget(g, g.aw.a, { c, p }),
+        res: function* (g, c, p) { const t = fieldMons(g).find(x => x.u === c.equipTo); if (t && onField(c)) damage(g, t.ctrl, 500, { src: c, srcP: p }); } }] },
+  'Mask of Weakness': { effs: [{ type: 'act', label: 'Attacker loses 700 ATK',
+    cond: (g, c, p) => !!(g.aw && g.aw.a && g.aw.a.ctrl !== p),
     target: function* (g, c, p, L2) { L2.t = [g.aw.a]; },
     res: function* (g, c, p, L2) { const t = live(L2)[0]; if (t && faceUp(t)) { addMod(g, t, { atk: -700, end: true }); log(g, `${name(t)} lost 700 ATK.`); } } }] },
 
@@ -224,9 +221,8 @@ E.addScripts({
       } },
     // "When any Spirit Message card or Destiny Board you control leaves the field, send all of them to the GY."
     { type: 'trig', loc: 'any', mand: true, label: 'Send the Board and Messages to the GY',
-      // not while the Board is negated (Jinzo, Royal Decree: ruling; pool wave 2, goat-m04)
-      noChain: true, on: (g, ev, c) => ev.type === 'move' && ev.wasField && !ev.dboard && isBoardPart(ev.c) && ev.to !== 'st' &&
-        (ev.c === c ? !(ev.snap && ev.snap.negd) : onField(c) && ev.prevCtrl === c.ctrl && !E.lib.negd(g, c)),
+      on: (g, ev, c) => ev.type === 'move' && ev.wasField && !ev.dboard && isBoardPart(ev.c) && ev.to !== 'st' &&
+        (ev.c === c || (onField(c) && ev.prevCtrl === c.ctrl)),
       res: function* (g, c, p) {
         const who = onField(c) ? c.ctrl : p;
         const xs = stOf(g, who).filter(isBoardPart); if (!xs.length) return;
