@@ -614,7 +614,7 @@ cards:['green','red','yellow','avarice','moon'],
 html:`
 <div class="goals"><h4>What you will learn</h4><ul><li>Where to play Edison</li><li>A simple deck to start with</li><li>A checklist for your first 10 games</li></ul></div>
 <h2>Where to play</h2>
-<ul><li><b>DuelingBook</b> and <b>EDOPro</b> are free online simulators. Both support the Edison banlist.</li><li><b><a href="https://formatlibrary.com/formats/edison">Format Library</a></b> runs Edison tournaments and posts decklists.</li><li><b><a href="https://edisonformat.com">edisonformat.com</a></b> has rules, decklists, and events.</li></ul>
+<ul><li><b><a href="https://play.learnretro.com/">Learn Retro Play</a></b> is our own free duel game: play Edison against the computer in your browser.</li><li><b>DuelingBook</b> and <b>EDOPro</b> are free online simulators. Both support the Edison banlist.</li><li><b><a href="https://formatlibrary.com/formats/edison">Format Library</a></b> runs Edison tournaments and posts decklists.</li><li><b><a href="https://edisonformat.com">edisonformat.com</a></b> has rules, decklists, and events.</li></ul>
 <h2>A simple first deck: Machina Gadgets</h2>
 <p>Many players suggest Machina Gadgets for beginners. The deck is simple, and it is cheap to build in real life.</p>
 <p>The engine is three monsters that find each other:</p>
@@ -1077,7 +1077,12 @@ function pathToKey(p){
 function curKey(){return window.__KEY||pathToKey(location.pathname)||'home'}
 function go(k,replace){const p=keyToPath(k);if(location.pathname!==p||location.hash)history[replace?'replaceState':'pushState'](null,'',p);route()}
 /* Links in the pages still say href="#key"; linkify turns them into real addresses (what search engines follow). */
-function linkify(root){root.querySelectorAll('a[href^="#"]').forEach(a=>{const k=a.getAttribute('href').slice(1);if(isRouteKey(k)){a.dataset.k=k;a.setAttribute('href',keyToPath(k))}})}
+const OWN_LINK=/^https?:\/\/(?:[a-z0-9-]+\.)*learnretro\.com(?:[\/?#]|$)|^https?:\/\/(?:www\.)?(?:youtube\.com\/@learnretro|instagram\.com\/learnretroygo|tiktok\.com\/@learnretro|facebook\.com\/learnretro|x\.com\/learnretro)/i;
+// No links off the site (Zack, 2026-12-01: "why should we link to outside websites anyway... it drives traffic away from our site"):
+// after every render, a link to another site becomes plain text, so sources stay credited by name. Our own sites and
+// social profiles keep their links.
+function linkify(root){root.querySelectorAll('a[href^="#"]').forEach(a=>{const k=a.getAttribute('href').slice(1);if(isRouteKey(k)){a.dataset.k=k;a.setAttribute('href',keyToPath(k))}});
+  root.querySelectorAll('a[href^="http"]').forEach(a=>{if(OWN_LINK.test(a.getAttribute('href')))return;const s=document.createElement('span');s.className=a.className;s.innerHTML=a.innerHTML.replace(/\s*↗\s*$/,'');a.replaceWith(s)})}
 document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download')||a.closest('[data-rid],[data-card]'))return;
@@ -1524,8 +1529,6 @@ function cardViewHTML(r,lessonCard,page){
       ${r.rb?`<details><summary>General rulings</summary><div class="rul">${esc(r.rb)}</div></details>`:''}
       <div class="links">
         ${r.k==='token'?'':`<button class="btn small primary" id="cv-add">+ Add to my deck${inDeck?` (${inDeck} in it)`:''}</button>`}
-        ${r.k==='token'?'':`<a class="btn small" href="https://edisonformat.net/card?name=${encodeURIComponent(r.n)}" target="_blank" rel="noopener">edisonformat.net ↗</a>
-        <a class="btn small" href="${dbLink(r.n)}" target="_blank" rel="noopener">Official database ↗</a>`}
         ${page||r.k==='token'?'':`<a class="btn small" href="#card-${r.id}" data-close>Card page</a>`}
       </div>
       <p class="note" id="cv-msg" style="margin:6px 0 0"></p>
@@ -1911,8 +1914,6 @@ function renderRulings(){
   const withR=DB.filter(r=>r.ru);
   app.innerHTML=`<div class="pagehead"><div><h1>Rulings</h1><p class="note" style="margin:4px 0 0">Edison rulings for ${withR.length.toLocaleString()} cards. Search by card name or by words in a ruling.</p></div>
     <input type="search" id="rulq" placeholder="Search rulings" aria-label="Search rulings" value="${esc(RULQ)}" style="min-width:min(240px,100%)"></div>
-    <section class="sbox" style="margin-top:14px"><h4>Rules topics on edisonformat.net</h4><p class="note" style="margin:0">Longer write-ups on how the 2010 rules work. Lesson 10 covers the basics of priority, triggers and the Damage Step.</p>
-      <div class="topics">${RULE_TOPICS.map(t=>`<a href="https://edisonformat.net/rules/compendium/${t}" target="_blank" rel="noopener">${t.replace(/-/g,' ')} ↗</a>`).join('')}</div></section>
     <div class="pager" id="rpgtop" style="margin-top:16px"></div><div class="rgrid" id="rulbody"></div><div class="pager" id="rpgbot"></div>${srcNote()}`;
   // Pages like Card search (2026-11-26): 25, 50 or 100 at a time, the same per-page choice, pager above and below.
   const draw=scroll=>{const q=RULQ.toLowerCase();
