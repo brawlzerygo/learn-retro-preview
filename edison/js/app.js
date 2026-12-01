@@ -2067,8 +2067,9 @@ const buyPrice=(id,tier)=>{const P=(window.EDISON_PRICES||{}).p||{};const a=P[id
 const buyTotal=(g,tier)=>{let t=0,miss=0;for(const {r,n} of g){const p=buyPrice(r.id,tier);if(p==null)miss+=n;else t+=p*n}return {t,miss}};
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const money=n=>'$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-let BUY=Object.assign({items:[],from:'',tier:'tournament'},store.get('buy',{}));
-const buysave=()=>store.set('buy',BUY);
+// The list starts empty on every visit (Zack, 2026-12-01: "upon open it should be blank"); only the build choice is remembered.
+let BUY={items:[],from:'',src:'',edited:false,tier:(store.get('buy',{}).tier)||'tournament'};
+const buysave=()=>store.set('buy',{tier:BUY.tier});
 const BUYTIERS=[
   {id:'budget',name:'Budget',tag:'Play it for less',lines:['The lowest-priced copy of every card','Played condition is fine'],
    tip:'Keep every printing ticked and tick Near Mint, Lightly Played and Moderately Played.',pick:r=>r.k==='spell'||r.k==='trap'},
@@ -2078,7 +2079,7 @@ const BUYTIERS=[
    tip:'Each card is asked for in its original set. Tick 1st Edition and Near Mint.',pick:isExtraR}];
 function buyCount(){return BUY.items.reduce((s,x)=>s+x.n,0)}
 function buyAdd(id,n=1){const r=BYID.get(+id);if(!r)return;const it=BUY.items.find(x=>x.id===r.id);if(it)it.n=Math.min(9,it.n+n);else BUY.items.push({id:r.id,n:Math.min(9,n)});buysave()}
-function buyLoad(ids,from){BUY.items=[];for(const id of ids)buyAdd(id);BUY.from=from;buysave()}
+function buyLoad(ids,from,src){BUY.items=[];for(const id of ids)buyAdd(id);BUY.from=from;BUY.src=src||(from?'d:'+from:'');BUY.edited=false;buysave()}
 // TCGplayer spells a few names differently; one unknown line stops its whole Add to Cart. Every card in the 55 decks was
 // checked against Mass Entry on 2026-12-01 (plain and Collector); these were the only names it didn't know.
 const TCGNAME={'Stardust Dragon Assault Mode':'Stardust Dragon/Assault Mode','B. Skull Dragon (Archfiend)':'B. Skull Dragon','Flying Kamakiri 1':'Flying Kamakiri #1'};
@@ -2107,13 +2108,13 @@ function renderBuy(){
    <div class="buymain">
     <section class="bpanel bstart"><div class="bfield"><label for="buydeck">Start from a deck</label>
       <select id="buydeck"><option value="">Pick a deck…</option>
-       ${savedNames.length?`<optgroup label="My saved decks">${savedNames.map(x=>`<option value="s:${esc(x)}">${esc(x)}</option>`).join('')}</optgroup>`:''}
-       <optgroup label="All Decks">${DECKS.map(x=>`<option value="d:${esc(x.name)}">${esc(x.name)}</option>`).join('')}</optgroup></select></div>
-     <div class="bfield bsearch"><label for="buyq">Add a card</label><input type="search" id="buyq" placeholder="Search a card name" autocomplete="off"><div class="bres2" id="buyres" role="listbox" aria-label="Matching cards"></div></div>
+       ${savedNames.length?`<optgroup label="My saved decks">${savedNames.map(x=>`<option value="s:${esc(x)}"${BUY.src==='s:'+x?' selected':''}>${esc(x)}</option>`).join('')}</optgroup>`:''}
+       <optgroup label="All Decks">${DECKS.map(x=>`<option value="d:${esc(x.name)}"${BUY.src==='d:'+x.name?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup></select></div>
      ${from&&from.side.length?`<p class="note" style="margin:0">From ${esc(from.name)}. <button type="button" class="linkish" id="buyside">Add its Side Deck (${from.side.length})</button></p>`:''}</section>
     <h2 class="bh">Pick your build</h2>
     <div class="btiers">${BUYTIERS.map(t=>`<button type="button" class="btier${t.id===BUY.tier?' on':''}" data-tier="${t.id}" aria-pressed="${t.id===BUY.tier}">
-      <span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(g,t.id).t)}</b><small>est.</small>`:''}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
+      <span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(g,t.id).t)}</b><small>est.</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
+    <section class="bpanel"><div class="bfield bsearch"><label for="buyq">Add a card</label><input type="search" id="buyq" placeholder="Search a card name" autocomplete="off"><div class="bres2" id="buyres" role="listbox" aria-label="Matching cards"></div></div></section>
     <section class="bpanel"><div class="bhead"><h2>Your list <span>${n} ${n===1?'card':'cards'}</span></h2>${n?'<button type="button" class="linkish" id="buyclr">Clear list</button>':''}</div>
      ${n?parts.map(([h,f])=>{const a=g.filter(f);return a.length?`<h3>${h} (${a.reduce((s,x)=>s+x.n,0)})</h3>${a.map(row).join('')}`:''}).join('')
        :`<p class="note" style="margin:0">Your list is empty. Pick a deck above or search for a card to add it.</p>`}</section>
@@ -2129,20 +2130,20 @@ function renderBuy(){
   const $=id=>document.getElementById(id);
   $('buydeck').onchange=e=>{const v=e.target.value;if(!v)return;const nm=v.slice(2);
     const d=v[0]==='s'?BS.saved[nm]:DECKS.find(x=>x.name===nm);if(!d)return;
-    if(BUY.items.length&&!confirmReplace())return renderBuy();buyLoad([...d.main,...d.extra],v[0]==='d'?nm:'');renderBuy()};
+    if(BUY.items.length&&BUY.edited&&!confirmReplace())return renderBuy();buyLoad([...d.main,...d.extra],v[0]==='d'?nm:'',v);renderBuy()};
   function confirmReplace(){return window.confirm?confirm('Replace your list with this deck?'):true}
   const q=$('buyq'),res=$('buyres');
   q.oninput=()=>{const s=q.value.trim().toLowerCase();if(s.length<2){res.innerHTML='';return}
     const hits=DB.filter(r=>r.k!=='token'&&r.n.toLowerCase().includes(s)).sort((a,b)=>(b.n.toLowerCase().startsWith(s))-(a.n.toLowerCase().startsWith(s))||a.n.localeCompare(b.n)).slice(0,8);
     res.innerHTML=hits.length?hits.map(r=>`<button type="button" role="option" data-badd="${r.id}"><img loading="lazy" src="${artURL(r)}" alt=""><span>${esc(r.n)}</span><b>+ Add</b></button>`).join(''):'<p class="note" style="margin:6px 8px">No card by that name.</p>'};
-  res.onclick=e=>{const b=e.target.closest('[data-badd]');if(!b)return;buyAdd(b.dataset.badd);const keep=q.value;renderBuy();const q2=$('buyq');q2.value=keep;q2.dispatchEvent(new Event('input'));q2.focus()};
+  res.onclick=e=>{const b=e.target.closest('[data-badd]');if(!b)return;buyAdd(b.dataset.badd);BUY.edited=true;const keep=q.value;renderBuy();const q2=$('buyq');q2.value=keep;q2.dispatchEvent(new Event('input'));q2.focus()};
   app.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{BUY.tier=b.dataset.tier;buysave();renderBuy()});
   app.querySelector('.buy').onclick=e=>{const t=e.target.closest('[data-bplus],[data-bminus],[data-bdel]');if(!t)return;
     const id=+(t.dataset.bplus||t.dataset.bminus||t.dataset.bdel),it=BUY.items.find(x=>x.id===id);if(!it)return;
     if(t.dataset.bplus)it.n=Math.min(9,it.n+1);else if(t.dataset.bminus)it.n-=1;else it.n=0;
-    BUY.items=BUY.items.filter(x=>x.n>0);buysave();renderBuy()};
-  if($('buyclr'))$('buyclr').onclick=()=>{BUY.items=[];BUY.from='';buysave();renderBuy()};
-  if($('buyside'))$('buyside').onclick=()=>{for(const id of from.side)buyAdd(id);BUY.from='';buysave();renderBuy()};
+    BUY.items=BUY.items.filter(x=>x.n>0);BUY.edited=true;if(!BUY.items.length){BUY.src='';BUY.from=''}buysave();renderBuy()};
+  if($('buyclr'))$('buyclr').onclick=()=>{BUY.items=[];BUY.from='';BUY.src='';BUY.edited=false;buysave();renderBuy()};
+  if($('buyside'))$('buyside').onclick=()=>{for(const id of from.side)buyAdd(id);BUY.from='';BUY.edited=true;buysave();renderBuy()};
   const open=()=>{if(buyCount())window.open(buyURL(),'_blank','noopener')};
   $('buygo').onclick=open;$('buygo2').onclick=open;
 }

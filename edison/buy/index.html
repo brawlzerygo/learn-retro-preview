@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script>/* Apply the saved theme before the page paints, so it never flashes the wrong look. */
 (function(){var t='index';try{var v=JSON.parse(localStorage.getItem('edison:theme'));if(['index'].indexOf(v)>-1)t=v}catch(e){}document.documentElement.dataset.theme=t})();</script>
-<link rel="stylesheet" href="themes/base.css?v=f6">
+<link rel="stylesheet" href="themes/base.css?v=f7">
 <link rel="stylesheet" href="themes/index.css?v=f2">
 <script src="/consent.js" defer></script>
 <script src="/bg-monsters.js?v=1" defer></script>
@@ -74,13 +74,13 @@
       <select id="buydeck"><option value="">Pick a deck…</option>
        
        <optgroup label="All Decks"><option value="d:Blackwing">Blackwing</option><option value="d:Vayu Turbo">Vayu Turbo</option><option value="d:Hybrid">Hybrid</option><option value="d:Hero Frog">Hero Frog</option><option value="d:Junk Frog">Junk Frog</option><option value="d:Diva Zombie">Diva Zombie</option><option value="d:Diva Hero">Diva Hero</option><option value="d:Diva Hero Beat">Diva Hero Beat</option><option value="d:Dragon Turbo">Dragon Turbo</option><option value="d:Lightsworn">Lightsworn</option><option value="d:Machina">Machina</option><option value="d:Amaryllis">Amaryllis</option><option value="d:Cat">Cat</option><option value="d:Dragon Aggro">Dragon Aggro</option><option value="d:Fairy">Fairy</option><option value="d:Fish OTK">Fish OTK</option><option value="d:Flamvell">Flamvell</option><option value="d:Gladiator Beast">Gladiator Beast</option><option value="d:Hero Beat">Hero Beat</option><option value="d:Norleras">Norleras</option><option value="d:Quickdraw Plant">Quickdraw Plant</option><option value="d:Ancient Gear">Ancient Gear</option><option value="d:Diva FLIP">Diva FLIP</option><option value="d:Gemini">Gemini</option><option value="d:Gravekeeper">Gravekeeper</option><option value="d:Hopeless Dragon">Hopeless Dragon</option><option value="d:Kuraz">Kuraz</option><option value="d:Machina Gadget">Machina Gadget</option><option value="d:Machina Roid">Machina Roid</option><option value="d:Quickdraw Volcanic">Quickdraw Volcanic</option><option value="d:TeleDAD">TeleDAD</option><option value="d:Alien">Alien</option><option value="d:Anti-Meta">Anti-Meta</option><option value="d:Assault Mode">Assault Mode</option><option value="d:Batteryman">Batteryman</option><option value="d:Black Salvo">Black Salvo</option><option value="d:Bushi">Bushi</option><option value="d:Cloudian">Cloudian</option><option value="d:Codarus">Codarus</option><option value="d:Crystal Beast">Crystal Beast</option><option value="d:Dark Gaia">Dark Gaia</option><option value="d:Earthbound Immortal">Earthbound Immortal</option><option value="d:Fortune Lady">Fortune Lady</option><option value="d:Insect">Insect</option><option value="d:Koa'ki Meiru">Koa'ki Meiru</option><option value="d:Neo-Spacian">Neo-Spacian</option><option value="d:Monster Mash">Monster Mash</option><option value="d:Morphtronic">Morphtronic</option><option value="d:Ojama">Ojama</option><option value="d:Psychic">Psychic</option><option value="d:Relinquished">Relinquished</option><option value="d:Six Samurai">Six Samurai</option><option value="d:Spaceship">Spaceship</option><option value="d:Uria">Uria</option><option value="d:X-Saber">X-Saber</option></optgroup></select></div>
-     <div class="bfield bsearch"><label for="buyq">Add a card</label><input type="search" id="buyq" placeholder="Search a card name" autocomplete="off"><div class="bres2" id="buyres" role="listbox" aria-label="Matching cards"></div></div>
      </section>
     <h2 class="bh">Pick your build</h2>
     <div class="btiers"><button type="button" class="btier" data-tier="budget" aria-pressed="false">
-      <span class="bn">Budget</span><span class="bp"><em>Play it for less</em></span><ul><li>The lowest-priced copy of every card</li><li>Played condition is fine</li></ul></button><button type="button" class="btier on" data-tier="tournament" aria-pressed="true">
-      <span class="bn">Tournament</span><span class="bp"><em>Sleeve up and compete</em></span><ul><li>The best-priced print of every card</li><li>Near Mint, ready to sleeve</li></ul></button><button type="button" class="btier" data-tier="collector" aria-pressed="false">
-      <span class="bn">Collector</span><span class="bp"><em>The way it was in 2010</em></span><ul><li>The original 2010-era print of every card</li><li>1st Edition where it exists</li></ul></button></div>
+      <span class="bn">Budget</span><span class="bp"><i class="bpe">Pick a deck to see the price</i><em>Play it for less</em></span><ul><li>The lowest-priced copy of every card</li><li>Played condition is fine</li></ul></button><button type="button" class="btier on" data-tier="tournament" aria-pressed="true">
+      <span class="bn">Tournament</span><span class="bp"><i class="bpe">Pick a deck to see the price</i><em>Sleeve up and compete</em></span><ul><li>The best-priced print of every card</li><li>Near Mint, ready to sleeve</li></ul></button><button type="button" class="btier" data-tier="collector" aria-pressed="false">
+      <span class="bn">Collector</span><span class="bp"><i class="bpe">Pick a deck to see the price</i><em>The way it was in 2010</em></span><ul><li>The original 2010-era print of every card</li><li>1st Edition where it exists</li></ul></button></div>
+    <section class="bpanel"><div class="bfield bsearch"><label for="buyq">Add a card</label><input type="search" id="buyq" placeholder="Search a card name" autocomplete="off"><div class="bres2" id="buyres" role="listbox" aria-label="Matching cards"></div></div></section>
     <section class="bpanel"><div class="bhead"><h2>Your list <span>0 cards</span></h2></div>
      <p class="note" style="margin:0">Your list is empty. Pick a deck above or search for a card to add it.</p></section>
    </div>
@@ -128,6 +128,6 @@
 <script src="js/cards/batch-6.js"></script>
 <script src="js/cards/batch-7.js"></script>
 <script src="js/ai.js"></script>
-<script src="js/app.js?v=f8"></script>
+<script src="js/app.js?v=f9"></script>
 </body>
 </html>
