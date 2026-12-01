@@ -2098,11 +2098,11 @@ let BUY={items:[],from:'',src:'',edited:false,tier:(store.get('buy',{}).tier)||'
 const buysave=()=>store.set('buy',{tier:BUY.tier});
 const BUYTIERS=[
   {id:'budget',name:'Budget',tag:'Play it for less',lines:['The lowest-priced copy of every card','Played condition is fine'],
-   tip:'Keep every printing ticked and tick Near Mint, Lightly Played and Moderately Played.',pick:r=>r.k==='spell'||r.k==='trap'},
+   tip:'Keep every printing ticked, then tick the conditions you\'re happy with. Played copies cost less.',pick:r=>r.k==='spell'||r.k==='trap'},
   {id:'tournament',name:'Tournament',tag:'Sleeve up and compete',lines:['The best-priced print of every card','Near Mint, ready to sleeve'],
-   tip:'Keep every printing ticked and tick Near Mint only.',pick:r=>isMonR(r)&&!isExtraR(r)},
+   tip:'Keep every printing ticked, then tick the conditions you\'re happy with. Near Mint is the usual pick for tournament play.',pick:r=>isMonR(r)&&!isExtraR(r)},
   {id:'collector',name:'Collector',tag:'The way it was in 2010',lines:['The original 2010-era print of every card','1st Edition where it exists'],
-   tip:'Tick 1st Edition and Near Mint.',pick:isExtraR}];
+   tip:'Tick 1st Edition, then tick the conditions you\'re happy with. Collectors usually pick Near Mint.',pick:isExtraR}];
 function buyCount(){return BUY.items.reduce((s,x)=>s+x.n,0)}
 // z: 'm' for the Main and Extra Deck, 's' for the Side Deck (Zack, 2026-12-01: "separate the side deck from the main deck").
 function buyAdd(id,n=1,z='m'){const r=BYID.get(+id);if(!r)return;const it=BUY.items.find(x=>x.id===r.id&&x.z===z);if(it)it.n=Math.min(9,it.n+n);else BUY.items.push({id:r.id,n:Math.min(9,n),pr:null,z});buysave()}
