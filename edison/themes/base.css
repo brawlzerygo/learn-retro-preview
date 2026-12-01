@@ -906,3 +906,29 @@ html.mnav-open{overflow:hidden}
 .popt:first-child{border-top:0}.popt:hover{background:var(--accent-soft)}.popt.on{background:var(--accent-soft)}
 .popt b{font-weight:600}.popt span{grid-column:1;font-size:13px;color:var(--muted)}.popt em{grid-row:1/3;grid-column:2;align-self:center;font:700 14px var(--label,monospace);font-style:normal}
 .bres2 span small{display:block;font:700 12px var(--label,monospace);color:var(--accent)}
+/* Art-only thumbnails (Zack, 2026-12-01): the card image scaled so its art box fills a square (art box 321x321 at 50,111 of 421x614) */
+.artcrop{position:relative;overflow:hidden;display:block;border-radius:8px;background:#2b221c;flex:none}
+.artcrop img{position:absolute;width:131.2%!important;height:auto!important;max-width:none;left:-15.6%;top:-34.6%;object-fit:fill;border-radius:0}
+.dopt .dart{width:36px;height:36px}
+/* Your deck rows, layout B */
+.buy .brow{grid-template-columns:44px minmax(0,1fr) 32px;grid-template-areas:'art nm x' 'art ctl ctl';gap:6px 12px;align-items:center}
+.buy .brow .bart{grid-area:art;width:44px;height:44px;padding:0;align-self:start;margin-top:2px}
+.buy .brow .bnm{grid-area:nm;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.buy .brow .bnm .linkish{flex:1;min-width:0}
+.buy .brow .bctl{grid-area:ctl;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.buy .brow .bx{grid-area:x;align-self:start}
+.buy .brow .bprd{display:none}
+.bprint{display:flex;align-items:center;gap:8px;width:100%;height:44px;margin:0;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:14px var(--body,inherit);text-align:left;cursor:pointer}
+.bprint span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bprint i{font-style:normal;font-size:11px;color:var(--muted)}
+.bprint.set{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.buy .bstep{height:44px}
+@media(min-width:861px){
+  .buy .brow{grid-template-columns:44px minmax(0,1fr) 380px 84px 32px;grid-template-areas:'art nm ctl pr x';gap:12px}
+  .buy .brow .bart{align-self:center;margin:0}
+  .buy .brow .bprm{display:none}.buy .brow .bprd{display:block;grid-area:pr}
+  .buy .brow .bx{align-self:center}
+  .buy .bstep{height:40px}.bprint{height:40px}
+}
+.buy .brow .bctl .bstep{grid-area:auto;justify-self:auto}.buy .brow .bctl .bprint{grid-area:auto}
+@media(max-width:860px){.buy .brow{grid-template-areas:'art nm x' 'ctl ctl ctl'}.buy .brow .bart{align-self:center;margin:0}.buy .brow .bnm{align-items:center}.buy .brow .bx{align-self:center}}

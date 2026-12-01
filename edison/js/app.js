@@ -2109,7 +2109,7 @@ function deckLow(d){if(!window.EDISON_PRICES||!d)return null;let t=0;for(const i
 function deckPickHTML(){
   const savedNames=Object.keys(BS.saved).sort((a,b)=>a.localeCompare(b));
   const opt=(src,d,name)=>{const c=coverCard(d),lo=deckLow(d);return `<button type="button" role="option" class="dopt${BUY.src===src?' on':''}" data-src="${esc(src)}" aria-selected="${BUY.src===src}">
-    ${c?`<img loading="lazy" src="${artURL(c)}" alt="">`:'<span></span>'}<b>${esc(name)}</b><span class="dpr">${lo!=null?`${money(lo)}<small>as low as</small>`:''}</span></button>`};
+    ${c?`<span class="artcrop dart"><img loading="lazy" src="${artURL(c)}" alt=""></span>`:'<span></span>'}<b>${esc(name)}</b><span class="dpr">${lo!=null?`${money(lo)}<small>as low as</small>`:''}</span></button>`};
   const cur=BUY.src?BUY.src.slice(2):'';
   return `<div class="dpick"><button type="button" class="dpbtn" id="dpbtn" aria-haspopup="listbox" aria-expanded="false"><span${cur?'':' class="ph"'}>${cur?esc(cur):'Pick a deck…'}</span><i aria-hidden="true">▾</i></button>
     <div class="dpop" id="dpop" role="listbox" aria-label="Decks" hidden>
@@ -2126,11 +2126,14 @@ function renderBuy(){
   const its=items.map(x=>x.it),havePrices=!!window.EDISON_PRICES,tot=buyTotal(its,BUY.tier);
   const fan=t=>{const pool=items.map(x=>x.r);const a=pool.filter(t.pick).concat(pool).filter((r,i,s)=>s.indexOf(r)===i).slice(0,3);
     return a.length?`<span class="bfan">${a.map(r=>`<img src="${artURL(r)}" alt="">`).join('')}</span>`:''};
-  const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];return col?(s?`${esc(s[1])} (original)`:'Original print not listed: any print'):'Best price, any print'};
-  const row=({it,r})=>{const p=itemPrice(it,BUY.tier);return `<div class="brow"><button type="button" class="bart" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt=""></button>
-    <div class="bnm"><button type="button" class="linkish" data-rid="${r.id}">${esc(r.n)}</button><button type="button" class="bprint${it.pr?' set':''}" data-bprint="${r.id}">${printLabel(it,r)} <i aria-hidden="true">▾</i></button></div>
-    <div class="bstep" role="group" aria-label="Copies of ${esc(r.n)}"><button type="button" data-bminus="${r.id}" aria-label="One fewer">−</button><span>${it.n}</span><button type="button" data-bplus="${r.id}" aria-label="One more">+</button></div>
-    <span class="bpr">${p==null?(havePrices?'—':''):money(p*it.n)}</span><button type="button" class="bx" data-bdel="${r.id}" aria-label="Remove ${esc(r.n)}">×</button></div>`};
+  const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];return col?(s?`${esc(s[1])} · Original`:'Best price, any print'):'Best price, any print'};
+  // Your deck rows (Zack, 2026-12-01: mock-up B with the print on one line): art-only thumbnail, name, the print picker left
+  // of the quantity, then the price; on phones the price sits beside the name.
+  const row=({it,r})=>{const p=itemPrice(it,BUY.tier),pt=p==null?(havePrices?'—':''):money(p*it.n);return `<div class="brow"><button type="button" class="bart artcrop" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt=""></button>
+    <div class="bnm"><button type="button" class="linkish" data-rid="${r.id}">${esc(r.n)}</button><span class="bpr bprm">${pt}</span></div>
+    <div class="bctl"><button type="button" class="bprint${it.pr?' set':''}" data-bprint="${r.id}" aria-label="Set and rarity for ${esc(r.n)}"><span>${printLabel(it,r)}</span><i aria-hidden="true">▾</i></button>
+    <div class="bstep" role="group" aria-label="Copies of ${esc(r.n)}"><button type="button" data-bminus="${r.id}" aria-label="One fewer">−</button><span>${it.n}</span><button type="button" data-bplus="${r.id}" aria-label="One more">+</button></div></div>
+    <span class="bpr bprd">${pt}</span><button type="button" class="bx" data-bdel="${r.id}" aria-label="Remove ${esc(r.n)}">×</button></div>`};
   const from=BUY.from&&DECKS.find(d=>d.name===BUY.from);
   app.innerHTML=`<div class="pagehead"><div><h1>Build &amp; buy</h1><p class="blead">Your deck, in your hands. Pick any deck from 2010 or build your own, choose your build, and send the whole list to TCGplayer in one tap. Every card lands in your cart, ready to check out.</p></div></div>
   <div class="buy">
