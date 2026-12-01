@@ -942,3 +942,4 @@ html.mnav-open{overflow:hidden}
 .bsda b{display:block;font-size:15px}.bsda small{color:var(--muted);font-size:13px}
 .bsdadd{border:0;border-radius:999px;background:var(--accent,#c2410c);color:#fff;font:inherit;font-weight:700;padding:9px 16px;min-height:44px;white-space:nowrap;cursor:pointer}
 .bsdadd:hover{filter:brightness(1.08)}.bsdadd:focus-visible{outline:3px solid var(--accent,#c2410c);outline-offset:2px}
+.buysum .bopt{display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;text-decoration:none}

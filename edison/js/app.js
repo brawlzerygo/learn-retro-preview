@@ -2066,19 +2066,30 @@ function importDeck(){
 // data/sets.js (240 KB) and data/prices.js (100 KB) load only when this page opens; data/prints/<id % 64>.json when a
 // card's print menu opens.
 const buySets=()=>window.EDISON_SETS||{};
-function buyLoadSets(){for(const [id,src,have] of [['setsjs','data/sets.js?v=3',window.EDISON_SETS],['pricesjs','data/prices.js?v=4',window.EDISON_PRICES]]){if(have||document.getElementById(id))continue;const sc=document.createElement('script');sc.id=id;sc.src=src;sc.onload=()=>{if(curKey()==='buy')renderBuy()};document.head.appendChild(sc)}}
+function buyLoadSets(){for(const [id,src,have] of [['setsjs','data/sets.js?v=3',window.EDISON_SETS],['pricesjs','data/prices.js?v=5',window.EDISON_PRICES]]){if(have||document.getElementById(id))continue;const sc=document.createElement('script');sc.id=id;sc.src=src;sc.onload=()=>{if(curKey()==='buy')renderBuy()};document.head.appendChild(sc)}}
 // Estimated prices (data/prices.js, build/build_prices.py from tcgcsv.com's daily TCGplayer export): [budget, tournament, collector?].
 const buyPrice=(id,tier)=>{const P=(window.EDISON_PRICES||{}).p||{};const a=P[id];if(!a)return null;return tier==='budget'?a[0]:tier==='collector'?(a[2]!=null?a[2]:a[1]):a[1]};
 // A print the buyer picked for one card (Zack, 2026-12-01: "change the rarity... of each card individually... the build tile just
 // acts as a baseline"): [TCGplayer product name, set code, set name, rarity, unlimited, 1st edition, lowest listing].
 const prPrice=(pr,tier)=>{const m=[pr[4],pr[5]].filter(x=>x!=null);const best=m.length?Math.min(...m):pr[6];
-  return tier==='budget'?(pr[6]!=null?Math.min(pr[6],best??pr[6]):best):tier==='collector'?(pr[5]??pr[4]??pr[6]):best};
-const itemPrice=(it,tier)=>it.pr?prPrice(it.pr,tier):buyPrice(it.id,tier);
+  // A print's old market price can sit far under its cheapest copy for sale (Heavy Storm: $0.10 market, $3 lowest), so
+  // Budget is the cheapest copy for sale and Tournament never goes under it.
+  return tier==='budget'?(pr[6]??best):tier==='collector'?(pr[5]??pr[4]??pr[6]):(best!=null&&pr[6]!=null?Math.max(best,pr[6]):best??pr[6])};
+// "Best price, any print" sends the print our price comes from, by its set code (Zack, 2026-12-01: "the price/qty on our deck
+// list page hits their cart at the same price or close"): a name alone let TCGplayer fill Blackwing Armed Wing with a $95 print
+// when commons were $0.30. Budget and Tournament each pick their own cheapest print; Collector keeps the original set.
+const PRINTSD={};
+const defPrint=(id,tier)=>{if(tier==='collector')return null;const b=PRINTSD[id%64];const rows=b&&b[id];if(!rows||!rows.length)return null;
+  let best=null,bp=Infinity;for(const pr of rows){const p=prPrice(pr,tier);if(p!=null&&p<bp){bp=p;best=pr}}return best};
+const itemPrice=(it,tier)=>{if(it.pr)return prPrice(it.pr,tier);const d=defPrint(it.id,tier);return d?prPrice(d,tier):buyPrice(it.id,tier)};
 const buyTotal=(items,tier)=>{let t=0,miss=0;for(const it of items){const p=itemPrice(it,tier);if(p==null)miss+=it.n;else t+=p*it.n}return {t,miss}};
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const money=n=>'$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const PRINTS={};
-async function buyPrints(id){const b=id%64;if(!PRINTS[b])PRINTS[b]=fetch(`data/prints/${b}.json?v=1`).then(r=>r.json()).catch(()=>({}));return (await PRINTS[b])[id]||[]}
+async function buyPrints(id){const b=id%64;if(!PRINTS[b])PRINTS[b]=fetch(`data/prints/${b}.json?v=2`).then(r=>r.json()).catch(()=>({})).then(j=>(PRINTSD[b]=j));return (await PRINTS[b])[id]||[]}
+// Load the print lists for every card in the deck, then redraw once so prices and the link use them.
+function buyPrefetch(){const need=[...new Set(BUY.items.map(x=>x.id%64))].filter(b=>!PRINTS[b]);if(!need.length)return;
+  Promise.all(need.map(b=>buyPrints(b))).then(()=>{if(curKey()==='buy')renderBuy()})}
 // The list starts empty on every visit (Zack, 2026-12-01: "upon open it should be blank"); only the build choice is remembered.
 let BUY={items:[],from:'',src:'',edited:false,tier:(store.get('buy',{}).tier)||'tournament'};
 const buysave=()=>store.set('buy',{tier:BUY.tier});
@@ -2103,7 +2114,7 @@ function buyURL(){
   const col=BUY.tier==='collector';
   // A picked print goes in by TCGplayer's own product name and set code ("1 Black Rose Dragon (Ghost Rare) [CSOC]", tested).
   // The same card in the Main and Side Deck goes in as one line.
-  const m=new Map;for(const {it,r} of buyItems()){const t=it.pr?`${it.pr[0]} [${it.pr[1]}]`:`${TCGNAME[r.n]||r.n}${col&&buySets()[r.id]?` [${buySets()[r.id][0]}]`:''}`;m.set(t,(m.get(t)||0)+it.n)}
+  const m=new Map;for(const {it,r} of buyItems()){const dp=it.pr||defPrint(it.id,BUY.tier);const t=dp?`${dp[0]} [${dp[1]}]`:`${TCGNAME[r.n]||r.n}${col&&buySets()[r.id]?` [${buySets()[r.id][0]}]`:''}`;m.set(t,(m.get(t)||0)+it.n)}
   return 'https://www.tcgplayer.com/massentry?productline=YuGiOh&c='+[...m].map(([t,n])=>encodeURIComponent(`${n} ${t}`)).join('||');
 }
 // The deck picker (Zack, 2026-12-01: mock-up A): our own list, so the price sits in its own column on phones and desktops
@@ -2122,7 +2133,7 @@ function deckPickHTML(){
 }
 function renderBuy(){
   if(!DB.length){app.innerHTML=noData();return}
-  buyLoadSets();
+  buyLoadSets();buyPrefetch();
   const items=buyItems();
   const parts=[['Monsters',r=>isMonR(r)&&!isExtraR(r)],['Spells',r=>r.k==='spell'],['Traps',r=>r.k==='trap'],['Extra Deck',isExtraR]];
   const col=BUY.tier==='collector',n=buyCount(),T=BUYTIERS.find(t=>t.id===BUY.tier)||BUYTIERS[1];
@@ -2158,8 +2169,9 @@ function renderBuy(){
     <div class="bline"><span>Cards</span><b>${n}</b></div><div class="bline"><span>Build</span><b>${T.name}</b></div>
     ${havePrices&&n?`<div class="btot"><span>Estimated total</span><b>${money(tot.t)}</b></div>${tot.miss?`<p class="note" style="margin:0;font-size:13px">${tot.miss} ${tot.miss===1?'card has':'cards have'} no price yet and ${tot.miss===1?'isn\'t':'aren\'t'} counted.</p>`:''}`:''}
     <button type="button" class="btn primary bgo" id="buygo"${n?'':' disabled'}>Send to TCGplayer ↗</button>
-    <p class="note" style="margin:0;font-size:13px"><b>On TCGplayer:</b> ${T.tip} Condition is picked there once for the whole cart. Then tap Add to Cart once and every card goes in. Add to Cart adds on top of what's already in your cart, so empty it first.</p>
-    <p class="note" style="margin:0;font-size:12.5px">${havePrices?`Estimated from TCGplayer market prices on ${fmtDate(window.EDISON_PRICES.date)}. TCGplayer's first cart can pick pricey prints and come out much higher. In your cart, tap Optimize, then Select this cart under Any Seller to get close to this estimate. `:''}Shipping is added at checkout.</p></aside>
+    ${n?`<a class="btn bopt" data-out href="https://www.tcgplayer.com/cart/optimizer" target="_blank" rel="noopener">Step 2: Optimize my cart ↗</a>`:''}
+    <p class="note" style="margin:0;font-size:13px"><b>On TCGplayer:</b> ${T.tip} Condition is picked there once for the whole cart. Then tap Add to Cart once and every card goes in. Add to Cart adds on top of what's already in your cart, so empty it first. Then come back and tap Optimize my cart: it puts the cards with fewer sellers, which cuts shipping.</p>
+    <p class="note" style="margin:0;font-size:12.5px">${havePrices?`Estimated from TCGplayer market prices on ${fmtDate(window.EDISON_PRICES.date)}. `:''}Shipping is added at checkout.</p></aside>
   </div>
   <div class="buybar"><div><b>${havePrices&&n?money(tot.t):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>Send to TCGplayer ↗</button></div>`;
   const $=id=>document.getElementById(id);
