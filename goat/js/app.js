@@ -365,7 +365,7 @@ const OWN_LINK=/^https?:\/\/(?:[a-z0-9-]+\.)*learnretro\.com(?:[\/?#]|$)|^https?
 // after every render, a link to another site becomes plain text, so sources stay credited by name. Our own sites and
 // social profiles keep their links.
 function linkify(root){root.querySelectorAll('a[href^="#"]').forEach(a=>{const k=a.getAttribute('href').slice(1);if(isRouteKey(k)){a.dataset.k=k;a.setAttribute('href',keyToPath(k))}});
-  root.querySelectorAll('a[href^="http"]').forEach(a=>{if(OWN_LINK.test(a.getAttribute('href')))return;const s=document.createElement('span');s.className=a.className;s.innerHTML=a.innerHTML.replace(/\s*↗\s*$/,'');a.replaceWith(s)})}
+  root.querySelectorAll('a[href^="http"]').forEach(a=>{if(OWN_LINK.test(a.getAttribute('href'))||a.hasAttribute('data-out'))return;const s=document.createElement('span');s.className=a.className;s.innerHTML=a.innerHTML.replace(/\s*↗\s*$/,'');a.replaceWith(s)})}
 document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download')||a.closest('[data-rid],[data-card]'))return;
@@ -788,6 +788,9 @@ function bigCard(cd){
     <div class="tx">${tl}<p>${esc(cd.text)}</p>${ad}</div></div>`;
 }
 /* Real card view: art, Edison text, rulings, banlist. lessonCard adds the course's plain-English summary. */
+// TCGplayer's search for a card, every print with its price (Zack, 2026-12-01). An outside link on purpose: data-out keeps
+// linkify() from turning it into text. A few names are spelled differently there (TCGNAME, Edison's Build & buy).
+const tcgSearchURL=n=>'https://www.tcgplayer.com/search/yugioh/product?productLineName=yugioh&view=grid&q='+encodeURIComponent((typeof TCGNAME!=='undefined'&&TCGNAME[n])||n);
 function cardViewHTML(r,lessonCard,page){
   const ban=r.b?{F:'Forbidden',L:'Limited (1 copy)',S:'Semi-Limited (2 copies)'}[r.b]:'Unlimited (3 copies)';
   const edison=r.ps||r.tx;const differs=r.ps&&r.tx&&r.ps.replace(/\s/g,'')!==r.tx.replace(/\s/g,'');
@@ -807,6 +810,7 @@ function cardViewHTML(r,lessonCard,page){
       ${r.rb?`<details><summary>General rulings</summary><div class="rul">${esc(r.rb)}</div></details>`:''}
       <div class="links">
         ${r.k==='token'?'':`<button class="btn small primary" id="cv-add">+ Add to my deck${inDeck?` (${inDeck} in it)`:''}</button>`}
+        ${r.k==='token'?'':`<a class="btn small" href="${tcgSearchURL(r.n)}" target="_blank" rel="noopener" data-out>View on TCGplayer ↗</a>`}
         ${page||r.k==='token'?'':`<a class="btn small" href="#card-${r.id}" data-close>Card page</a>`}
       </div>
       <p class="note" id="cv-msg" style="margin:6px 0 0"></p>

@@ -1082,7 +1082,7 @@ const OWN_LINK=/^https?:\/\/(?:[a-z0-9-]+\.)*learnretro\.com(?:[\/?#]|$)|^https?
 // after every render, a link to another site becomes plain text, so sources stay credited by name. Our own sites and
 // social profiles keep their links.
 function linkify(root){root.querySelectorAll('a[href^="#"]').forEach(a=>{const k=a.getAttribute('href').slice(1);if(isRouteKey(k)){a.dataset.k=k;a.setAttribute('href',keyToPath(k))}});
-  root.querySelectorAll('a[href^="http"]').forEach(a=>{if(OWN_LINK.test(a.getAttribute('href')))return;const s=document.createElement('span');s.className=a.className;s.innerHTML=a.innerHTML.replace(/\s*↗\s*$/,'');a.replaceWith(s)})}
+  root.querySelectorAll('a[href^="http"]').forEach(a=>{if(OWN_LINK.test(a.getAttribute('href'))||a.hasAttribute('data-out'))return;const s=document.createElement('span');s.className=a.className;s.innerHTML=a.innerHTML.replace(/\s*↗\s*$/,'');a.replaceWith(s)})}
 document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download')||a.closest('[data-rid],[data-card]'))return;
@@ -1511,6 +1511,9 @@ function bigCard(cd){
     <div class="tx">${tl}<p>${esc(cd.text)}</p>${ad}</div></div>`;
 }
 /* Real card view: art, Edison text, rulings, banlist. lessonCard adds the course's plain-English summary. */
+// TCGplayer's search for a card, every print with its price (Zack, 2026-12-01). An outside link on purpose: data-out keeps
+// linkify() from turning it into text. A few names are spelled differently there (TCGNAME, Edison's Build & buy).
+const tcgSearchURL=n=>'https://www.tcgplayer.com/search/yugioh/product?productLineName=yugioh&view=grid&q='+encodeURIComponent((typeof TCGNAME!=='undefined'&&TCGNAME[n])||n);
 function cardViewHTML(r,lessonCard,page){
   const ban=r.b?{F:'Forbidden',L:'Limited (1 copy)',S:'Semi-Limited (2 copies)'}[r.b]:'Unlimited (3 copies)';
   const edison=r.ps||r.tx;const differs=r.ps&&r.tx&&r.ps.replace(/\s/g,'')!==r.tx.replace(/\s/g,'');
@@ -1531,6 +1534,7 @@ function cardViewHTML(r,lessonCard,page){
       ${r.rb?`<details><summary>General rulings</summary><div class="rul">${esc(r.rb)}</div></details>`:''}
       <div class="links">
         ${r.k==='token'?'':`<button class="btn small primary" id="cv-add">+ Add to my deck${inDeck?` (${inDeck} in it)`:''}</button>`}
+        ${r.k==='token'?'':`<a class="btn small" href="${tcgSearchURL(r.n)}" target="_blank" rel="noopener" data-out>View on TCGplayer ↗</a>`}
         ${page||r.k==='token'?'':`<a class="btn small" href="#card-${r.id}" data-close>Card page</a>`}
       </div>
       <p class="note" id="cv-msg" style="margin:6px 0 0"></p>
@@ -2103,13 +2107,15 @@ function renderBuy(){
     <div class="bstep" role="group" aria-label="Copies of ${esc(r.n)}"><button type="button" data-bminus="${r.id}" aria-label="One fewer">−</button><span>${n}</span><button type="button" data-bplus="${r.id}" aria-label="One more">+</button></div>
     <span class="bpr">${(()=>{const p=buyPrice(r.id,BUY.tier);return p==null?(havePrices?'—':''):money(p*n)})()}</span><button type="button" class="bx" data-bdel="${r.id}" aria-label="Remove ${esc(r.n)}">×</button></div>`};
   const from=BUY.from&&DECKS.find(d=>d.name===BUY.from);
+  // "as low as" in the deck picker: the deck's Main and Extra Deck at Budget prices (Zack, 2026-12-01)
+  const low=d=>{if(!havePrices||!d)return '';let t=0;for(const id of [...d.main,...d.extra]){const p=buyPrice(id,'budget');if(p!=null)t+=p}return t?` · as low as ${money(t)}`:''};
   app.innerHTML=`<div class="pagehead"><div><h1>Build &amp; buy</h1><p class="blead">Your deck, in your hands. Pick any deck from 2010 or build your own, choose your build, and send the whole list to TCGplayer in one tap. Every card lands in your cart, ready to check out.</p></div></div>
   <div class="buy">
    <div class="buymain">
     <section class="bpanel bstart"><div class="bfield"><label for="buydeck">Start from a deck</label>
       <select id="buydeck"><option value="">Pick a deck…</option>
-       ${savedNames.length?`<optgroup label="My saved decks">${savedNames.map(x=>`<option value="s:${esc(x)}"${BUY.src==='s:'+x?' selected':''}>${esc(x)}</option>`).join('')}</optgroup>`:''}
-       <optgroup label="All Decks">${DECKS.map(x=>`<option value="d:${esc(x.name)}"${BUY.src==='d:'+x.name?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup></select></div>
+       ${savedNames.length?`<optgroup label="My saved decks">${savedNames.map(x=>`<option value="s:${esc(x)}"${BUY.src==='s:'+x?' selected':''}>${esc(x)}${low(BS.saved[x])}</option>`).join('')}</optgroup>`:''}
+       <optgroup label="All Decks">${DECKS.map(x=>`<option value="d:${esc(x.name)}"${BUY.src==='d:'+x.name?' selected':''}>${esc(x.name)}${low(x)}</option>`).join('')}</optgroup></select></div>
      ${from&&from.side.length?`<p class="note" style="margin:0">From ${esc(from.name)}. <button type="button" class="linkish" id="buyside">Add its Side Deck (${from.side.length})</button></p>`:''}</section>
     <h2 class="bh">Pick your build</h2>
     <div class="btiers">${BUYTIERS.map(t=>`<button type="button" class="btier${t.id===BUY.tier?' on':''}" data-tier="${t.id}" aria-pressed="${t.id===BUY.tier}">
