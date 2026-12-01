@@ -2090,7 +2090,7 @@ function renderBuy(){
   const parts=[['Monsters',x=>isMonR(x.r)&&!isExtraR(x.r)],['Spells',x=>x.r.k==='spell'],['Traps',x=>x.r.k==='trap'],['Extra Deck',x=>isExtraR(x.r)]];
   const col=BUY.tier==='collector',n=buyCount(),T=BUYTIERS.find(t=>t.id===BUY.tier)||BUYTIERS[1];
   const fan=t=>{const pool=g.map(x=>x.r);const a=pool.filter(t.pick).concat(pool).filter((r,i,s)=>s.indexOf(r)===i).slice(0,3);
-    return a.length?`<span class="bfan">${a.map(r=>`<img loading="lazy" src="${artURL(r)}" alt="">`).join('')}</span>`:''};
+    return a.length?`<span class="bfan">${a.map(r=>`<img src="${artURL(r)}" alt="">`).join('')}</span>`:''};
   const row=({r,n})=>{const s=buySets()[r.id];return `<div class="brow"><button type="button" class="bart" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt=""></button>
     <div class="bnm"><button type="button" class="linkish" data-rid="${r.id}">${esc(r.n)}</button>${col?`<small>${s?`${esc(s[1])} (${esc(s[0])})`:'Any print'}</small>`:''}</div>
     <div class="bstep" role="group" aria-label="Copies of ${esc(r.n)}"><button type="button" data-bminus="${r.id}" aria-label="One fewer">−</button><span>${n}</span><button type="button" data-bplus="${r.id}" aria-label="One more">+</button></div>
