@@ -16,6 +16,9 @@ html[data-rw=edison][data-rw-home][data-theme], html[data-rw=goat][data-rw-home]
   --bg:#17120f; --surface:#221b16; --ink:#f3ead9; --muted:#bcb0a0; --line:#45372d; --sec:#2b221c; --accent:#ff7a3d; --accent-soft:#3a261a; color-scheme:dark;
 }
 html[data-rw=goat][data-rw-home][data-theme]{--accent:#5fc98a; --accent-soft:#16321f}
+/* Boxes the old theme paints near-white (the card text in the card pop-up) follow the dark home colors, so their
+   cream text stays readable (Zack, 2026-12-01: the card text was cream on white). */
+html:is([data-rw=edison],[data-rw=goat])[data-rw-home][data-theme] .ctext{background:var(--sec);border-color:var(--line);color:var(--ink)}
 
 /* Header: always the dark deck, with the stripes on top. Its own colors, so it looks the same on cream pages. */
 html:is([data-rw=edison],[data-rw=goat]) .top{--ink:#f3ead9; --muted:#bcb0a0; --line:#45372d; --surface:#221b16; --bg:#17120f;
