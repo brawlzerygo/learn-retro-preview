@@ -2098,11 +2098,11 @@ let BUY={items:[],from:'',src:'',edited:false,tier:(store.get('buy',{}).tier)||'
 const buysave=()=>store.set('buy',{tier:BUY.tier});
 const BUYTIERS=[
   {id:'budget',name:'Budget',tag:'Play it for less',lines:['The lowest-priced copy of every card','Played condition is fine'],
-   tip:'Keep every printing ticked, then tick the conditions you\'re happy with. Played copies cost less.',pick:r=>r.k==='spell'||r.k==='trap'},
+   tip:'Tip: played copies cost less.',pick:r=>r.k==='spell'||r.k==='trap'},
   {id:'tournament',name:'Tournament',tag:'Sleeve up and compete',lines:['The best-priced print of every card','Near Mint, ready to sleeve'],
-   tip:'Keep every printing ticked, then tick the conditions you\'re happy with. Near Mint is the usual pick for tournament play.',pick:r=>isMonR(r)&&!isExtraR(r)},
+   tip:'Tip: Near Mint is the usual pick for tournament play.',pick:r=>isMonR(r)&&!isExtraR(r)},
   {id:'collector',name:'Collector',tag:'The way it was in 2010',lines:['The original 2010-era print of every card','1st Edition where it exists'],
-   tip:'Tick 1st Edition, then tick the conditions you\'re happy with. Collectors usually pick Near Mint.',pick:isExtraR}];
+   tip:'Tip: on TCGplayer, tick only 1st Edition under Printing.',pick:isExtraR}];
 function buyCount(){return BUY.items.reduce((s,x)=>s+x.n,0)}
 // z: 'm' for the Main and Extra Deck, 's' for the Side Deck (Zack, 2026-12-01: "separate the side deck from the main deck").
 function buyAdd(id,n=1,z='m'){const r=BYID.get(+id);if(!r)return;const it=BUY.items.find(x=>x.id===r.id&&x.z===z);if(it)it.n=Math.min(9,it.n+n);else BUY.items.push({id:r.id,n:Math.min(9,n),pr:null,z});buysave()}
@@ -2173,8 +2173,8 @@ function renderBuy(){
     ${havePrices&&n?`<div class="bline"><span>Card prices</span><b>${money(tot.t)}</b></div><div class="bline"><span>Shipping (est.)</span><b>${money(buyShip(its))}</b></div><div class="btot"><span>Estimated total</span><b>${money(tot.t+buyShip(its))}</b></div>${tot.miss?`<p class="note" style="margin:0;font-size:13px">${tot.miss} ${tot.miss===1?'card has':'cards have'} no price yet and ${tot.miss===1?'isn\'t':'aren\'t'} counted.</p>`:''}`:''}
     <button type="button" class="btn primary bgo" id="buygo"${n?'':' disabled'}>Send to TCGplayer ↗</button>
     ${n?`<a class="btn bopt" data-out href="https://www.tcgplayer.com/cart/optimizer" target="_blank" rel="noopener">Step 2: Optimize my cart ↗</a>`:''}
-    <p class="note" style="margin:0;font-size:13px"><b>On TCGplayer:</b> ${T.tip} Those boxes apply to every card in the cart: tick more than one and TCGplayer takes the cheapest copy in any of them. Then tap Add to Cart once and every card goes in. Add to Cart adds on top of what's already in your cart, so empty it first. Then come back and tap Optimize my cart: it puts the cards with fewer sellers, which cuts shipping.</p>
-    <p class="note" style="margin:0;font-size:12.5px">${havePrices?`Estimated from TCGplayer market prices on ${fmtDate(window.EDISON_PRICES.date)}. `:''}Shipping is an estimate: about $0.99 for each seller after Optimize.</p></aside>
+    <ol class="bsteps"><li>Empty your TCGplayer cart.</li><li>Send to TCGplayer. Tick the conditions you want (they apply to every card), then Add to Cart.</li><li>Tap Optimize my cart to cut shipping.</li></ol><p class="note" style="margin:0;font-size:13px">${T.tip}</p>
+    <p class="note" style="margin:0;font-size:12.5px">${havePrices?`TCGplayer prices from ${fmtDate(window.EDISON_PRICES.date)}. `:''}Shipping estimated at $0.99 per seller.</p></aside>
   </div>
   <div class="buybar"><div><b>${havePrices&&n?money(tot.t+buyShip(its)):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>Send to TCGplayer ↗</button></div>`;
   const $=id=>document.getElementById(id);

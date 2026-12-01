@@ -805,7 +805,7 @@ html.mnav-open{overflow:hidden}
    bar along the bottom with the button. */
 .buy{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;margin-top:14px}
 .buymain{display:grid;gap:16px;min-width:0}
-.buysum{position:sticky;top:12px;gap:12px}
+.buysum{position:sticky;top:84px;gap:12px;max-height:calc(100vh - 96px);overflow-y:auto}
 .buysum h2,.bhead h2{margin:0;font-size:20px}
 .bline{display:flex;justify-content:space-between;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .bgo{width:100%;min-height:52px;font-size:14px}
@@ -854,7 +854,7 @@ html.mnav-open{overflow:hidden}
 .buybar{display:none}
 @media(max-width:860px){
   .buy{grid-template-columns:minmax(0,1fr)}
-  .buysum{position:static}.buysum .bgo{display:none}
+  .buysum{position:static;max-height:none;overflow:visible}.buysum .bgo{display:none}
   .bstart{grid-template-columns:minmax(0,1fr)}
   .btiers{grid-template-columns:minmax(0,1fr)}
   .btier{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;padding:18px 12px 12px}
@@ -943,3 +943,4 @@ html.mnav-open{overflow:hidden}
 .bsdadd{border:0;border-radius:999px;background:var(--accent,#c2410c);color:#fff;font:inherit;font-weight:700;padding:9px 16px;min-height:44px;white-space:nowrap;cursor:pointer}
 .bsdadd:hover{filter:brightness(1.08)}.bsdadd:focus-visible{outline:3px solid var(--accent,#c2410c);outline-offset:2px}
 .buysum .bopt{display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;text-decoration:none}
+.bsteps{margin:0;padding-left:20px;font-size:13.5px;display:grid;gap:4px}
