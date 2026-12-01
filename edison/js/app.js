@@ -2142,7 +2142,9 @@ function renderBuy(){
   <div class="buy">
    <div class="buymain">
     <section class="bpanel bstart"><div class="bfield"><label id="dplab">Start from a deck</label>${deckPickHTML()}</div>
-     ${from&&from.side.length&&!BUY.items.some(x=>x.z==='s')?`<p class="note" style="margin:0">From ${esc(BUY.src.slice(2))}. <button type="button" class="linkish" id="buyside">Add its Side Deck (${from.side.length})</button></p>`:''}</section>
+     ${from&&from.side.length&&!BUY.items.some(x=>x.z==='s')?(()=>{const sd=from.side.map(i=>BYID.get(i)).filter(Boolean),u=sd.filter((r,i,x)=>x.findIndex(y=>y.id===r.id)===i),c=sd.reduce((t,r)=>t+(buyPrice(r.id,BUY.tier)||0),0);
+       // The Side Deck offer (Zack, 2026-12-01: mock-up A): three of its cards, the count and the extra cost, one Add button.
+       return `<div class="bsda"><span class="bsdfan">${u.slice(0,3).map(r=>`<span class="artcrop"><img src="${artURL(r)}" alt=""></span>`).join('')}</span><span><b>Side Deck</b><small>${sd.length} cards${havePrices&&c?` · +${money(c)}`:''}</small></span><button type="button" class="bsdadd" id="buyside">+ Add</button></div>`})():''}</section>
     <h2 class="bh">Pick your build</h2>
     <div class="btiers">${BUYTIERS.map(t=>`<button type="button" class="btier${t.id===BUY.tier?' on':''}" data-tier="${t.id}" aria-pressed="${t.id===BUY.tier}">
       <span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(its,t.id).t)}</b><small>est.</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
@@ -2156,7 +2158,7 @@ function renderBuy(){
     <div class="bline"><span>Cards</span><b>${n}</b></div><div class="bline"><span>Build</span><b>${T.name}</b></div>
     ${havePrices&&n?`<div class="btot"><span>Estimated total</span><b>${money(tot.t)}</b></div>${tot.miss?`<p class="note" style="margin:0;font-size:13px">${tot.miss} ${tot.miss===1?'card has':'cards have'} no price yet and ${tot.miss===1?'isn\'t':'aren\'t'} counted.</p>`:''}`:''}
     <button type="button" class="btn primary bgo" id="buygo"${n?'':' disabled'}>Send to TCGplayer ↗</button>
-    <p class="note" style="margin:0;font-size:13px"><b>On TCGplayer:</b> ${T.tip} Condition is picked there once for the whole cart. Then tap Add to Cart and every card goes in at once.</p>
+    <p class="note" style="margin:0;font-size:13px"><b>On TCGplayer:</b> ${T.tip} Condition is picked there once for the whole cart. Then tap Add to Cart once and every card goes in. Add to Cart adds on top of what's already in your cart, so empty it first.</p>
     <p class="note" style="margin:0;font-size:12.5px">${havePrices?`Estimated from TCGplayer market prices on ${fmtDate(window.EDISON_PRICES.date)}. Your cart can come out higher: TCGplayer picks the sellers, and its Optimize button in the cart finds lower prices. `:''}Shipping is added at checkout.</p></aside>
   </div>
   <div class="buybar"><div><b>${havePrices&&n?money(tot.t):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>Send to TCGplayer ↗</button></div>`;

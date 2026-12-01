@@ -937,3 +937,8 @@ html.mnav-open{overflow:hidden}
 .bsidehd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding-top:12px;border-top:2px solid var(--line)}
 .bsidehd h3{margin:0}
 .bsidehd+.brow{border-top:0}
+.bsda{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.bsdfan{display:flex}.bsdfan .artcrop{width:36px;height:36px;border-radius:8px;border:2px solid var(--surface);margin-left:-14px;box-shadow:0 1px 3px rgba(0,0,0,.25)}.bsdfan .artcrop:first-child{margin-left:0}
+.bsda b{display:block;font-size:15px}.bsda small{color:var(--muted);font-size:13px}
+.bsdadd{border:0;border-radius:999px;background:var(--accent,#c2410c);color:#fff;font:inherit;font-weight:700;padding:9px 16px;min-height:44px;white-space:nowrap;cursor:pointer}
+.bsdadd:hover{filter:brightness(1.08)}.bsdadd:focus-visible{outline:3px solid var(--accent,#c2410c);outline-offset:2px}
