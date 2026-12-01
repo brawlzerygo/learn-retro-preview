@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script>/* Apply the saved theme before the page paints, so it never flashes the wrong look. */
 (function(){var t='index';try{var v=JSON.parse(localStorage.getItem('edison:theme'));if(['index'].indexOf(v)>-1)t=v}catch(e){}document.documentElement.dataset.theme=t})();</script>
-<link rel="stylesheet" href="themes/base.css?v=ff">
+<link rel="stylesheet" href="themes/base.css?v=fg">
 <link rel="stylesheet" href="themes/index.css?v=f2">
 <script src="/consent.js" defer></script>
 <script src="/bg-monsters.js?v=1" defer></script>
@@ -143,12 +143,14 @@
    <aside class="bpanel buysum"><h2>Summary</h2>
     <div class="bline"><span>Cards</span><b>0</b></div><div class="bline"><span>Build</span><b>Tournament</b></div>
     
-    <button type="button" class="btn primary bgo" id="buygo" disabled="">Send to TCGplayer ↗</button>
+    <p class="bcap bcapo"><b>After Add to Cart, tap Optimize my cart.</b> TCGplayer moves your cards to fewer sellers, so you pay less shipping.</p>
+    <button type="button" class="btn primary bgo" id="buygo" disabled="">1. Send to TCGplayer ↗</button>
+    <p class="bcap bcapgo">Tick the conditions you want (they apply to every card), then tap Add to Cart.</p>
     
-    <ol class="bsteps"><li>Empty your TCGplayer cart.</li><li>Send to TCGplayer. Tick the conditions you want (they apply to every card), then Add to Cart.</li><li>Tap Optimize my cart to cut shipping.</li></ol><p class="note" style="margin:0;font-size:13px">Tip: Near Mint is the usual pick for tournament play.</p>
+    <p class="note" style="margin:0;font-size:13px">Tip: Near Mint is the usual pick for tournament play.</p>
     <p class="note" style="margin:0;font-size:12.5px">Shipping estimated at $0.99 per seller.</p></aside>
   </div>
-  <div class="buybar"><div><b>0 cards</b><small>Tournament</small></div><button type="button" class="btn primary" id="buygo2" disabled="">Send to TCGplayer ↗</button></div></main>
+  <div class="buybar"><div><b>0 cards</b><small>Tournament</small></div><button type="button" class="btn primary" id="buygo2" disabled="">1. Send to TCGplayer ↗</button></div></main>
 <footer class="lrfoot lrfoot-edison"><div class="lrstripes"></div>
 <div class="lrf-cols lrw">
   <div class="lrf-brand"><div class="lrf-logo"><a class="lrlogo" href="/" aria-label="Learn Retro home"><img src="/img/icon-t4-512.png" alt="" width="30" height="30"><span>LEARN<em>RETRO</em></span></a><span class="lrpill lrpill-edison">Edison</span></div><p>Free courses for retro Yu-Gi-Oh! formats, from your first duel to a tournament deck.</p></div>
@@ -185,6 +187,6 @@
 <script src="js/cards/batch-6.js"></script>
 <script src="js/cards/batch-7.js"></script>
 <script src="js/ai.js"></script>
-<script src="js/app.js?v=fm"></script>
+<script src="js/app.js?v=fp"></script>
 </body>
 </html>

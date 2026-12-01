@@ -2171,12 +2171,14 @@ function renderBuy(){
    <aside class="bpanel buysum"><h2>Summary</h2>
     <div class="bline"><span>Cards</span><b>${n}</b></div><div class="bline"><span>Build</span><b>${T.name}</b></div>
     ${havePrices&&n?`<div class="bline"><span>Card prices</span><b>${money(tot.t)}</b></div><div class="bline"><span>Shipping (est.)</span><b>${money(buyShip(its))}</b></div><div class="btot"><span>Estimated total</span><b>${money(tot.t+buyShip(its))}</b></div>${tot.miss?`<p class="note" style="margin:0;font-size:13px">${tot.miss} ${tot.miss===1?'card has':'cards have'} no price yet and ${tot.miss===1?'isn\'t':'aren\'t'} counted.</p>`:''}`:''}
-    <button type="button" class="btn primary bgo" id="buygo"${n?'':' disabled'}>Send to TCGplayer ↗</button>
-    ${n?`<a class="btn bopt" data-out href="https://www.tcgplayer.com/cart/optimizer" target="_blank" rel="noopener">Step 2: Optimize my cart ↗</a>`:''}
-    <ol class="bsteps"><li>Empty your TCGplayer cart.</li><li>Send to TCGplayer. Tick the conditions you want (they apply to every card), then Add to Cart.</li><li>Tap Optimize my cart to cut shipping.</li></ol><p class="note" style="margin:0;font-size:13px">${T.tip}</p>
+    <p class="bcap bcapo"><b>After Add to Cart, tap Optimize my cart.</b> TCGplayer moves your cards to fewer sellers, so you pay less shipping.</p>
+    <button type="button" class="btn primary bgo" id="buygo"${n?'':' disabled'}>1. Send to TCGplayer ↗</button>
+    <p class="bcap bcapgo">Tick the conditions you want (they apply to every card), then tap Add to Cart.</p>
+    ${n?`<a class="btn bopt" data-out href="https://www.tcgplayer.com/cart/optimizer" target="_blank" rel="noopener">2. Optimize my cart ↗</a>`:''}
+    <p class="note" style="margin:0;font-size:13px">${T.tip}</p>
     <p class="note" style="margin:0;font-size:12.5px">${havePrices?`TCGplayer prices from ${fmtDate(window.EDISON_PRICES.date)}. `:''}Shipping estimated at $0.99 per seller.</p></aside>
   </div>
-  <div class="buybar"><div><b>${havePrices&&n?money(tot.t+buyShip(its)):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>Send to TCGplayer ↗</button></div>`;
+  <div class="buybar"><div><b>${havePrices&&n?money(tot.t+buyShip(its)):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>1. Send to TCGplayer ↗</button></div>`;
   const $=id=>document.getElementById(id);
   // deck picker: open, choose, close on a tap elsewhere or Esc
   const pbtn=$('dpbtn'),pop=$('dpop');
