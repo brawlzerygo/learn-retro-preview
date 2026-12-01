@@ -1,0 +1,21 @@
+#47 Tuned Magician (47459126)
+TEXT: This card is treated as a Normal Monster while face-up on the field or in the GY. While this card is face-up on the field, you can Normal Summon it to have it be treated as an Effect Monster with this effect:
+● This card is treated as a Tuner monster.
+RULINGS:
+(none)
+SCRIPT:
+--チューンド・マジシャン
+--Tuned Magician
+local s,id=GetID()
+function s.initial_effect(c)
+	Gemini.AddProcedure(c)
+	--Treated as Tuner
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_SINGLE)
+	e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+	e1:SetCode(EFFECT_ADD_TYPE)
+	e1:SetRange(LOCATION_MZONE)
+	e1:SetCondition(Gemini.EffectStatusCondition)
+	e1:SetValue(TYPE_TUNER)
+	c:RegisterEffect(e1)
+end

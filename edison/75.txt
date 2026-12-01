@@ -1,0 +1,57 @@
+#75 Preparation of Rites (96729612)
+TEXT: Add 1 Level 7 or lower Ritual Monster from your Deck to your hand, then you can add 1 Ritual Spell from your GY to your hand.
+RULINGS:
+(1A) Add to your hand 1 Level 7 or lower Ritual Monster Card from your Deck. (1B) Then you can add to your hand 1 Ritual Spell Card from your Graveyard.
+You can activate this card even if there are no Ritual Spell Cards in your Graveyard.
+This effect resolves sequentially (do 1A, then 1B).
+The (1A) effect to add 1 Level 7 or lower Ritual Monster Card is mandatory.
+If this is the last thing to happen, "
+Drastic Drop Off
+" CAN be activated.
+The (1B) effect is optional. If used, it is the last thing to happen.
+You do not declare your intent to use this portion of the effect.
+This does not target a Ritual Spell Card in the Graveyard. It is not negated by "Necrovalley".
+If this is the last thing to happen, "
+Drastic Drop Off
+" CANNOT be activated.
+SCRIPT:
+--儀式の準備
+--Preparation of Rites
+local s,id=GetID()
+function s.initial_effect(c)
+	--Activate
+	local e1=Effect.CreateEffect(c)
+	e1:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetCode(EVENT_FREE_CHAIN)
+	e1:SetTarget(s.target)
+	e1:SetOperation(s.activate)
+	c:RegisterEffect(e1)
+end
+function s.filter(c)
+	return c:IsRitualMonster() and c:IsLevelBelow(7) and c:IsAbleToHand()
+end
+function s.filter2(c)
+	return c:IsRitualSpell() and c:IsAbleToHand()
+end
+function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(s.filter,tp,LOCATION_DECK,0,1,nil) end
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
+	Duel.SetPossibleOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_GRAVE)
+end
+function s.activate(e,tp,eg,ep,ev,re,r,rp)
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+	local g=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_DECK,0,1,1,nil)
+	if #g>0 then
+		Duel.SendtoHand(g,nil,REASON_EFFECT)
+		Duel.ConfirmCards(1-tp,g)
+		local mg=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.filter2),tp,LOCATION_GRAVE,0,nil)
+		if #mg>0 and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then
+			Duel.BreakEffect()
+			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+			local sg=mg:Select(tp,1,1,nil)
+			Duel.SendtoHand(sg,nil,REASON_EFFECT)
+			Duel.ConfirmCards(1-tp,sg)
+		end
+	end
+end

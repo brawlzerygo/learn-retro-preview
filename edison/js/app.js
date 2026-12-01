@@ -1045,7 +1045,7 @@ function urlMaps(){
   (window.EDISON_DECKS||[]).forEach(d=>{const x=slugify(d.name);M.deck.set(d.name,x);M.deckBack.set(x,d.name)});
   return URLMAPS=M;
 }
-const PAGEKEYS=['home','course','flashcards','glossary','rules','simulator','cards','decks','builder','opponents','staples','library','banlist','rulings','errata','duel'];
+const PAGEKEYS=['home','course','flashcards','glossary','rules','simulator','cards','decks','builder','opponents','staples','banlist','rulings','errata','duel'];
 function isRouteKey(k){return PAGEKEYS.includes(k)||/^(lesson|deck|opponents|rules|card)-./.test(k)}
 function keyToPath(k){
   const M=urlMaps();
@@ -1065,7 +1065,7 @@ function pathToKey(p){
   const seg=decodeURI(p).replace(/index\.html$/,'').split('/').filter(x=>x&&x!=='.');
   if(!seg.length)return 'home';
   const [a,b]=seg;
-  if(seg.length===1)return isRouteKey(a)?a:null;
+  if(seg.length===1)return a==='library'?'course':isRouteKey(a)?a:null;
   if(a==='lessons')return 'lesson-'+(M.lessonBack.get(b)||b.replace(/^(\d+)-(\d+)-.*$/,'$1.$2').replace(/^(\d+)-.*$/,'$1'));
   if(a==='decks'){const n=M.deckBack.get(b);return n?'deck-'+encodeURIComponent(n):'decks'}
   if(a==='cards'){const id=M.cardBack.get(b)||(/^\d+$/.test(b)&&BYID.has(+b)?+b:null);return id?'card-'+id:'cards'}
@@ -1089,6 +1089,8 @@ document.addEventListener('click',e=>{
 window.addEventListener('popstate',route);
 // An old link (#lesson-3) or a 404 fallback lands here: move it to its real address first.
 (function(){const k=location.hash.slice(1);if(k&&isRouteKey(decodeURIComponent(k)))history.replaceState(null,'',keyToPath(decodeURIComponent(k)))})();
+// The Library page was taken down 2026-12-01 with the course videos; its old address opens the course.
+if(/\/library\/?$/.test(location.pathname))history.replaceState(null,'',keyToPath('course'));
 /* Each page gets its own title, description and canonical address, which the pre-render bakes into the HTML. */
 function setMeta(title,desc,key){
   document.title=title;
@@ -1106,7 +1108,6 @@ const PAGEMETA={home:['Learn Edison Format: Yu-Gi-Oh! as It Was in April 2010','
   builder:['Edison Format Deck Builder','Build an Edison deck, check it against the March 2010 banlist and export it.'],
   opponents:['Know Your Opponent: Edison Format Matchups','Every Edison deck at a glance: how to spot it, what it wants and how to beat it, plus the matchup chart.'],
   staples:['Edison Format Staples','The cards most Edison decks play, counted from 55 deck lists.'],
-  library:['Edison Format Video Course','The Learn Retro Edison course as videos: the basics, then Edison 101, step by step.'],
   banlist:['The Edison Format Banlist (March 2010)','Every Forbidden, Limited and Semi-Limited card on the March 2010 Yu-Gi-Oh! banlist used in Edison format.'],
   rulings:['Edison Format Rulings','Edison rulings card by card: how each card works under the 2010 rules.'],
   errata:['Edison Format Errata: Cards That Work Differently','Cards whose 2010 text works differently from today, and how they work in Edison.'],
@@ -1139,7 +1140,6 @@ function route(){
   else if(h==='builder')renderBuilder();
   else if(h==='opponents'||h.startsWith('opponents-'))renderOpponents(h.slice(10));
   else if(h==='staples')renderStaples();
-  else if(h==='library')renderLibrary();
   else if(h==='banlist')renderBanlist();
   else if(h==='rulings')renderRulings();
   else if(h==='errata')renderErrata();
@@ -1189,7 +1189,7 @@ function renderHome(){
   </div>
   <h2 class="hh">Everything on the site</h2>
   <div class="hgrid">
-    ${sec('Learn','Short lessons in plain language, a quiz after each one, flashcards to drill, a glossary, and the course as videos in the Library.','Stardust Dragon',[['course','Course'],['flashcards','Flashcards'],['glossary','Glossary'],['library','Library']])}
+    ${sec('Learn','Short lessons in plain language, a quiz after each one, flashcards to drill, and a glossary.','Stardust Dragon',[['course','Course'],['flashcards','Flashcards'],['glossary','Glossary']])}
     ${sec('Cards and rules','Every Edison-legal card with its 2010 text, Edison rulings, the March 2010 banlist and the cards that work differently today.','Brionac, Dragon of the Ice Barrier',[['cards','Card search'],['staples','Staples'],['banlist','Banlist'],['rulings','Rulings'],['errata','Errata']])}
     ${sec('Decks','Deck lists for 55 strategies from top tier to casual, and a builder that checks your deck is legal.','Blackwing - Gale the Whirlwind',[['decks','All Decks'],['builder','Deck builder']])}
     ${sec('Play','Set up any field on the practice board and try Synchro Summons. Dueling the computer is coming soon.','Black Rose Dragon',[['simulator','Practice board']])}

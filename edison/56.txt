@@ -1,0 +1,42 @@
+#56 Volcanic Counter (66436257)
+TEXT: When you take battle damage while this card is in your GY: Banish it from your GY, then if there is a FIRE monster other than "Volcanic Counter" in your GY, inflict damage to your opponent equal to the amount of battle damage you took.
+RULINGS:
+(1) When you take Battle Damage while this card is in your Graveyard, remove it from play. Then, if there is a FIRE monster other than "Volcanic Counter" in your Graveyard, inflict damage to your opponent equal to the amount of Battle Damage you took.
+The (1) mandatory Trigger Effect activates & resolves in the Graveyard.
+This effect activates in Substep 5 - After Damage Calculation.
+This effect activates even if you do not have another FIRE monster in your Graveyard.
+There is no cost. "Volcanic Counter" is banished when this effect inflicts Effect Damage.
+The (1) effect does not activate if your Life Points were reduced to 0 in Substep 4 - Damage Calculation.
+SCRIPT:
+--ヴォルカニック・カウンター
+--Volcanic Counter
+local s,id=GetID()
+function s.initial_effect(c)
+	--remove
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(id,0))
+	e1:SetCategory(CATEGORY_REMOVE)
+	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)
+	e1:SetRange(LOCATION_GRAVE)
+	e1:SetCode(EVENT_BATTLE_DAMAGE)
+	e1:SetCondition(s.condition)
+	e1:SetTarget(s.target)
+	e1:SetOperation(s.operation)
+	c:RegisterEffect(e1)
+end
+function s.condition(e,tp,eg,ep,ev,re,r,rp)
+	return ep==tp
+end
+function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	Duel.SetOperationInfo(0,CATEGORY_REMOVE,e:GetHandler(),1,0,0)
+end
+function s.filter(c)
+	return c:IsAttribute(ATTRIBUTE_FIRE) and c:GetCode()~=id
+end
+function s.operation(e,tp,eg,ep,ev,re,r,rp)
+	if not Duel.IsPlayerAffectedByEffect(e:GetHandlerPlayer(),CARD_SPIRIT_ELIMINATION) and Duel.Remove(e:GetHandler(),POS_FACEUP,REASON_EFFECT)~=0
+		and Duel.IsExistingMatchingCard(s.filter,tp,LOCATION_GRAVE,0,1,nil) then
+		Duel.Damage(1-tp,ev,REASON_EFFECT)
+	end
+end
