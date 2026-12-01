@@ -932,3 +932,8 @@ html.mnav-open{overflow:hidden}
 }
 .buy .brow .bctl .bstep{grid-area:auto;justify-self:auto}.buy .brow .bctl .bprint{grid-area:auto}
 @media(max-width:860px){.buy .brow{grid-template-areas:'art nm x' 'ctl ctl ctl'}.buy .brow .bart{align-self:center;margin:0}.buy .brow .bnm{align-items:center}.buy .brow .bx{align-self:center}}
+
+/* Build & buy: the Side Deck as its own part of Your deck (2026-12-01) */
+.bsidehd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding-top:12px;border-top:2px solid var(--line)}
+.bsidehd h3{margin:0}
+.bsidehd+.brow{border-top:0}
