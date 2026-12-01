@@ -2066,7 +2066,7 @@ function importDeck(){
 // data/sets.js (240 KB) and data/prices.js (100 KB) load only when this page opens; data/prints/<id % 64>.json when a
 // card's print menu opens.
 const buySets=()=>window.EDISON_SETS||{};
-function buyLoadSets(){for(const [id,src,have] of [['setsjs','data/sets.js?v=3',window.EDISON_SETS],['pricesjs','data/prices.js?v=3',window.EDISON_PRICES]]){if(have||document.getElementById(id))continue;const sc=document.createElement('script');sc.id=id;sc.src=src;sc.onload=()=>{if(curKey()==='buy')renderBuy()};document.head.appendChild(sc)}}
+function buyLoadSets(){for(const [id,src,have] of [['setsjs','data/sets.js?v=3',window.EDISON_SETS],['pricesjs','data/prices.js?v=4',window.EDISON_PRICES]]){if(have||document.getElementById(id))continue;const sc=document.createElement('script');sc.id=id;sc.src=src;sc.onload=()=>{if(curKey()==='buy')renderBuy()};document.head.appendChild(sc)}}
 // Estimated prices (data/prices.js, build/build_prices.py from tcgcsv.com's daily TCGplayer export): [budget, tournament, collector?].
 const buyPrice=(id,tier)=>{const P=(window.EDISON_PRICES||{}).p||{};const a=P[id];if(!a)return null;return tier==='budget'?a[0]:tier==='collector'?(a[2]!=null?a[2]:a[1]):a[1]};
 // A print the buyer picked for one card (Zack, 2026-12-01: "change the rarity... of each card individually... the build tile just
@@ -2159,7 +2159,7 @@ function renderBuy(){
     ${havePrices&&n?`<div class="btot"><span>Estimated total</span><b>${money(tot.t)}</b></div>${tot.miss?`<p class="note" style="margin:0;font-size:13px">${tot.miss} ${tot.miss===1?'card has':'cards have'} no price yet and ${tot.miss===1?'isn\'t':'aren\'t'} counted.</p>`:''}`:''}
     <button type="button" class="btn primary bgo" id="buygo"${n?'':' disabled'}>Send to TCGplayer ↗</button>
     <p class="note" style="margin:0;font-size:13px"><b>On TCGplayer:</b> ${T.tip} Condition is picked there once for the whole cart. Then tap Add to Cart once and every card goes in. Add to Cart adds on top of what's already in your cart, so empty it first.</p>
-    <p class="note" style="margin:0;font-size:12.5px">${havePrices?`Estimated from TCGplayer market prices on ${fmtDate(window.EDISON_PRICES.date)}. Your cart can come out higher: TCGplayer picks the sellers, and its Optimize button in the cart finds lower prices. `:''}Shipping is added at checkout.</p></aside>
+    <p class="note" style="margin:0;font-size:12.5px">${havePrices?`Estimated from TCGplayer market prices on ${fmtDate(window.EDISON_PRICES.date)}. TCGplayer's first cart can pick pricey prints and come out much higher. In your cart, tap Optimize, then Select this cart under Any Seller to get close to this estimate. `:''}Shipping is added at checkout.</p></aside>
   </div>
   <div class="buybar"><div><b>${havePrices&&n?money(tot.t):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>Send to TCGplayer ↗</button></div>`;
   const $=id=>document.getElementById(id);
