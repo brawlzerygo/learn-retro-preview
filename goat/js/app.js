@@ -1345,7 +1345,7 @@ function importDeck(){
 // data/sets.js (240 KB) and data/prices.js (100 KB) load only when this page opens; data/prints/<id % 64>.json when a
 // card's print menu opens.
 const buySets=()=>window.GOAT_SETS||{};
-function buyLoadSets(){for(const [id,src,have] of [['setsjs','data/sets.js?v=3',window.GOAT_SETS],['pricesjs','data/prices.js?v=9',window.GOAT_PRICES]]){if(have||document.getElementById(id))continue;const sc=document.createElement('script');sc.id=id;sc.src=src;sc.onload=()=>{if(curKey()==='buy')renderBuy()};document.head.appendChild(sc)}}
+function buyLoadSets(){for(const [id,src,have] of [['setsjs','data/sets.js?v=3',window.GOAT_SETS],['pricesjs','data/prices.js?v=11',window.GOAT_PRICES]]){if(have||document.getElementById(id))continue;const sc=document.createElement('script');sc.id=id;sc.src=src;sc.onload=()=>{if(curKey()==='buy')renderBuy()};document.head.appendChild(sc)}}
 // Estimated prices (data/prices.js, build/build_prices.py from tcgcsv.com's daily TCGplayer export): [budget, tournament, collector?].
 const buyPrice=(id,tier)=>{const P=(window.GOAT_PRICES||{}).p||{};const a=P[id];if(!a)return null;return tier==='budget'?a[0]:tier==='collector'?(a[2]!=null?a[2]:a[1]):a[1]};
 // A print the buyer picked for one card (Zack, 2026-12-01: "change the rarity... of each card individually... the build tile just
@@ -1361,7 +1361,10 @@ const prPrice=(pr,tier)=>{const m=[pr[4],pr[5]].filter(x=>x!=null);const best=m.
 // list page hits their cart at the same price or close"): a name alone let TCGplayer fill Blackwing Armed Wing with a $95 print
 // when commons were $0.30. Budget and Tournament each pick their own cheapest print; Collector keeps the original set.
 const PRINTSD={};
-const defPrint=(id,tier)=>{if(tier==='collector')return null;const b=PRINTSD[id%64];const rows=b&&b[id];if(!rows||!rows.length)return null;
+const defPrint=(id,tier)=>{const b=PRINTSD[id%64];const rows=b&&b[id];if(!rows||!rows.length)return null;
+  // Collector: TCGplayer's own product in the card's original set (its spelling can differ: "Big Shield Guardna"); none = any print
+  if(tier==='collector'){const s=buySets()[id];if(!s)return null;const c=String(s[0]).toUpperCase();let best=null,bp=Infinity;
+    for(const pr of rows){if(pr[1]!==c)continue;const p=prPrice(pr,tier);if(p!=null&&p<bp){bp=p;best=pr}}return best}
   let best=null,bp=Infinity;for(const pr of rows){if(!pr[1])continue;const p=prPrice(pr,tier);if(p!=null&&p<bp){bp=p;best=pr}}return best};
 const itemPrice=(it,tier)=>{if(it.pr)return prPrice(it.pr,tier);const d=defPrint(it.id,tier);return d?prPrice(d,tier):buyPrice(it.id,tier)};
 const buyTotal=(items,tier)=>{let t=0,miss=0;for(const it of items){const p=itemPrice(it,tier);if(p==null)miss+=it.n;else t+=p*it.n}return {t,miss}};
@@ -1372,7 +1375,7 @@ const buyShip=items=>{const k=new Set(items.map(it=>it.id)).size;return k?Math.m
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const money=n=>'$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const PRINTS={};
-async function buyPrints(id){const b=id%64;if(!PRINTS[b])PRINTS[b]=fetch(`data/prints/${b}.json?v=4`).then(r=>r.json()).catch(()=>({})).then(j=>(PRINTSD[b]=j));return (await PRINTS[b])[id]||[]}
+async function buyPrints(id){const b=id%64;if(!PRINTS[b])PRINTS[b]=fetch(`data/prints/${b}.json?v=6`).then(r=>r.json()).catch(()=>({})).then(j=>(PRINTSD[b]=j));return (await PRINTS[b])[id]||[]}
 // Load the print lists for every card in the deck, then redraw once so prices and the link use them.
 function buyPrefetch(){const need=[...new Set(BUY.items.map(x=>x.id%64))].filter(b=>!PRINTS[b]);if(!need.length)return;
   Promise.all(need.map(b=>buyPrints(b))).then(()=>{if(curKey()==='buy')renderBuy()})}
@@ -1408,7 +1411,7 @@ function buyURL(){
   const col=BUY.tier==='collector';
   // A picked print goes in by TCGplayer's own product name and set code ("1 Black Rose Dragon (Ghost Rare) [CSOC]", tested).
   // The same card in the Main and Side Deck goes in as one line.
-  const m=new Map;for(const {it,r} of buyActive()){const dp=it.pr||defPrint(it.id,BUY.tier);const t=dp?`${dp[0]} [${dp[1]}]`:`${tcgName(r)}${col&&buySets()[r.id]?` [${buySets()[r.id][0]}]`:''}`;m.set(t,(m.get(t)||0)+it.n)}
+  const m=new Map;for(const {it,r} of buyActive()){const dp=it.pr||defPrint(it.id,BUY.tier);const t=dp?`${dp[0]} [${dp[1]}]`:tcgName(r);m.set(t,(m.get(t)||0)+it.n)}
   return 'https://www.tcgplayer.com/massentry?productline=YuGiOh&c='+[...m].map(([t,n])=>encodeURIComponent(`${n} ${t}`)).join('||');
 }
 // The deck picker (Zack, 2026-12-01: mock-up A): our own list, so the price sits in its own column on phones and desktops
@@ -1435,7 +1438,7 @@ function renderBuy(){
   const its=act.map(x=>x.it),itsT=t=>buyActive(t).map(x=>x.it),havePrices=!!window.GOAT_PRICES,tot=buyTotal(its,BUY.tier);
   const fan=t=>{const pool=items.map(x=>x.r);const a=pool.filter(t.pick).concat(pool).filter((r,i,s)=>s.indexOf(r)===i).slice(0,3);
     return a.length?`<span class="bfan">${a.map(r=>`<img src="${artURL(r)}" alt="">`).join('')}</span>`:''};
-  const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];return col?(s?`${esc(s[1])} · Original`:'Best price, any print'):'Best price, any print'};
+  const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];return col?(s&&defPrint(r.id,'collector')?`${esc(s[1])} · Original`:'Any print (original not listed)'):'Best price, any print'};
   // Your deck rows (Zack, 2026-12-01: mock-up B with the print on one line): art-only thumbnail, name, the print picker left
   // of the quantity, then the price; on phones the price sits beside the name.
   const row=({it,r})=>{const sk=buySkip(it,r,BUY.tier),p=itemPrice(it,BUY.tier),pt=sk?'Skipped':p==null?(havePrices?'—':''):money(p*it.n);return `<div class="brow${sk?' bskip':''}"><button type="button" class="bart artcrop" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt=""></button>
