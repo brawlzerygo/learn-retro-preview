@@ -2066,15 +2066,18 @@ function importDeck(){
 // data/sets.js (240 KB) and data/prices.js (100 KB) load only when this page opens; data/prints/<id % 64>.json when a
 // card's print menu opens.
 const buySets=()=>window.EDISON_SETS||{};
-function buyLoadSets(){for(const [id,src,have] of [['setsjs','data/sets.js?v=3',window.EDISON_SETS],['pricesjs','data/prices.js?v=6',window.EDISON_PRICES]]){if(have||document.getElementById(id))continue;const sc=document.createElement('script');sc.id=id;sc.src=src;sc.onload=()=>{if(curKey()==='buy')renderBuy()};document.head.appendChild(sc)}}
+function buyLoadSets(){for(const [id,src,have] of [['setsjs','data/sets.js?v=3',window.EDISON_SETS],['pricesjs','data/prices.js?v=8',window.EDISON_PRICES]]){if(have||document.getElementById(id))continue;const sc=document.createElement('script');sc.id=id;sc.src=src;sc.onload=()=>{if(curKey()==='buy')renderBuy()};document.head.appendChild(sc)}}
 // Estimated prices (data/prices.js, build/build_prices.py from tcgcsv.com's daily TCGplayer export): [budget, tournament, collector?].
 const buyPrice=(id,tier)=>{const P=(window.EDISON_PRICES||{}).p||{};const a=P[id];if(!a)return null;return tier==='budget'?a[0]:tier==='collector'?(a[2]!=null?a[2]:a[1]):a[1]};
 // A print the buyer picked for one card (Zack, 2026-12-01: "change the rarity... of each card individually... the build tile just
 // acts as a baseline"): [TCGplayer product name, set code, set name, rarity, unlimited, 1st edition, lowest listing].
 const prPrice=(pr,tier)=>{const m=[pr[4],pr[5]].filter(x=>x!=null);const best=m.length?Math.min(...m):pr[6];
   // A print's old market price can sit far under its cheapest copy for sale (Heavy Storm: $0.10 market, $3 lowest), so
-  // Budget is the cheapest copy for sale and Tournament never goes under it.
-  return tier==='budget'?(pr[6]??best):tier==='collector'?(pr[5]??pr[4]??pr[6]):(best!=null&&pr[6]!=null?Math.max(best,pr[6]):best??pr[6])};
+  // Tournament never goes under the cheapest copy for sale.
+  // Budget leaves out Heavily Played and Damaged copies (Zack, 2026-12-02). The price data has no condition split, so Budget
+  // is halfway between the cheapest copy (often HP or Damaged) and the market price: a real Blackwing cart with NM, LP and
+  // MP ticked came to $96.60 after Optimize; halfway gave $93.50, the cheapest copy $77.31.
+  return tier==='budget'?(pr[6]!=null&&best!=null?(pr[6]+best)/2:(pr[6]??best)):tier==='collector'?(pr[5]??pr[4]??pr[6]):(best!=null&&pr[6]!=null?Math.max(best,pr[6]):best??pr[6])};
 // "Best price, any print" sends the print our price comes from, by its set code (Zack, 2026-12-01: "the price/qty on our deck
 // list page hits their cart at the same price or close"): a name alone let TCGplayer fill Blackwing Armed Wing with a $95 print
 // when commons were $0.30. Budget and Tournament each pick their own cheapest print; Collector keeps the original set.
@@ -2085,7 +2088,8 @@ const itemPrice=(it,tier)=>{if(it.pr)return prPrice(it.pr,tier);const d=defPrint
 const buyTotal=(items,tier)=>{let t=0,miss=0;for(const it of items){const p=itemPrice(it,tier);if(p==null)miss+=it.n;else t+=p*it.n}return {t,miss}};
 // Estimated shipping (Zack, 2026-12-01: "add an estimated shipping cost to our total"): TCGplayer sellers charge about $0.99 a
 // package, and in a real optimized cart (Blackwing, Any Seller, 2026-12-01) 34 different cards came from 21 sellers ($20.88).
-const buyShip=items=>{const k=new Set(items.map(it=>it.id)).size;return k?Math.max(1,Math.round(k*0.62))*0.99:0};
+// About 0.65 sellers per different card at $1.02 each, from two optimized Blackwing carts (21 and 23 packages for 34 cards)
+const buyShip=items=>{const k=new Set(items.map(it=>it.id)).size;return k?Math.max(1,Math.round(k*0.65))*1.02:0};
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const money=n=>'$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const PRINTS={};
@@ -2097,8 +2101,8 @@ function buyPrefetch(){const need=[...new Set(BUY.items.map(x=>x.id%64))].filter
 let BUY={items:[],from:'',src:'',edited:false,tier:(store.get('buy',{}).tier)||'tournament'};
 const buysave=()=>store.set('buy',{tier:BUY.tier});
 const BUYTIERS=[
-  {id:'budget',name:'Budget',tag:'Play it for less',lines:['The lowest-priced copy of every card','Played condition is fine'],
-   tip:'Tip: played copies cost less.',pick:r=>r.k==='spell'||r.k==='trap'},
+  {id:'budget',name:'Budget',tag:'Play it for less',lines:['Lightly or Moderately Played copies, no Heavily Played or Damaged','Staple Extra Deck monsters only'],
+   tip:'Tip: on TCGplayer, tick Lightly Played and Moderately Played to keep the cost down.',pick:r=>r.k==='spell'||r.k==='trap'},
   {id:'tournament',name:'Tournament',tag:'Sleeve up and compete',lines:['The best-priced print of every card','Near Mint, ready to sleeve'],
    tip:'Tip: Near Mint is the usual pick for tournament play.',pick:r=>isMonR(r)&&!isExtraR(r)},
   {id:'collector',name:'Collector',tag:'The way it was in 2010',lines:['The original 2010-era print of every card','1st Edition where it exists'],
@@ -2115,17 +2119,22 @@ const tcgName=r=>((window.EDISON_PRICES||{}).n||{})[r.id]||TCGNAME[r.n]||r.n;
 const TCGNAME={'Stardust Dragon Assault Mode':'Stardust Dragon/Assault Mode','B. Skull Dragon (Archfiend)':'B. Skull Dragon','Flying Kamakiri 1':'Flying Kamakiri #1'};
 const KORD=r=>r.k==='spell'?2:r.k==='trap'?3:isExtraR(r)?4:1;
 const buyItems=()=>BUY.items.map(it=>({it,r:BYID.get(it.id)})).filter(x=>x.r).sort((a,b)=>KORD(a.r)-KORD(b.r)||a.r.n.localeCompare(b.r.n));
+// Budget buys only the staple Extra Deck monsters (Zack, 2026-12-02: "in the budget deck we only include the extra deck
+// staples... tournament can have the full extra deck"); "Include the full Extra Deck" turns the rest back on.
+const BUDGETX=new Set(['Stardust Dragon','Black Rose Dragon','Brionac, Dragon of the Ice Barrier','Goyo Guardian','Colossal Fighter','Ally of Justice Catastor','Chimeratech Fortress Dragon','Thought Ruler Archfiend','Red Dragon Archfiend']);
+const buySkip=(it,r,tier)=>tier==='budget'&&!BUY.fullx&&it.z!=='s'&&isExtraR(r)&&!BUDGETX.has(r.n);
+const buyActive=(tier=BUY.tier)=>buyItems().filter(({it,r})=>!buySkip(it,r,tier));
 function buyURL(){
   const col=BUY.tier==='collector';
   // A picked print goes in by TCGplayer's own product name and set code ("1 Black Rose Dragon (Ghost Rare) [CSOC]", tested).
   // The same card in the Main and Side Deck goes in as one line.
-  const m=new Map;for(const {it,r} of buyItems()){const dp=it.pr||defPrint(it.id,BUY.tier);const t=dp?`${dp[0]} [${dp[1]}]`:`${tcgName(r)}${col&&buySets()[r.id]?` [${buySets()[r.id][0]}]`:''}`;m.set(t,(m.get(t)||0)+it.n)}
+  const m=new Map;for(const {it,r} of buyActive()){const dp=it.pr||defPrint(it.id,BUY.tier);const t=dp?`${dp[0]} [${dp[1]}]`:`${tcgName(r)}${col&&buySets()[r.id]?` [${buySets()[r.id][0]}]`:''}`;m.set(t,(m.get(t)||0)+it.n)}
   return 'https://www.tcgplayer.com/massentry?productline=YuGiOh&c='+[...m].map(([t,n])=>encodeURIComponent(`${n} ${t}`)).join('||');
 }
 // The deck picker (Zack, 2026-12-01: mock-up A): our own list, so the price sits in its own column on phones and desktops
 // alike (a native dropdown crams it into the name). Your saved decks first, then each tier.
 // The cheapest build of a deck with estimated shipping, the same total as the Budget tile (Zack, 2026-12-02)
-function deckLow(d){if(!window.EDISON_PRICES||!d)return null;let t=0;const ids=[...d.main,...d.extra];for(const id of ids){const p=buyPrice(id,'budget');if(p!=null)t+=p}return t?t+buyShip(ids.map(id=>({id}))):null}
+function deckLow(d){if(!window.EDISON_PRICES||!d)return null;let t=0;const ids=[...d.main,...d.extra.filter(id=>{const r=BYID.get(id);return r&&BUDGETX.has(r.n)})];for(const id of ids){const p=buyPrice(id,'budget');if(p!=null)t+=p}return t?t+buyShip(ids.map(id=>({id}))):null}
 function deckPickHTML(){
   const savedNames=Object.keys(BS.saved).sort((a,b)=>a.localeCompare(b));
   const opt=(src,d,name)=>{const c=coverCard(d),lo=deckLow(d);return `<button type="button" role="option" class="dopt${BUY.src===src?' on':''}" data-src="${esc(src)}" aria-selected="${BUY.src===src}">
@@ -2141,15 +2150,15 @@ function renderBuy(){
   if(!DB.length){app.innerHTML=noData();return}
   buyLoadSets();buyPrefetch();
   const items=buyItems();
-  const parts=[['Monsters',r=>isMonR(r)&&!isExtraR(r)],['Spells',r=>r.k==='spell'],['Traps',r=>r.k==='trap'],['Extra Deck',isExtraR]];
-  const col=BUY.tier==='collector',n=buyCount(),T=BUYTIERS.find(t=>t.id===BUY.tier)||BUYTIERS[1];
-  const its=items.map(x=>x.it),havePrices=!!window.EDISON_PRICES,tot=buyTotal(its,BUY.tier);
+  const parts=[['Monsters',r=>isMonR(r)&&!isExtraR(r)],['Spells',r=>r.k==='spell'],['Traps',r=>r.k==='trap']];
+  const act=buyActive(),nAll=buyCount(),n=act.reduce((s,x)=>s+x.it.n,0),col=BUY.tier==='collector',T=BUYTIERS.find(t=>t.id===BUY.tier)||BUYTIERS[1];
+  const its=act.map(x=>x.it),itsT=t=>buyActive(t).map(x=>x.it),havePrices=!!window.EDISON_PRICES,tot=buyTotal(its,BUY.tier);
   const fan=t=>{const pool=items.map(x=>x.r);const a=pool.filter(t.pick).concat(pool).filter((r,i,s)=>s.indexOf(r)===i).slice(0,3);
     return a.length?`<span class="bfan">${a.map(r=>`<img src="${artURL(r)}" alt="">`).join('')}</span>`:''};
   const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];return col?(s?`${esc(s[1])} · Original`:'Best price, any print'):'Best price, any print'};
   // Your deck rows (Zack, 2026-12-01: mock-up B with the print on one line): art-only thumbnail, name, the print picker left
   // of the quantity, then the price; on phones the price sits beside the name.
-  const row=({it,r})=>{const p=itemPrice(it,BUY.tier),pt=p==null?(havePrices?'—':''):money(p*it.n);return `<div class="brow"><button type="button" class="bart artcrop" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt=""></button>
+  const row=({it,r})=>{const sk=buySkip(it,r,BUY.tier),p=itemPrice(it,BUY.tier),pt=sk?'Skipped':p==null?(havePrices?'—':''):money(p*it.n);return `<div class="brow${sk?' bskip':''}"><button type="button" class="bart artcrop" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt=""></button>
     <div class="bnm"><button type="button" class="linkish" data-rid="${r.id}">${esc(r.n)}</button><span class="bpr bprm">${pt}</span></div>
     <div class="bctl"><button type="button" class="bprint${it.pr?' set':''}" data-bprint="${bkey(it)}" aria-label="Set and rarity for ${esc(r.n)}"><span>${printLabel(it,r)}</span><i aria-hidden="true">▾</i></button>
     <div class="bstep" role="group" aria-label="Copies of ${esc(r.n)}"><button type="button" data-bminus="${bkey(it)}" aria-label="One fewer">−</button><span>${it.n}</span><button type="button" data-bplus="${bkey(it)}" aria-label="One more">+</button></div></div>
@@ -2164,10 +2173,14 @@ function renderBuy(){
        return `<div class="bsda"><span class="bsdfan">${u.slice(0,3).map(r=>`<span class="artcrop"><img src="${artURL(r)}" alt=""></span>`).join('')}</span><span><b>Side Deck</b><small>${sd.length} cards${havePrices&&c?` · +${money(c)}`:''}</small></span><button type="button" class="bsdadd" id="buyside">+ Add</button></div>`})():''}</section>
     <h2 class="bh">Pick your build</h2>
     <div class="btiers">${BUYTIERS.map(t=>`<button type="button" class="btier${t.id===BUY.tier?' on':''}" data-tier="${t.id}" aria-pressed="${t.id===BUY.tier}">
-      <span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(its,t.id).t+buyShip(its))}</b><small>est. with shipping</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
+      <span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(itsT(t.id),t.id).t+buyShip(itsT(t.id)))}</b><small>est. with shipping</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
     <section class="bpanel"><div class="bfield bsearch"><label for="buyq">Add a card</label><input type="search" id="buyq" placeholder="Search a card name" autocomplete="off"><div class="bres2" id="buyres" role="listbox" aria-label="Matching cards"></div></div></section>
-    <section class="bpanel"><div class="bhead"><h2>Your deck <span>${n} ${n===1?'card':'cards'}</span></h2>${n?'<button type="button" class="linkish" id="buyclr">Clear deck</button>':''}</div>
-     ${n?`<p class="note" style="margin:0;font-size:13.5px">Your build sets every card. Tap a card's print to pick a different set or rarity for just that card.</p>`+parts.map(([h,f])=>{const a=items.filter(x=>x.it.z!=='s'&&f(x.r));return a.length?`<h3>${h} (${a.reduce((s,x)=>s+x.it.n,0)})</h3>${a.map(row).join('')}`:''}).join('')
+    <section class="bpanel"><div class="bhead"><h2>Your deck <span>${nAll} ${nAll===1?'card':'cards'}</span></h2>${nAll?'<button type="button" class="linkish" id="buyclr">Clear deck</button>':''}</div>
+     ${nAll?`<p class="note" style="margin:0;font-size:13.5px">Your build sets every card. Tap a card's print to pick a different set or rarity for just that card.</p>`+parts.map(([h,f])=>{const a=items.filter(x=>x.it.z!=='s'&&f(x.r));return a.length?`<h3>${h} (${a.reduce((s,x)=>s+x.it.n,0)})</h3>${a.map(row).join('')}`:''}).join('')
+       +(()=>{const a=items.filter(x=>x.it.z!=='s'&&isExtraR(x.r));if(!a.length)return '';const sk=a.filter(x=>buySkip(x.it,x.r,'budget')),cnt=a.reduce((s,x)=>s+x.it.n,0);
+         // The Extra Deck as its own part, like the Side Deck (Zack, 2026-12-02)
+         return `<div class="bsidehd"><h3>Extra Deck (${cnt})</h3>${BUY.tier==='budget'&&(sk.length||BUY.fullx)?`<button type="button" class="linkish" id="buyfullx">${BUY.fullx?'Staples only':'Include the full Extra Deck'}</button>`:''}</div>`
+           +(BUY.tier==='budget'&&sk.length?`<p class="note bxnote">Budget buys only the staple Extra Deck monsters. The ${sk.reduce((s,x)=>s+x.it.n,0)} greyed out are skipped.</p>`:'')+a.map(row).join('')})()
        +(()=>{const a=items.filter(x=>x.it.z==='s');return a.length?`<div class="bsidehd"><h3>Side Deck (${a.reduce((s,x)=>s+x.it.n,0)})</h3><button type="button" class="linkish" id="buysidex">Remove Side Deck</button></div>${a.map(row).join('')}`:''})()
        :`<p class="note" style="margin:0">Your deck is empty. Pick a deck above or search for a card to add it.</p>`}</section>
    </div>
@@ -2179,7 +2192,7 @@ function renderBuy(){
     <p class="bcap bcapgo">Tick the conditions you want (they apply to every card), then tap Add to Cart.</p>
     ${n?`<a class="btn bopt" data-out href="https://www.tcgplayer.com/cart/optimizer" target="_blank" rel="noopener">2. Optimize my cart ↗</a>`:''}
     <p class="note" style="margin:0;font-size:13px">${T.tip}</p>
-    <p class="note" style="margin:0;font-size:12.5px">${havePrices?`TCGplayer prices from ${fmtDate(window.EDISON_PRICES.date)}. `:''}Shipping estimated at $0.99 per seller.</p></aside>
+    <p class="note" style="margin:0;font-size:12.5px">${havePrices?`TCGplayer prices from ${fmtDate(window.EDISON_PRICES.date)}. `:''}Shipping estimated at about $1 per seller.</p></aside>
   </div>
   <div class="buybar"><div><b>${havePrices&&n?money(tot.t+buyShip(its)):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>1. Send to TCGplayer ↗</button></div>`;
   const $=id=>document.getElementById(id);
@@ -2211,6 +2224,7 @@ function renderBuy(){
     if(t.dataset.bplus)it.n=Math.min(9,it.n+1);else if(t.dataset.bminus)it.n-=1;else it.n=0;
     BUY.items=BUY.items.filter(x=>x.n>0);BUY.edited=true;if(!BUY.items.length){BUY.src='';BUY.from=''}buysave();renderBuy()};
   if($('buyclr'))$('buyclr').onclick=()=>{BUY.items=[];BUY.from='';BUY.src='';BUY.edited=false;buysave();renderBuy()};
+  if($('buyfullx'))$('buyfullx').onclick=()=>{BUY.fullx=!BUY.fullx;renderBuy()};
   if($('buyside'))$('buyside').onclick=()=>{for(const id of from.side)buyAdd(id,1,'s');BUY.edited=true;buysave();renderBuy()};
   if($('buysidex'))$('buysidex').onclick=()=>{BUY.items=BUY.items.filter(x=>x.z!=='s');buysave();renderBuy()};
   const open=()=>{if(buyCount())window.open(buyURL(),'_blank','noopener')};

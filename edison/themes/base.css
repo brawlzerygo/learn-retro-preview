@@ -946,5 +946,7 @@ html.mnav-open{overflow:hidden}
 .bsteps{margin:0;padding-left:20px;font-size:13.5px;display:grid;gap:4px}
 .buysum .bgo,.buysum .bopt{justify-content:center;text-align:center}
 .bcap{margin:-4px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
+.brow.bskip{opacity:.45}.brow.bskip .bpr{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.bxnote{margin:0 0 4px;font-size:13px}
 .bcapo{margin:0;padding:10px 12px;border-radius:10px;background:#fff1e8;border:1px solid #f4c3a4;text-align:left;font-size:13px;color:var(--ink)}.bcapo em{display:block;font-style:normal;font-weight:800;color:var(--accent,#c2410c);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
 @media (max-width:860px){.buysum .bcapgo{display:none}}
