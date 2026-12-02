@@ -1407,11 +1407,14 @@ const buyItems=()=>BUY.items.map(it=>({it,r:BYID.get(it.id)})).filter(x=>x.r).so
 const BUDGETX=null;
 const buySkip=(it,r,tier)=>!!BUDGETX&&tier==='budget'&&!BUY.fullx&&it.z!=='s'&&isExtraR(r)&&!BUDGETX.has(r.n);
 const buyActive=(tier=BUY.tier)=>buyItems().filter(({it,r})=>!buySkip(it,r,tier));
+// Cards TCGplayer doesn't sell (no listing we can match, 2026-12-02: Muko, Teva...) stay off the cart: one line it can't
+// find stops the whole Add to Cart.
+const buyOK=id=>!window.GOAT_PRICES||!!(window.GOAT_PRICES.p||{})[id];
 function buyURL(){
   const col=BUY.tier==='collector';
   // A picked print goes in by TCGplayer's own product name and set code ("1 Black Rose Dragon (Ghost Rare) [CSOC]", tested).
   // The same card in the Main and Side Deck goes in as one line.
-  const m=new Map;for(const {it,r} of buyActive()){const dp=it.pr||defPrint(it.id,BUY.tier);const t=dp?`${dp[0]} [${dp[1]}]`:tcgName(r);m.set(t,(m.get(t)||0)+it.n)}
+  const m=new Map;for(const {it,r} of buyActive()){if(!buyOK(r.id))continue;const dp=it.pr||defPrint(it.id,BUY.tier);const t=dp?`${dp[0]} [${dp[1]}]`:tcgName(r);m.set(t,(m.get(t)||0)+it.n)}
   return 'https://www.tcgplayer.com/massentry?productline=YuGiOh&c='+[...m].map(([t,n])=>encodeURIComponent(`${n} ${t}`)).join('||');
 }
 // The deck picker (Zack, 2026-12-01: mock-up A): our own list, so the price sits in its own column on phones and desktops
@@ -1441,7 +1444,7 @@ function renderBuy(){
   const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];return col?(s&&defPrint(r.id,'collector')?`${esc(s[1])} · Original`:'Any print (original not listed)'):'Best price, any print'};
   // Your deck rows (Zack, 2026-12-01: mock-up B with the print on one line): art-only thumbnail, name, the print picker left
   // of the quantity, then the price; on phones the price sits beside the name.
-  const row=({it,r})=>{const sk=buySkip(it,r,BUY.tier),p=itemPrice(it,BUY.tier),pt=sk?'Skipped':p==null?(havePrices?'—':''):money(p*it.n);return `<div class="brow${sk?' bskip':''}"><button type="button" class="bart artcrop" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt=""></button>
+  const row=({it,r})=>{const sk=buySkip(it,r,BUY.tier),p=itemPrice(it,BUY.tier),pt=sk?'Skipped':!buyOK(r.id)?'Not on TCGplayer':p==null?(havePrices?'—':''):money(p*it.n);return `<div class="brow${sk?' bskip':''}"><button type="button" class="bart artcrop" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt=""></button>
     <div class="bnm"><button type="button" class="linkish" data-rid="${r.id}">${esc(r.n)}</button><span class="bpr bprm">${pt}</span></div>
     <div class="bctl"><button type="button" class="bprint${it.pr?' set':''}" data-bprint="${bkey(it)}" aria-label="Set and rarity for ${esc(r.n)}"><span>${printLabel(it,r)}</span><i aria-hidden="true">▾</i></button>
     <div class="bstep" role="group" aria-label="Copies of ${esc(r.n)}"><button type="button" data-bminus="${bkey(it)}" aria-label="One fewer">−</button><span>${it.n}</span><button type="button" data-bplus="${bkey(it)}" aria-label="One more">+</button></div></div>
@@ -1469,7 +1472,7 @@ function renderBuy(){
    </div>
    <aside class="bpanel buysum"><h2>Summary</h2>
     <div class="bline"><span>Cards</span><b>${n}</b></div><div class="bline"><span>Build</span><b>${T.name}</b></div>
-    ${havePrices&&n?`<div class="bline"><span>Card prices</span><b>${money(tot.t)}</b></div><div class="bline"><span>Shipping (est.)</span><b>${money(buyShip(its))}</b></div><div class="btot"><span>Estimated total</span><b>${money(tot.t+buyShip(its))}</b></div>${tot.miss?`<p class="note" style="margin:0;font-size:13px">${tot.miss} ${tot.miss===1?'card has':'cards have'} no price yet and ${tot.miss===1?'isn\'t':'aren\'t'} counted.</p>`:''}`:''}
+    ${havePrices&&n?`<div class="bline"><span>Card prices</span><b>${money(tot.t)}</b></div><div class="bline"><span>Shipping (est.)</span><b>${money(buyShip(its))}</b></div><div class="btot"><span>Estimated total</span><b>${money(tot.t+buyShip(its))}</b></div>${tot.miss?`<p class="note" style="margin:0;font-size:13px">${tot.miss} ${tot.miss===1?'card isn\'t':'cards aren\'t'} sold on TCGplayer, so ${tot.miss===1?'it stays':'they stay'} off your cart.</p>`:''}`:''}
     <p class="bcapo"><em>Save on shipping</em>After Add to Cart, tap <b>Optimize my cart</b>. TCGplayer moves your cards to fewer sellers.</p>
     <button type="button" class="btn primary bgo" id="buygo"${n?'':' disabled'}>1. Send to TCGplayer ↗</button>
     <p class="bcap bcapgo">Tick the conditions you want (they apply to every card), then tap Add to Cart.</p>
@@ -1492,10 +1495,10 @@ function renderBuy(){
   const q=$('buyq'),res=$('buyres');
   q.oninput=()=>{const s=q.value.trim().toLowerCase();if(s.length<2){res.innerHTML='';return}
     const hits=DB.filter(r=>r.k!=='token'&&r.n.toLowerCase().includes(s)).sort((a,b)=>(b.n.toLowerCase().startsWith(s))-(a.n.toLowerCase().startsWith(s))||a.n.localeCompare(b.n)).slice(0,8);
-    res.innerHTML=hits.length?hits.map(r=>{const p=buyPrice(r.id,BUY.tier);return `<button type="button" role="option" data-badd="${r.id}"><img loading="lazy" src="${artURL(r)}" alt=""><span>${esc(r.n)}${p!=null?`<small>${money(p)}</small>`:''}</span><b>+ Add</b></button>`}).join(''):'<p class="note" style="margin:6px 8px">No card by that name.</p>'};
+    res.innerHTML=hits.length?hits.map(r=>{const p=buyPrice(r.id,BUY.tier);return `<button type="button" role="option" data-badd="${r.id}"><img loading="lazy" src="${artURL(r)}" alt=""><span>${esc(r.n)}${p!=null?`<small>${money(p)}</small>`:''}</span><b>${buyOK(r.id)?'+ Add':'Not on TCGplayer'}</b></button>`}).join(''):'<p class="note" style="margin:6px 8px">No card by that name.</p>'};
   // Picking a card adds it and closes the results; a tap anywhere else closes them too, and the box reopens them
   // (Zack, 2026-12-01).
-  res.onclick=e=>{const b=e.target.closest('[data-badd]');if(!b)return;buyAdd(b.dataset.badd);BUY.edited=true;renderBuy()};
+  res.onclick=e=>{const b=e.target.closest('[data-badd]');if(!b||!buyOK(+b.dataset.badd))return;buyAdd(b.dataset.badd);BUY.edited=true;renderBuy()};
   q.onfocus=()=>{if(!res.innerHTML)q.oninput()};
   if(!window.__bqClose){window.__bqClose=1;document.addEventListener('pointerdown',e=>{const r=document.getElementById('buyres');if(r&&r.innerHTML&&!e.target.closest('.bsearch'))r.innerHTML=''});
     document.addEventListener('keydown',e=>{const r=document.getElementById('buyres');if(e.key==='Escape'&&r)r.innerHTML=''})}
