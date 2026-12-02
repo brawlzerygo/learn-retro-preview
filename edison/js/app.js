@@ -2198,7 +2198,7 @@ function renderBuy(){
     <p class="bcap bcapgo">Tick the conditions you want (they apply to every card), then tap Add to Cart.</p>
     ${n?`<a class="btn bopt" data-out href="https://www.tcgplayer.com/cart/optimizer" target="_blank" rel="noopener">2. Optimize my cart ↗</a>`:''}
     <p class="note" style="margin:0;font-size:13px">${T.tip}</p>
-    <p class="note" style="margin:0;font-size:12.5px"><b>Estimate, not a quote.</b> ${havePrices?`Prices come from TCGplayer's data of ${fmtDate(window.EDISON_PRICES.date)}, not live listings, and s`:'S'}hipping is estimated at about $1 per seller. Listings sell and prices change, so your cart, even after Optimize, can come out higher or lower.</p></aside>
+    <p class="note" style="margin:0;font-size:12.5px"><b>Estimate only.</b> ${havePrices?`TCGplayer prices from ${fmtDate(window.EDISON_PRICES.date)}. `:''}Your cart may differ, even after Optimize.</p></aside>
   </div>
   <div class="buybar"><div><b>${havePrices&&n?money(tot.t+buyShip(its)):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>1. Send to TCGplayer ↗</button></div>`;
   const $=id=>document.getElementById(id);
