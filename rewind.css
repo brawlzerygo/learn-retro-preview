@@ -92,7 +92,11 @@ html:is([data-rw=edison],[data-rw=goat])[data-theme] .level-tag{font-family:var(
 html:is([data-rw=edison],[data-rw=goat])[data-theme] .lessons{background:transparent;border-color:var(--line)}
 html:is([data-rw=edison],[data-rw=goat])[data-theme] .pill{font-family:var(--label);background:var(--sec);color:var(--muted)}
 html:is([data-rw=edison],[data-rw=goat])[data-theme] table{border-radius:9px;background:var(--surface)}
-html:is([data-rw=edison],[data-rw=goat])[data-theme] th{background:#221a14;color:#f3ead9;font:700 11px var(--label);letter-spacing:.1em}
+/* Rewind's --label is Space Mono, but the old theme also used --label for sentences (notes, counts, flashcard hints):
+   those go back to the body font. Only true labels stay monospace (2026-12-02, matchup chart report). Component tables
+   with their own class (the matchup chart) keep their own header style; the dark headers are for plain reading tables. */
+html:is([data-rw=edison],[data-rw=goat])[data-theme] :is(.note,.rcount,.sitestats,.fc-face small){font-family:var(--body)}
+html:is([data-rw=edison],[data-rw=goat])[data-theme] th:not(:where(table[class] th)){background:#221a14;color:#f3ead9;font:700 11px var(--label);letter-spacing:.1em}
 html:is([data-rw=edison],[data-rw=goat])[data-theme] td{border-bottom-color:var(--line)}
 html:is([data-rw=edison],[data-rw=goat])[data-theme] .call.analogy{--surface:#fff1e0}
 html:is([data-rw=edison],[data-rw=goat])[data-theme] .skipbar{background:var(--surface);border-color:var(--line);color:var(--ink)}
