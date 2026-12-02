@@ -1345,7 +1345,7 @@ function importDeck(){
 // data/sets.js (240 KB) and data/prices.js (100 KB) load only when this page opens; data/prints/<id % 64>.json when a
 // card's print menu opens.
 const buySets=()=>window.GOAT_SETS||{};
-function buyLoadSets(){for(const [id,src,have] of [['setsjs','data/sets.js?v=3',window.GOAT_SETS],['pricesjs','data/prices.js?v=8',window.GOAT_PRICES]]){if(have||document.getElementById(id))continue;const sc=document.createElement('script');sc.id=id;sc.src=src;sc.onload=()=>{if(curKey()==='buy')renderBuy()};document.head.appendChild(sc)}}
+function buyLoadSets(){for(const [id,src,have] of [['setsjs','data/sets.js?v=3',window.GOAT_SETS],['pricesjs','data/prices.js?v=9',window.GOAT_PRICES]]){if(have||document.getElementById(id))continue;const sc=document.createElement('script');sc.id=id;sc.src=src;sc.onload=()=>{if(curKey()==='buy')renderBuy()};document.head.appendChild(sc)}}
 // Estimated prices (data/prices.js, build/build_prices.py from tcgcsv.com's daily TCGplayer export): [budget, tournament, collector?].
 const buyPrice=(id,tier)=>{const P=(window.GOAT_PRICES||{}).p||{};const a=P[id];if(!a)return null;return tier==='budget'?a[0]:tier==='collector'?(a[2]!=null?a[2]:a[1]):a[1]};
 // A print the buyer picked for one card (Zack, 2026-12-01: "change the rarity... of each card individually... the build tile just
@@ -1362,7 +1362,7 @@ const prPrice=(pr,tier)=>{const m=[pr[4],pr[5]].filter(x=>x!=null);const best=m.
 // when commons were $0.30. Budget and Tournament each pick their own cheapest print; Collector keeps the original set.
 const PRINTSD={};
 const defPrint=(id,tier)=>{if(tier==='collector')return null;const b=PRINTSD[id%64];const rows=b&&b[id];if(!rows||!rows.length)return null;
-  let best=null,bp=Infinity;for(const pr of rows){const p=prPrice(pr,tier);if(p!=null&&p<bp){bp=p;best=pr}}return best};
+  let best=null,bp=Infinity;for(const pr of rows){if(!pr[1])continue;const p=prPrice(pr,tier);if(p!=null&&p<bp){bp=p;best=pr}}return best};
 const itemPrice=(it,tier)=>{if(it.pr)return prPrice(it.pr,tier);const d=defPrint(it.id,tier);return d?prPrice(d,tier):buyPrice(it.id,tier)};
 const buyTotal=(items,tier)=>{let t=0,miss=0;for(const it of items){const p=itemPrice(it,tier);if(p==null)miss+=it.n;else t+=p*it.n}return {t,miss}};
 // Estimated shipping (Zack, 2026-12-01: "add an estimated shipping cost to our total"): TCGplayer sellers charge about $0.99 a
@@ -1372,7 +1372,7 @@ const buyShip=items=>{const k=new Set(items.map(it=>it.id)).size;return k?Math.m
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const money=n=>'$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const PRINTS={};
-async function buyPrints(id){const b=id%64;if(!PRINTS[b])PRINTS[b]=fetch(`data/prints/${b}.json?v=3`).then(r=>r.json()).catch(()=>({})).then(j=>(PRINTSD[b]=j));return (await PRINTS[b])[id]||[]}
+async function buyPrints(id){const b=id%64;if(!PRINTS[b])PRINTS[b]=fetch(`data/prints/${b}.json?v=4`).then(r=>r.json()).catch(()=>({})).then(j=>(PRINTSD[b]=j));return (await PRINTS[b])[id]||[]}
 // Load the print lists for every card in the deck, then redraw once so prices and the link use them.
 function buyPrefetch(){const need=[...new Set(BUY.items.map(x=>x.id%64))].filter(b=>!PRINTS[b]);if(!need.length)return;
   Promise.all(need.map(b=>buyPrints(b))).then(()=>{if(curKey()==='buy')renderBuy()})}
@@ -1472,7 +1472,7 @@ function renderBuy(){
     <p class="bcap bcapgo">Tick the conditions you want (they apply to every card), then tap Add to Cart.</p>
     ${n?`<a class="btn bopt" data-out href="https://www.tcgplayer.com/cart/optimizer" target="_blank" rel="noopener">2. Optimize my cart ↗</a>`:''}
     <p class="note" style="margin:0;font-size:13px">${T.tip}</p>
-    <p class="note" style="margin:0;font-size:12.5px">${havePrices?`TCGplayer prices from ${fmtDate(window.GOAT_PRICES.date)}. `:''}Shipping estimated at about $1 per seller.</p></aside>
+    <p class="note" style="margin:0;font-size:12.5px"><b>Estimate, not a quote.</b> ${havePrices?`Prices come from TCGplayer's data of ${fmtDate(window.GOAT_PRICES.date)}, not live listings, and s`:'S'}hipping is estimated at about $1 per seller. Listings sell and prices change, so your cart, even after Optimize, can come out higher or lower.</p></aside>
   </div>
   <div class="buybar"><div><b>${havePrices&&n?money(tot.t+buyShip(its)):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>1. Send to TCGplayer ↗</button></div>`;
   const $=id=>document.getElementById(id);
@@ -1507,10 +1507,34 @@ function renderBuy(){
   if($('buyfullx'))$('buyfullx').onclick=()=>{BUY.fullx=!BUY.fullx;renderBuy()};
   if($('buyside'))$('buyside').onclick=()=>{for(const id of from.side)buyAdd(id,1,'s');BUY.edited=true;buysave();renderBuy()};
   if($('buysidex'))$('buysidex').onclick=()=>{BUY.items=BUY.items.filter(x=>x.z!=='s');buysave();renderBuy()};
-  const open=()=>{if(buyCount())window.open(buyURL(),'_blank','noopener')};
-  $('buygo').onclick=open;$('buygo2').onclick=open;
+  const open=()=>{if(buyCount())buyNudge()};
+  $('buygo').onclick=open;$('buygo2').onclick=open;buyBanner();
 }
 // One card's print menu: every English print TCGplayer lists, cheapest first, with its set, rarity and price.
+// Optimize nudge (Zack, 2026-12-02, picked A over a checkbox): Send opens a two-step pop-up first, and once TCGplayer is
+// open a banner on this page reminds them to Optimize (a Hero Frog cart was $156 before Optimize, $72 after).
+function buyNudge(){
+  const tot=(document.querySelector('.buysum .btot b')||{}).textContent||'';
+  const o=document.createElement('div');o.className='bkov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','bkh');
+  o.innerHTML=`<div class="bkbox"><h2 id="bkh">Two steps on TCGplayer</h2><p class="bksub">Your cart opens in a new tab.</p>
+    <div class="bkstep"><i>1</i><div><b>Tap Add to Cart</b><span>Tick the conditions you want first. They apply to every card.</span></div></div>
+    <div class="bkstep"><i>2</i><div><b>Tap Optimize my cart</b><span>It moves your cards to fewer sellers.</span></div></div>
+    <p class="bkwarn"><b>Don't skip step 2.</b> Before Optimize, shipping alone can cost more than ${tot?`our whole ${esc(tot)} estimate`:'the cards'}.</p>
+    <p class="bksub bkfine">Our total is an estimate. Your optimized cart can still come out higher or lower.</p>
+    <button type="button" class="btn primary" id="bkgo">Got it, open TCGplayer ↗</button><button type="button" class="linkish bkno" id="bkno">Cancel</button></div>`;
+  document.body.appendChild(o);
+  const onKey=e=>{if(e.key==='Escape')shut()},shut=()=>{o.remove();document.removeEventListener('keydown',onKey)};
+  document.addEventListener('keydown',onKey);o.onclick=e=>{if(e.target===o)shut()};
+  document.getElementById('bkno').onclick=shut;
+  document.getElementById('bkgo').onclick=()=>{window.open(buyURL(),'_blank','noopener');BUY.sent=tot||' ';shut();buyBanner();scrollTo(0,0)};
+  document.getElementById('bkgo').focus();
+}
+function buyBanner(){
+  if(!BUY.sent||document.getElementById('bkban'))return;const host=document.querySelector('.buy');if(!host)return;
+  const b=document.createElement('div');b.id='bkban';b.className='bkban';b.setAttribute('role','status');
+  b.innerHTML=`<div><b>Step 2: Optimize your cart</b><span>Back from TCGplayer? Tap Optimize${BUY.sent.trim()?` to get close to our ${esc(BUY.sent)} estimate`:''}. Skipping it can double what you pay.</span></div><a data-out href="https://www.tcgplayer.com/cart/optimizer" target="_blank" rel="noopener">Optimize my cart ↗</a><button type="button" aria-label="Close">×</button>`;
+  host.before(b);b.querySelector('button').onclick=()=>{BUY.sent=null;b.remove()};
+}
 async function buyPrintMenu(k){
   const it=bfind(k),id=it&&it.id,r=it&&BYID.get(id);if(!r||!it)return;
   openModal(`<button class="closex" data-close aria-label="Close">×</button><h3 style="margin:0 0 4px">${esc(r.n)}</h3><p class="note" style="margin:0 0 10px">Pick the set and rarity for this card.</p><div class="pmenu"><p class="note">Loading prints…</p></div>`);

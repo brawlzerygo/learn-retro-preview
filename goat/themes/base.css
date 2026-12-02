@@ -950,3 +950,18 @@ html.mnav-open{overflow:hidden}
 .bxnote{margin:0 0 4px;font-size:13px}
 .bcapo{margin:0;padding:10px 12px;border-radius:10px;background:#fff1e8;border:1px solid #f4c3a4;text-align:left;font-size:13px;color:var(--ink)}.bcapo em{display:block;font-style:normal;font-weight:800;color:var(--accent,#c2410c);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
 @media (max-width:860px){.buysum .bcapgo{display:none}}
+
+/* Optimize nudge: the pop-up on Send and the banner after (2026-12-02, mock-up A) */
+.bkov{position:fixed;inset:0;background:rgba(23,18,15,.62);z-index:300;display:grid;place-items:center;padding:16px}
+.bkbox{background:#fdf9f1;color:var(--ink);border-radius:14px;max-width:440px;width:100%;padding:22px 22px 14px;box-shadow:0 30px 60px -20px #000}
+.bkbox h2{margin:0 0 4px;font-size:22px}.bksub{margin:0 0 14px;color:var(--muted);font-size:14px}
+.bkstep{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.bkstep i{font:700 15px var(--label,inherit);font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff}
+.bkstep b{display:block;font-size:15.5px}.bkstep span{font-size:13.5px;color:var(--muted)}
+.bkwarn{margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:#fff1e8;border:1px solid #f4c3a4;font-size:13.5px}
+.bkfine{margin:-4px 0 12px;font-size:12.5px}
+.bkbox .btn{width:100%;justify-content:center;min-height:48px}.bkbox .bkno{display:block;margin:6px auto 0;min-height:40px;font-size:13px;color:var(--muted)}
+.bkban{margin:0 0 16px;padding:14px 16px;border-radius:12px;background:var(--accent);color:#fff;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 12px 24px -16px #000}
+.bkban div{flex:1 1 260px}.bkban b{display:block;font-size:17px}.bkban span{font-size:14px;opacity:.92}
+.bkban a{background:#fff;color:var(--accent);font:700 13px var(--label,inherit);text-transform:uppercase;letter-spacing:.06em;padding:12px 16px;border-radius:8px;text-decoration:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.bkban button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;min-width:44px;min-height:44px}
