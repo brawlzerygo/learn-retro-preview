@@ -2122,11 +2122,12 @@ function buyURL(){
 }
 // The deck picker (Zack, 2026-12-01: mock-up A): our own list, so the price sits in its own column on phones and desktops
 // alike (a native dropdown crams it into the name). Your saved decks first, then each tier.
-function deckLow(d){if(!window.EDISON_PRICES||!d)return null;let t=0;for(const id of [...d.main,...d.extra]){const p=buyPrice(id,'budget');if(p!=null)t+=p}return t||null}
+// The cheapest build of a deck with estimated shipping, the same total as the Budget tile (Zack, 2026-12-02)
+function deckLow(d){if(!window.EDISON_PRICES||!d)return null;let t=0;const ids=[...d.main,...d.extra];for(const id of ids){const p=buyPrice(id,'budget');if(p!=null)t+=p}return t?t+buyShip(ids.map(id=>({id}))):null}
 function deckPickHTML(){
   const savedNames=Object.keys(BS.saved).sort((a,b)=>a.localeCompare(b));
   const opt=(src,d,name)=>{const c=coverCard(d),lo=deckLow(d);return `<button type="button" role="option" class="dopt${BUY.src===src?' on':''}" data-src="${esc(src)}" aria-selected="${BUY.src===src}">
-    ${c?`<span class="artcrop dart"><img loading="lazy" src="${artURL(c)}" alt=""></span>`:'<span></span>'}<b>${esc(name)}</b><span class="dpr">${lo!=null?`${money(lo)}<small>as low as</small>`:''}</span></button>`};
+    ${c?`<span class="artcrop dart"><img loading="lazy" src="${artURL(c)}" alt=""></span>`:'<span></span>'}<b>${esc(name)}</b><span class="dpr">${lo!=null?`${money(lo)}<small>as low as<br>shipped</small>`:''}</span></button>`};
   const cur=BUY.src?BUY.src.slice(2):'';
   return `<div class="dpick"><button type="button" class="dpbtn" id="dpbtn" aria-haspopup="listbox" aria-expanded="false"><span${cur?'':' class="ph"'}>${cur?esc(cur):'Pick a deck…'}</span><i aria-hidden="true">▾</i></button>
     <div class="dpop" id="dpop" role="listbox" aria-label="Decks" hidden>
