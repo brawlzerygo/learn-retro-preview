@@ -103,7 +103,7 @@
     'background:#cdbfa6;transition:background .15s;flex:none;padding:0}' +
     '#lr-cookie-settings .lcs-sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;' +
     'background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}' +
-    '#lr-cookie-settings .lcs-sw[aria-checked=true]{background:#ff5b1f}' +
+    '#lr-cookie-settings .lcs-sw[aria-checked=true]{background:#e8561c}' +
     '#lr-cookie-settings .lcs-sw[aria-checked=true]::after{transform:translateX(22px)}' +
     '#lr-cookie-settings .lcs-sw:focus-visible{outline:2px solid #f59e0b;outline-offset:3px}' +
     '#lr-cookie-settings .lcs-note{margin:.6em 0 0;font-size:.92em;opacity:.85}' +
