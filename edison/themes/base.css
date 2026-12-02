@@ -827,7 +827,7 @@ html.mnav-open{overflow:hidden}
 .btiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .btier{position:relative;display:grid;gap:8px;align-content:start;text-align:left;padding:20px 14px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;overflow:hidden}
 .btier::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(var(--c,#ff5b1f) 0 3px,transparent 3px 5px,var(--c2,#f59e0b) 5px 8px);opacity:.35}
-.btier.on{border-color:var(--c,#e8561c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#e8561c) 22%,transparent)}
+.btier.on{border-color:var(--c,#ff5b1f);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#ff5b1f) 22%,transparent)}
 .btier.on::before{opacity:1}
 .btier .bn{font:700 12.5px var(--label,Verdana);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .btier.on .bn{color:var(--accent)}
