@@ -1267,3 +1267,60 @@ html #app.dkwide{max-width:none!important;margin:10px 10px 14px!important;paddin
 .tdpop.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-height:86vh;overflow:auto;z-index:200}
 .tdscrim{display:block}
 @media(prefers-reduced-motion:no-preference){.tdpop.center{animation:tdin .14s ease-out}@keyframes tdin{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}}
+/* Decks pages, wiki style (Zack, 2026-12-03): list of decks on the left, deck beside it, framed card viewer on the right */
+.wk{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
+.wk-side{position:sticky;top:88px;align-self:start}
+.wk-nav{max-height:calc(100vh - 104px);overflow:auto;border-right:1px solid var(--line);padding:6px 12px 14px 2px;display:grid;gap:3px;align-content:start;scrollbar-width:thin}
+.wk-home{font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding:6px 4px}.wk-home.on{color:var(--ink)}
+.wk-find{min-height:36px;font-size:14px;margin:2px 0 6px;width:100%}
+.wk-nav summary{font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:9px 4px 5px;cursor:pointer;display:flex;align-items:center;gap:6px;list-style:none}
+.wk-nav summary::-webkit-details-marker{display:none}.wk-nav summary::before{content:"▸";color:var(--accent)}.wk-nav details[open]>summary::before{content:"▾"}
+.wk-nav summary small{font:inherit;margin-left:auto;opacity:.75}
+.wk-nav ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.wk-nav li a{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:7px;font-size:14px;color:var(--ink);text-decoration:none;line-height:1.25}
+.wk-nav li a:hover{background:#f3ead9}.wk-nav li a.on{background:#211a15;color:#fff}
+.wk-nav li a:focus-visible,.wk-home:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
+.wk-nav li i{width:24px;height:24px;border-radius:5px;background:#e9dfcf center/142% auto no-repeat;background-position:50% 36.5%;flex:none}
+.wk-none{color:var(--muted);font-size:13.5px;margin:6px 4px}
+.wk-main{min-width:0}
+.wk-bar{display:none;width:100%;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;min-height:44px;margin:4px 0 10px;background:var(--surface);font:700 12px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);cursor:pointer}
+.wk-bar b{margin-left:auto;color:var(--accent)}
+.wk-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:end;margin:6px 0 14px}
+.wk-hero h1{font-size:34px;margin:0 0 6px}.wk-hero p{margin:0;color:var(--muted);line-height:1.55;max-width:700px}
+.wk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wk-stats div{background:#f3ead9;border-radius:10px;padding:10px;text-align:center}
+.wk-stats b{display:block;font:700 22px "Space Mono",monospace;color:var(--accent)}.wk-stats span{font-size:12.5px;color:var(--muted)}
+.wk-start{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 6px}
+.wk-start button{display:grid;gap:4px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.wk-start button:hover{border-color:var(--accent)}.wk-start b{font-size:15px}.wk-start span{font-size:13.5px;color:var(--muted)}
+.wk-start em{font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--accent)}
+.wk .tdrows{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:701px) and (max-width:1280px){.wk .tdrows{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* the deck page inside the list */
+.wk .dkbar{flex-wrap:nowrap}
+.dkverw{flex:0 1 auto;min-width:0}
+.dkver{max-width:460px;width:100%;min-height:36px;font-size:14px;text-overflow:ellipsis}
+.dktier{font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1.5px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap}
+.dkfit{display:grid;grid-template-columns:auto minmax(300px,1fr);gap:18px;align-items:start}
+.dkfx{--g:4px}
+.dkview{position:sticky;top:88px;display:grid;gap:10px;align-content:start}
+.dkframe{border:2px dashed #d6c8b2;border-radius:14px;background:rgba(255,250,241,.6);min-height:min(520px,60vh);display:grid}
+.dkframe .dkcv{border:0;background:none;grid-template-columns:minmax(150px,45%) 1fr}
+.dkempty{display:grid;place-items:center;align-content:center;gap:14px;padding:24px;text-align:center}
+.dkempty p{margin:0;color:var(--muted);font-size:14px;max-width:220px}
+.dkslot{width:min(180px,50%);aspect-ratio:421/614;border:2px dashed #cdbda4;border-radius:8px;background:repeating-linear-gradient(45deg,transparent 0 10px,rgba(205,189,164,.18) 10px 20px)}
+.dkcred{font:700 10px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:8px 0 0}.dkcred a{color:var(--accent)}
+@media(max-width:1500px){.wk .dkbar .dkev{display:none}}
+@media(max-width:1180px){.wk{grid-template-columns:210px minmax(0,1fr)}.dkfit{grid-template-columns:auto minmax(260px,1fr)}}
+@media(max-width:960px){.wk .dkbar{flex-wrap:wrap}}
+@media(max-width:860px){
+  .wk{display:block}.wk-side{position:fixed;inset:auto 0 0 0;top:auto;z-index:150;display:none}
+  .wk.wkopen .wk-side{display:block;position:fixed;left:0;right:0;bottom:0;top:auto;max-height:80vh;background:#fdf9f1;border-radius:16px 16px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35);padding:10px 14px}
+  .wk.wkopen .wk-nav{max-height:calc(80vh - 20px);border:0}
+  .wk-bar{display:flex}
+  .wk-hero,.wk-start{grid-template-columns:1fr}.wk .tdrows{grid-template-columns:1fr}
+  .wk .dkbar .dkev{display:block}.dkverw{order:4;flex:1 1 100%}.dkver{max-width:none}
+  .dkfit{display:block}.dkview{position:static;margin-top:14px}.dkframe{display:none}
+}
+/* the card viewer needs room: from 1180 px down the deck takes the full width and cards open full screen */
+@media(max-width:1180px){.dkfit{display:block}.dkview{position:static;margin-top:14px}.dkframe{display:none}}
+@media(max-width:860px){.dkverw{flex:1 1 calc(100% - 56px)}.wk .dkbar .tdib{order:5}.wk .dkacts{order:6}}

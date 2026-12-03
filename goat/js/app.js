@@ -959,12 +959,13 @@ function grouped(ids){
 }
 function renderDecks(){
   if(!DECKS.length){app.innerHTML=noData();return}
-  app.innerHTML=`<h1 style="font-size:32px;margin-bottom:4px">All Decks</h1>
+  app.innerHTML=wkShell(gtGroups(),'decks',`<h1 style="font-size:32px;margin-bottom:4px">All Decks</h1>
   <p class="note" style="margin:0;max-width:700px">The top Goat decks and the most played ones, each credited to where it comes from. Open one to see the list, draw a test hand, or copy it into the Deck Builder.</p>
   ${TIERS.map(([tag,title,blurb])=>{const ds=DECKS.filter(d=>d.tier===tag);if(!ds.length)return '';
     return `<section class="level-block"><div class="level-head"><h2>${title}</h2><p>${blurb}</p></div><div class="deckgrid">${ds.map(d=>{const cv=coverCard(d);
       return `<a class="deckcard" href="#deck-${encodeURIComponent(d.name)}"><span class="cover" style="background-image:url('${cv?artURL(cv):''}')"></span>${esc(d.name)}<small>${d.main.length} main${d.extra.length?` · ${d.extra.length} fusion`:''}${d.side.length?` · ${d.side.length} side`:''}</small></a>`}).join('')}</div></section>`}).join('')}
-  ${srcNote()}`;
+  `)+srcNote();
+  wkWire();
 }
 /* Deck lists in rows of 10, like the game's Deck Builder (Zack, 2026-12-03: "you can actually see all the cards... they need to
    be in rows of 10. This is across all decks, across all sites"). Every copy is its own card (no x2/x3), copies sit next to each
@@ -984,49 +985,77 @@ function deckView(main,extra,side,xl){
   return sec('Main Deck',main,`${n(isMonR)} Monsters · ${n(r=>r.k==='spell')} Spells · ${n(r=>r.k==='trap')} Traps`)+sec(xl||'Extra Deck',extra)+sec('Side Deck',side)}
 // Build & buy button on deck pages: off until Build & buy goes live (Zack, 2026-12-03)
 const DECK_BUY=false;
-/* Deck page layout C (Zack, 2026-12-03: "Yes, build C"): one slim bar on top (name, tier, versions, actions), the whole deck under
-   it with no scrolling (Main Deck in rows of 10, Extra and Side Deck one row each at the same width, cards sized from the window),
-   and the space beside it used for a card viewer (hover or focus a card to read it) and the deck's numbers. Edge to edge. */
+/* Decks pages, wiki style (Zack, 2026-12-03: "a left navigation wiki style... in order by category", then "Yeah, I like this"):
+   every Decks page has a list of all decks down the left, grouped in order, and a deck page shows the whole deck beside it (Main
+   Deck in rows of 10, Extra and Side Deck one full row each, sized to the window) with a framed card viewer on the right that
+   fills in when you hover or click a card. Phones fold the list into a "Browse all decks" button and open cards full screen. */
 const DK_INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
 function dkFlat(ids){return grouped(ids).flatMap(x=>Array(x.n).fill(x.r))}
-function dkCard(r){return `<button type="button" class="d10c" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt="">${r.b?limTag(r.b):''}</button>`}
+function dkCard(r){return `<button type="button" class="d10c" data-dk="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt="">${r.b?limTag(r.b):''}</button>`}
 function dkViewer(r){if(!r)return '';const t=esc(r.ps||r.tx||'').replace(/\n/g,'<br>');
   return `<div class="dkcv"><img src="${artURL(r)}" alt=""><div><b>${esc(r.n)}</b>${r.b?`<span class="dkcvl">${limTag(r.b)}${LIMNAME[r.b]}</span>`:''}<p>${t}</p></div></div>`}
-// o: {crumb, title, tag, bar (html after the title), acts (html), main, extra, side, xl, cover (card id), side2 (html under the viewer), body (html in place of the deck)}
-function deckPage(o){
+const DK_EMPTY='<div class="dkempty"><span class="dkslot"></span><p>Hover over or click a card to read it here</p></div>';
+// the list on the left: groups [[title,[{name,key,poster}]]], the current page's key highlighted
+function wkNav(groups,cur){
+  return `<nav class="wk-nav" aria-label="All decks"><a class="wk-home${cur==='decks'?' on':''}" href="#decks">Decks home</a>
+    <input type="search" class="wk-find" placeholder="Find a deck" aria-label="Find a deck">
+    ${groups.map(([t,ds],gi)=>ds.length?`<details ${gi<2||ds.some(d=>d.key===cur)?'open':''}><summary>${esc(t)}<small>${ds.length}</small></summary><ul>${ds.map(d=>{const r=BYID.get(d.poster);
+      return `<li><a href="#${d.key}"${d.key===cur?' class="on" aria-current="page"':''}><i${r?` style="background-image:url('${new URL(artURL(r),document.baseURI).href}')"`:''}></i><span>${esc(d.name)}</span></a></li>`}).join('')}</ul></details>`:'').join('')}
+    <p class="wk-none" hidden>No decks match.</p></nav>`}
+function wkShell(groups,cur,main){
   app.classList.add('dkwide');
+  return `<div class="wk"><div class="wk-side">${wkNav(groups,cur)}</div><div class="wk-main"><button type="button" class="wk-bar" aria-expanded="false">Browse all decks <b aria-hidden="true">▾</b></button>${main}</div></div>`}
+function wkWire(){
+  const wk=app.querySelector('.wk');if(!wk)return;
+  const f=wk.querySelector('.wk-find'),none=wk.querySelector('.wk-none');
+  f.oninput=()=>{const q=f.value.trim().toLowerCase();let n=0;
+    wk.querySelectorAll('.wk-nav details').forEach(dt=>{let k=0;dt.querySelectorAll('li').forEach(li=>{const ok=!q||li.textContent.toLowerCase().includes(q);li.hidden=!ok;if(ok)k++});dt.hidden=!k;if(q&&k)dt.open=true;n+=k});
+    none.hidden=n>0};
+  const bar=wk.querySelector('.wk-bar');bar.onclick=()=>{const o=!wk.classList.contains('wkopen');wk.classList.toggle('wkopen',o);bar.setAttribute('aria-expanded',String(o))};
+  wk.querySelectorAll('.wk-nav a').forEach(a=>a.addEventListener('click',()=>wk.classList.remove('wkopen')));
+  const on=wk.querySelector('.wk-nav a.on');if(on){const n=wk.querySelector('.wk-nav');n.scrollTop=Math.max(0,on.offsetTop-n.clientHeight/3)}
+}
+// o: {groups, cur, title, tag, bar (html after the title), acts, main, extra, side, xl, side2 (html under the viewer), body (html in place of the deck), credit}
+function deckPage(o){
   const main=dkFlat(o.main),extra=dkFlat(o.extra||[]),side=dkFlat(o.side||[]);
   const g=grouped(o.main),n=f=>g.filter(x=>f(x.r)).reduce((s,x)=>s+x.n,0);
   const rows=a=>{let h='';for(let i=0;i<a.length;i+=10)h+=`<div class="dkr dk10">${a.slice(i,i+10).map(dkCard).join('')}</div>`;return h};
-  const blk=(t,a,sub,cls)=>a.length?`<div class="dkblk"><div class="dklbl"><b>${t} · ${a.length}</b>${sub||''}</div>${cls?`<div class="dkr ${cls}" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
-  const deck=o.body||`<div class="dkfit"><div class="dkfx">${blk('Main Deck',main,`${n(isMonR)} monsters · ${n(r=>r.k==='spell')} spells · ${n(r=>r.k==='trap')} traps`)}${blk(o.xl||'Extra Deck',extra,'','dk15')}${blk('Side Deck',side,'','dk15')}</div>
-    <aside class="dkside"><div class="dkk">Hover or tap a card to read it</div><div class="dkcvbox">${dkViewer(BYID.get(o.cover)||main[0])}</div>${o.side2||''}
-      <div class="dkk">This list</div><div class="dkfacts"><span><b>${n(isMonR)}</b> Monsters</span><span><b>${n(r=>r.k==='spell')}</b> Spells</span><span><b>${n(r=>r.k==='trap')}</b> Traps</span>${extra.length?`<span><b>${extra.length}</b> ${o.xl?o.xl.replace(' Deck',''):'Extra'}</span>`:''}${side.length?`<span><b>${side.length}</b> Side</span>`:''}</div></aside></div>`;
-  app.innerHTML=`<div class="dkp"><div class="dkbar"><span class="dkcrumb">${o.crumb}</span><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div>${deck}</div>${srcNote()}`;
-  app.querySelectorAll('.dkfx .d10c').forEach(b=>{const show=()=>{const box=app.querySelector('.dkcvbox'),r=BYID.get(+b.dataset.rid);if(box&&r)box.innerHTML=dkViewer(r)};b.addEventListener('mouseenter',show);b.addEventListener('focus',show)});
-  dkFit();
+  const blk=(t,a,sub,one)=>a.length?`<div class="dkblk"><div class="dklbl"><b>${t} · ${a.length}</b>${sub||''}</div>${one?`<div class="dkr dk15" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
+  const deck=o.body||`<div class="dkfit"><div class="dkfx">${blk('Main Deck',main,`${n(isMonR)} monsters · ${n(r=>r.k==='spell')} spells · ${n(r=>r.k==='trap')} traps`)}${blk(o.xl||'Extra Deck',extra,'',1)}${blk('Side Deck',side,'',1)}${o.credit||''}</div>
+    <aside class="dkview" aria-label="Card viewer"><div class="dkframe" aria-live="polite">${DK_EMPTY}</div>${o.side2||''}</aside></div>`;
+  app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div>${deck}</div>`)+srcNote();
+  wkWire();
+  const frame=app.querySelector('.dkframe'),wide=()=>frame&&frame.offsetParent!==null;
+  app.querySelectorAll('.dkfx .d10c,.tdcn[data-dk]').forEach(b=>{const r=BYID.get(+b.dataset.dk);
+    const show=()=>{if(wide()&&r)frame.innerHTML=dkViewer(r)};
+    b.addEventListener('mouseenter',show);b.addEventListener('focus',show);
+    b.addEventListener('click',()=>{if(wide())show();else showReal(b.dataset.dk)})});
+  dkFit();requestAnimationFrame(dkFit);document.fonts&&document.fonts.ready.then(dkFit);
 }
-// size the cards so the whole deck fits under the bar: Main Deck 10 across, Extra and Side 15 across at the same width
+// size the cards so the whole deck fits beside the list and the viewer: Main Deck 10 across, Extra and Side 15 across at the same width
 function dkFit(){
   const fx=app.querySelector('.dkfx');if(!fx)return;
-  const cs=getComputedStyle(app),cw=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  const phone=innerWidth<861||cw<760,G=phone?3:6;fx.style.setProperty('--g',G+'px');
-  const maxW=phone?cw:cw-24-Math.max(400,cw*.3);
+  const phone=innerWidth<861,G=phone?3:4;fx.style.setProperty('--g',G+'px');
+  const mainEl=app.querySelector('.wk-main'),cw=mainEl.clientWidth;
+  const fr=app.querySelector('.dkframe'),viewer=fr&&getComputedStyle(fr).display!=='none';
+  const maxW=phone||!viewer?cw:cw-18-Math.max(320,Math.min(460,cw*.3));
   const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px')};
   let w=Math.max(20,Math.min(150,Math.floor((maxW-9*G)/10)));set(w);
   if(phone)return;
-  const avail=innerHeight-(fx.getBoundingClientRect().top+scrollY)-14;
+  const avail=innerHeight-(fx.getBoundingClientRect().top+scrollY)-12;
   while(w>40&&fx.getBoundingClientRect().height>avail){w--;set(w)}
 }
 let DKFT=0;addEventListener('resize',()=>{clearTimeout(DKFT);DKFT=setTimeout(dkFit,120)});
 const dkActs=()=>`<button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">.ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}`;
 function dkWire(o){document.getElementById('dopen').onclick=()=>{loadIntoBuilder(o);go('builder')};document.getElementById('dhand').onclick=()=>testHand(o.main);
   document.getElementById('dydk').onclick=()=>downloadText(o.name+'.ydk',toYDK(o));if(DECK_BUY)document.getElementById('dbuy').onclick=()=>{buyLoad([...o.main,...o.extra],o.name);go('buy')}}
+// the list on the left of every Goat Decks page, by tier
+function gtGroups(){return TIERS.map(([tag,title])=>[title,DECKS.filter(d=>d.tier===tag).map(d=>({name:d.name,key:'deck-'+encodeURIComponent(d.name),poster:(coverCard(d)||{}).id}))])}
 function renderDeck(name){
   const d=DECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const o={name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]},tier=TIERS.find(t=>t[0]===d.tier);
   const about=`<div class="dkk">About this list</div><p class="dknote">${esc(d.by||'')}${d.src?`. From <a href="${esc(d.src)}" target="_blank" rel="noopener">${esc(d.src.replace(/^https:\/\/(www\.)?/,''))}</a>`:''}.${d.note?' '+esc(d.note):''}${d.tier==='T'?'':' Tiers follow goatformat.com’s 2020 tier list.'}</p>`;
-  deckPage({crumb:`<a href="#decks">All Decks</a> · ${tier?tier[1]:''}`,title:d.name,acts:dkActs(),main:d.main,extra:d.extra,side:d.side,xl:'Fusion Deck',cover:(coverCard(d)||{}).id,side2:about});
+  deckPage({groups:gtGroups(),cur:'deck-'+encodeURIComponent(d.name),title:d.name,tag:tier?`<span class="dktier">${esc(tier[1])}</span>`:'',acts:dkActs(),main:d.main,extra:d.extra,side:d.side,xl:'Fusion Deck',side2:about});
   dkWire(o);
 }
 function testHand(main){

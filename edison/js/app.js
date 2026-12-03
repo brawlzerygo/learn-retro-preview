@@ -1709,48 +1709,77 @@ function deckView(main,extra,side,xl){
   const g=grouped(main),n=f=>g.filter(x=>f(x.r)).reduce((s,x)=>s+x.n,0);
   const sec=(t,ids,sub)=>ids.length?`<section class="d10sec"><div class="d10h"><h2>${t} · ${ids.length}</h2>${sub?`<span>${sub}</span>`:''}</div>${deckRows(ids)}</section>`:'';
   return sec('Main Deck',main,`${n(isMonR)} Monsters · ${n(r=>r.k==='spell')} Spells · ${n(r=>r.k==='trap')} Traps`)+sec(xl||'Extra Deck',extra)+sec('Side Deck',side)}
-/* Deck page layout C (Zack, 2026-12-03: "Yes, build C"): one slim bar on top (name, tier, versions, actions), the whole deck under
-   it with no scrolling (Main Deck in rows of 10, Extra and Side Deck one row each at the same width, cards sized from the window),
-   and the space beside it used for a card viewer (hover or focus a card to read it) and the deck's numbers. Edge to edge. */
+/* Decks pages, wiki style (Zack, 2026-12-03: "a left navigation wiki style... in order by category", then "Yeah, I like this"):
+   every Decks page has a list of all decks down the left, grouped in order, and a deck page shows the whole deck beside it (Main
+   Deck in rows of 10, Extra and Side Deck one full row each, sized to the window) with a framed card viewer on the right that
+   fills in when you hover or click a card. Phones fold the list into a "Browse all decks" button and open cards full screen. */
 const DK_INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
 function dkFlat(ids){return grouped(ids).flatMap(x=>Array(x.n).fill(x.r))}
-function dkCard(r){return `<button type="button" class="d10c" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt="">${r.b?limTag(r.b):''}</button>`}
+function dkCard(r){return `<button type="button" class="d10c" data-dk="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt="">${r.b?limTag(r.b):''}</button>`}
 function dkViewer(r){if(!r)return '';const t=esc(r.ps||r.tx||'').replace(/\n/g,'<br>');
   return `<div class="dkcv"><img src="${artURL(r)}" alt=""><div><b>${esc(r.n)}</b>${r.b?`<span class="dkcvl">${limTag(r.b)}${LIMNAME[r.b]}</span>`:''}<p>${t}</p></div></div>`}
-// o: {crumb, title, tag, bar (html after the title), acts (html), main, extra, side, xl, cover (card id), side2 (html under the viewer), body (html in place of the deck)}
-function deckPage(o){
+const DK_EMPTY='<div class="dkempty"><span class="dkslot"></span><p>Hover over or click a card to read it here</p></div>';
+// the list on the left: groups [[title,[{name,key,poster}]]], the current page's key highlighted
+function wkNav(groups,cur){
+  return `<nav class="wk-nav" aria-label="All decks"><a class="wk-home${cur==='decks'?' on':''}" href="#decks">Decks home</a>
+    <input type="search" class="wk-find" placeholder="Find a deck" aria-label="Find a deck">
+    ${groups.map(([t,ds],gi)=>ds.length?`<details ${gi<2||ds.some(d=>d.key===cur)?'open':''}><summary>${esc(t)}<small>${ds.length}</small></summary><ul>${ds.map(d=>{const r=BYID.get(d.poster);
+      return `<li><a href="#${d.key}"${d.key===cur?' class="on" aria-current="page"':''}><i${r?` style="background-image:url('${new URL(artURL(r),document.baseURI).href}')"`:''}></i><span>${esc(d.name)}</span></a></li>`}).join('')}</ul></details>`:'').join('')}
+    <p class="wk-none" hidden>No decks match.</p></nav>`}
+function wkShell(groups,cur,main){
   app.classList.add('dkwide');
+  return `<div class="wk"><div class="wk-side">${wkNav(groups,cur)}</div><div class="wk-main"><button type="button" class="wk-bar" aria-expanded="false">Browse all decks <b aria-hidden="true">▾</b></button>${main}</div></div>`}
+function wkWire(){
+  const wk=app.querySelector('.wk');if(!wk)return;
+  const f=wk.querySelector('.wk-find'),none=wk.querySelector('.wk-none');
+  f.oninput=()=>{const q=f.value.trim().toLowerCase();let n=0;
+    wk.querySelectorAll('.wk-nav details').forEach(dt=>{let k=0;dt.querySelectorAll('li').forEach(li=>{const ok=!q||li.textContent.toLowerCase().includes(q);li.hidden=!ok;if(ok)k++});dt.hidden=!k;if(q&&k)dt.open=true;n+=k});
+    none.hidden=n>0};
+  const bar=wk.querySelector('.wk-bar');bar.onclick=()=>{const o=!wk.classList.contains('wkopen');wk.classList.toggle('wkopen',o);bar.setAttribute('aria-expanded',String(o))};
+  wk.querySelectorAll('.wk-nav a').forEach(a=>a.addEventListener('click',()=>wk.classList.remove('wkopen')));
+  const on=wk.querySelector('.wk-nav a.on');if(on){const n=wk.querySelector('.wk-nav');n.scrollTop=Math.max(0,on.offsetTop-n.clientHeight/3)}
+}
+// o: {groups, cur, title, tag, bar (html after the title), acts, main, extra, side, xl, side2 (html under the viewer), body (html in place of the deck), credit}
+function deckPage(o){
   const main=dkFlat(o.main),extra=dkFlat(o.extra||[]),side=dkFlat(o.side||[]);
   const g=grouped(o.main),n=f=>g.filter(x=>f(x.r)).reduce((s,x)=>s+x.n,0);
   const rows=a=>{let h='';for(let i=0;i<a.length;i+=10)h+=`<div class="dkr dk10">${a.slice(i,i+10).map(dkCard).join('')}</div>`;return h};
-  const blk=(t,a,sub,cls)=>a.length?`<div class="dkblk"><div class="dklbl"><b>${t} · ${a.length}</b>${sub||''}</div>${cls?`<div class="dkr ${cls}" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
-  const deck=o.body||`<div class="dkfit"><div class="dkfx">${blk('Main Deck',main,`${n(isMonR)} monsters · ${n(r=>r.k==='spell')} spells · ${n(r=>r.k==='trap')} traps`)}${blk(o.xl||'Extra Deck',extra,'','dk15')}${blk('Side Deck',side,'','dk15')}</div>
-    <aside class="dkside"><div class="dkk">Hover or tap a card to read it</div><div class="dkcvbox">${dkViewer(BYID.get(o.cover)||main[0])}</div>${o.side2||''}
-      <div class="dkk">This list</div><div class="dkfacts"><span><b>${n(isMonR)}</b> Monsters</span><span><b>${n(r=>r.k==='spell')}</b> Spells</span><span><b>${n(r=>r.k==='trap')}</b> Traps</span>${extra.length?`<span><b>${extra.length}</b> ${o.xl?o.xl.replace(' Deck',''):'Extra'}</span>`:''}${side.length?`<span><b>${side.length}</b> Side</span>`:''}</div></aside></div>`;
-  app.innerHTML=`<div class="dkp"><div class="dkbar"><span class="dkcrumb">${o.crumb}</span><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div>${deck}</div>${srcNote()}`;
-  app.querySelectorAll('.dkfx .d10c').forEach(b=>{const show=()=>{const box=app.querySelector('.dkcvbox'),r=BYID.get(+b.dataset.rid);if(box&&r)box.innerHTML=dkViewer(r)};b.addEventListener('mouseenter',show);b.addEventListener('focus',show)});
-  dkFit();
+  const blk=(t,a,sub,one)=>a.length?`<div class="dkblk"><div class="dklbl"><b>${t} · ${a.length}</b>${sub||''}</div>${one?`<div class="dkr dk15" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
+  const deck=o.body||`<div class="dkfit"><div class="dkfx">${blk('Main Deck',main,`${n(isMonR)} monsters · ${n(r=>r.k==='spell')} spells · ${n(r=>r.k==='trap')} traps`)}${blk(o.xl||'Extra Deck',extra,'',1)}${blk('Side Deck',side,'',1)}${o.credit||''}</div>
+    <aside class="dkview" aria-label="Card viewer"><div class="dkframe" aria-live="polite">${DK_EMPTY}</div>${o.side2||''}</aside></div>`;
+  app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div>${deck}</div>`)+srcNote();
+  wkWire();
+  const frame=app.querySelector('.dkframe'),wide=()=>frame&&frame.offsetParent!==null;
+  app.querySelectorAll('.dkfx .d10c,.tdcn[data-dk]').forEach(b=>{const r=BYID.get(+b.dataset.dk);
+    const show=()=>{if(wide()&&r)frame.innerHTML=dkViewer(r)};
+    b.addEventListener('mouseenter',show);b.addEventListener('focus',show);
+    b.addEventListener('click',()=>{if(wide())show();else showReal(b.dataset.dk)})});
+  dkFit();requestAnimationFrame(dkFit);document.fonts&&document.fonts.ready.then(dkFit);
 }
-// size the cards so the whole deck fits under the bar: Main Deck 10 across, Extra and Side 15 across at the same width
+// size the cards so the whole deck fits beside the list and the viewer: Main Deck 10 across, Extra and Side 15 across at the same width
 function dkFit(){
   const fx=app.querySelector('.dkfx');if(!fx)return;
-  const cs=getComputedStyle(app),cw=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  const phone=innerWidth<861||cw<760,G=phone?3:6;fx.style.setProperty('--g',G+'px');
-  const maxW=phone?cw:cw-24-Math.max(400,cw*.3);
+  const phone=innerWidth<861,G=phone?3:4;fx.style.setProperty('--g',G+'px');
+  const mainEl=app.querySelector('.wk-main'),cw=mainEl.clientWidth;
+  const fr=app.querySelector('.dkframe'),viewer=fr&&getComputedStyle(fr).display!=='none';
+  const maxW=phone||!viewer?cw:cw-18-Math.max(320,Math.min(460,cw*.3));
   const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px')};
   let w=Math.max(20,Math.min(150,Math.floor((maxW-9*G)/10)));set(w);
   if(phone)return;
-  const avail=innerHeight-(fx.getBoundingClientRect().top+scrollY)-14;
+  const avail=innerHeight-(fx.getBoundingClientRect().top+scrollY)-12;
   while(w>40&&fx.getBoundingClientRect().height>avail){w--;set(w)}
 }
 let DKFT=0;addEventListener('resize',()=>{clearTimeout(DKFT);DKFT=setTimeout(dkFit,120)});
 const dkActs=()=>`<button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">.ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}`;
 function dkWire(o){document.getElementById('dopen').onclick=()=>{loadIntoBuilder(o);go('builder')};document.getElementById('dhand').onclick=()=>testHand(o.main);
   document.getElementById('dydk').onclick=()=>downloadText(o.name+'.ydk',toYDK(o));if(DECK_BUY)document.getElementById('dbuy').onclick=()=>{buyLoad([...o.main,...o.extra],o.name);go('buy')}}
+// the list on the left of every Edison Decks page: tournament tiers in order, then the Starter decks
+function edGroups(){const T=t=>TDECKS.filter(d=>d.tier===t).sort((a,b)=>(b.share||0)-(a.share||0)).map(d=>({name:d.name,key:'tdeck-'+encodeURIComponent(d.name),poster:d.poster}));
+  return [['Top 5',T('Top 5')],['Competitive',T('Competitive')],['Rogue',T('Rogue')],['Casual',T('Casual')],['Starter',SDECKS.map(d=>({name:d.name,key:sdKey(d),poster:d.poster}))]]}
 function renderDeck(name){
   const d=DECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const o={name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]};
-  deckPage({crumb:`<a href="#decks">All Decks</a> · Full list`,title:d.name,acts:dkActs(),main:d.main,extra:d.extra,side:d.side,cover:(coverCard(d)||{}).id});
+  deckPage({groups:edGroups(),cur:'deck-'+encodeURIComponent(d.name),title:d.name,tag:tdTag('Full list'),acts:dkActs(),main:d.main,extra:d.extra,side:d.side});
   dkWire(o);
 }
 function testHand(main){
@@ -1858,14 +1887,18 @@ function renderDecks(){
   if(!DECKS.length&&!TDECKS.length){app.innerHTML=noData();return}
   const tabs=TDECKS.length?DTABS:DTABS.filter(t=>!['Top 5','Competitive','Rogue'].includes(t[0]));if(!tabs.some(t=>t[0]===DECKTAB))DECKTAB=tabs[0][0];
   const note=tabs.find(t=>t[0]===DECKTAB)[1];
-  app.innerHTML=`<div class="tdk"><div class="crumbs">Decks</div><h1 class="tdh1">All Decks</h1>
-    <p class="tdlead">Edison decks that are winning tournaments right now, sorted by how many players use them. Open one to see its best lists, then draw a test hand or copy it into the Deck Builder.</p>
-    ${TDECKS.length?tdCredit(' · '+TWIN.replace('the ','')):''}
+  const hero=`<div class="wk-hero"><div><h1>Edison decks</h1><p>Every Edison deck worth knowing: what's winning tournaments right now, the rogue picks, fun casual builds and simple Starter decks for learning. Pick one from the list, or search and filter below.</p>
+      ${TDECKS.length?tdCredit(' · '+TWIN.replace('the ','')):''}</div>
+      ${TDECKS.length?`<div class="wk-stats"><div><b>${TDECKS.length}</b><span>tournament decks</span></div><div><b>${SDECKS.length}</b><span>Starter decks</span></div><div><b>${TOUR.events}</b><span>events counted</span></div></div>`:''}</div>
+    <div class="wk-start"><button type="button" data-start="Starter"><em>New to Edison?</em><b>Start with a Starter deck</b><span>Simple 40-card lists with one line on how each plays.</span></button>${TDECKS.length?`<button type="button" data-start="Top 5"><em>Going to locals?</em><b>Play a Top 5 deck</b><span>The decks most players are winning with right now.</span></button><button type="button" data-start="Rogue"><em>Want something different?</em><b>Try a Rogue deck</b><span>Less played, still placing at real events.</span></button>`:''}</div>`;
+  app.innerHTML=wkShell(edGroups(),'decks',`<div class="tdk">${hero}
     <div class="tdtabs" role="tablist" aria-label="Deck tiers">${tabs.map(([t])=>`<button type="button" role="tab" class="tdtab${t===DECKTAB?' on':''}" aria-selected="${t===DECKTAB}" data-tab="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="tdfilt"><input type="search" id="dkq" placeholder="Find a deck or a card in it" aria-label="Find a deck or a card in it" value="${esc(DECKQ)}">
       <label class="tdsw"><input type="checkbox" id="dkfav" ${DECKFAVONLY?'checked':''}><span></span>Favorites only</label>
       <label class="tdsort">Sort <select id="dksort" aria-label="Sort decks"><option value="meta"${DECKSORT==='meta'?' selected':''}>Most played</option><option value="az"${DECKSORT==='az'?' selected':''}>A to Z</option></select></label></div>
-    <p class="tdnote" id="dknote">${esc(note)}</p><div class="tdrows" id="dkrows"></div></div>${srcNote()}`;
+    <p class="tdnote" id="dknote">${esc(note)}</p><div class="tdrows" id="dkrows"></div></div>`)+srcNote();
+  wkWire();
+  app.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{DECKTAB=b.dataset.start;store.set('decktab2',DECKTAB);renderDecks();app.querySelector('.tdtabs')?.scrollIntoView({block:'start',behavior:'smooth'})});
   const draw=()=>{
     const favs=tdFav(),q=DECKQ.trim().toLowerCase(),tour=['Top 5','Competitive','Rogue'].includes(DECKTAB);
     const has=(name,lists)=>!q||name.toLowerCase().includes(q)||lists.some(l=>[...l.main,...l.extra,...l.side].some(id=>{const r=BYID.get(id);return r&&r.n.toLowerCase().includes(q)}));
@@ -1889,7 +1922,7 @@ function renderDecks(){
 function renderSDeck(name){
   const d=SDECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const o={name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]},t=d.casual?'Casual':'Starter';
-  deckPage({crumb:`<a href="#decks">All Decks</a> · ${t}`,title:d.name,tag:tdTag(t),bar:d.line?`<span class="dkev">${esc(d.line)}</span>`:'',acts:dkActs(),main:d.main,extra:d.extra,side:d.side,cover:d.poster});
+  deckPage({groups:edGroups(),cur:sdKey(d),title:d.name,tag:tdTag(t),bar:d.line?`<span class="dkev">${esc(d.line)}</span>`:'',acts:dkActs(),main:d.main,extra:d.extra,side:d.side});
   dkWire(o);
 }
 /* A tournament deck's page. Its versions are tabs, with All on the far left showing every version side by side, three
@@ -1898,11 +1931,14 @@ function renderTDeck(name){
   const d=TDECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const sel=tdSel(d),all=sel==='all',vi=all?0:sel,v=d.versions[vi],multi=d.versions.length>1;
   const o={name:d.name,main:[...v.main],extra:[...v.extra],side:[...v.side]};
-  const seg=multi?`<div class="dkseg" role="tablist" aria-label="${esc(d.name)} versions"><button type="button" role="tab" class="${all?'on':''}" aria-selected="${all}" data-vt="all">All</button>${d.versions.map((x,i)=>`<button type="button" role="tab" class="${!all&&i===sel?'on':''}" aria-selected="${!all&&i===sel}" data-vt="${i}">${ordn(x.standing)} · ${dShort(x.date)}</button>`).join('')}</div>`:'';
-  const ev=all?'':`<span class="dkev"><b>${ordn(v.standing)}</b> ${esc(shortEv(v.event))}${v.record?' · '+esc(v.record):''}</span><button type="button" class="tdib" data-tdinfo="${esc(d.name)}" data-vi="${vi}" aria-label="About this version">${TD_INFO}</button>`;
-  const bar=seg+ev+`<span class="dkcred">Lists: <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a></span>`;
+  // the versions as one dropdown (Zack, 2026-12-03: "we should do like a drop down instead of like the tabs")
+  const vlabel=x=>`${ordn(x.standing)} · ${shortEv(x.event)} · ${dShort(x.date)}${x.record?' · '+x.record:''}`;
+  const pick=multi?`<label class="dkverw"><select class="dkver" aria-label="Version">${d.versions.map((x,i)=>`<option value="${i}"${!all&&i===sel?' selected':''}>${esc(vlabel(x))}</option>`).join('')}<option value="all"${all?' selected':''}>All ${d.versions.length} versions, side by side</option></select></label>`
+    :`<span class="dkev">${esc(vlabel(v))}</span>`;
+  const bar=pick+(all?'':`<button type="button" class="tdib" data-tdinfo="${esc(d.name)}" data-vi="${vi}" aria-label="About this version">${TD_INFO}</button>`);
   const box=(x,l)=>x==null?'':`<div><b>${x}%</b><span>${l}</span></div>`;
   const side2=`<div class="dkk">${esc(d.name)} in ${TWIN}</div><div class="dkstats">${box(d.share,'of the meta')}${box(d.win,'win rate')}${box(d.cut,'make top cut')}</div>`;
+  const credit=`<p class="dkcred">Deck lists from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a></p>`;
   let body='';
   if(all){
     const inAll=id=>d.versions.every(x=>x.main.includes(id)||x.extra.includes(id)||x.side.includes(id));
@@ -1912,11 +1948,11 @@ function renderTDeck(name){
     const vline=(x,i)=>`<div class="tdvline"><span><b>${ordn(x.standing)}</b> at ${esc(shortEv(x.event))} · ${dShort(x.date)}${x.record?' · '+esc(x.record):''}</span><button type="button" class="tdib" data-tdinfo="${esc(d.name)}" data-vi="${i}" aria-label="About this version">${TD_INFO}</button></div>`;
     const col=(x,i)=>{const g=grouped(x.main),part=f=>g.filter(y=>f(y.r));
       return `<section class="tdcol">${vline(x,i)}${sec('Monsters',part(isMonR))}${sec('Spells',part(r=>r.k==='spell'))}${sec('Traps',part(r=>r.k==='trap'))}${sec('Extra Deck',grouped(x.extra))}${sec('Side Deck',grouped(x.side))}</section>`};
-    body=`<p class="tdnote">Every version side by side. <span class="tddiffkey">Orange</span> cards aren't in every version. Tap a card to see it.</p><div class="tdcols">${d.versions.map(col).join('')}</div>`;
+    body=`<p class="tdnote">Every version side by side. <span class="tddiffkey">Orange</span> cards aren't in every version. Tap a card to see it.</p><div class="tdcols">${d.versions.map(col).join('')}</div>${credit}`;
   }
-  deckPage({crumb:`<a href="#decks">All Decks</a> · ${esc(d.tier)}`,title:d.name,tag:tdTag(d.tier),bar,acts:dkActs(),main:v.main,extra:v.extra,side:v.side,cover:d.poster,side2,body});
+  deckPage({groups:edGroups(),cur:'tdeck-'+encodeURIComponent(d.name),title:d.name,tag:tdTag(d.tier),bar,acts:dkActs(),main:v.main,extra:v.extra,side:v.side,side2,body,credit});
   tdWire(app);
-  app.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{tdSet(d,b.dataset.vt==='all'?'all':+b.dataset.vt);const y=scrollY;renderTDeck(name);scrollTo(0,y)});
+  const vs=app.querySelector('.dkver');if(vs)vs.onchange=()=>{tdSet(d,vs.value==='all'?'all':+vs.value);const y=scrollY;renderTDeck(name);scrollTo(0,y);app.querySelector('.dkver')?.focus({preventScroll:true})};
   dkWire(o);
 }
 
