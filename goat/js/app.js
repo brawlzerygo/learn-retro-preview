@@ -415,7 +415,7 @@ function pageMeta(h){
   const m=PAGEMETA[h]||PAGEMETA.home;setMeta(h==='home'?m[0]+T:m[0]+T,m[1],PAGEMETA[h]?h:'home');
 }
 function route(){
-  closeModal();
+  closeModal();app.classList.remove('dkwide');
   const h=curKey();
   document.querySelectorAll('#nav > a').forEach(a=>a.classList.toggle('on',h===a.dataset.v));
   document.querySelectorAll('.ndrop-btn').forEach(b=>b.classList.toggle('on',b.dataset.group.split(' ').some(t=>h.startsWith(t))));
@@ -969,9 +969,14 @@ function renderDecks(){
 /* Deck lists in rows of 10, like the game's Deck Builder (Zack, 2026-12-03: "you can actually see all the cards... they need to
    be in rows of 10. This is across all decks, across all sites"). Every copy is its own card (no x2/x3), copies sit next to each
    other, Monsters then Spells then Traps, with the running count at the left of each row. Tap a card to read it. */
+// Banlist marks from the game's Deck Builder (Zack, 2026-12-03: "use the same ones that are on the actual games deck builder"):
+// Forbidden a red no-entry circle, Limited an orange lock with 1, Semi-Limited a blue lock with 2
+const LIMNAME={F:'Forbidden',L:'Limited',S:'Semi-Limited'};
+const IC_BAN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>',IC_LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+const limTag=b=>`<span class="lim ${b}" title="${LIMNAME[b]||''}" aria-label="${LIMNAME[b]||''}">${b==='F'?IC_BAN:IC_LOCK+`<b>${b==='L'?1:2}</b>`}</span>`;
 function deckRows(ids){const a=grouped(ids).flatMap(x=>Array(x.n).fill(x.r));let h='';
   for(let r=0;r*10<a.length;r++){h+=`<span class="rn">${Math.min((r+1)*10,a.length)}</span>`;
-    for(let i=r*10;i<r*10+10;i++){const c=a[i];h+=c?`<button type="button" class="d10c" data-rid="${c.id}" aria-label="${esc(c.n)}"><img loading="lazy" src="${artURL(c)}" alt="">${c.b?`<span class="badge b-${c.b}">${c.b}</span>`:''}</button>`:'<span></span>'}}
+    for(let i=r*10;i<r*10+10;i++){const c=a[i];h+=c?`<button type="button" class="d10c" data-rid="${c.id}" aria-label="${esc(c.n)}"><img loading="lazy" src="${artURL(c)}" alt="">${c.b?limTag(c.b):''}</button>`:'<span></span>'}}
   return `<div class="r10">${h}</div>`}
 function deckView(main,extra,side,xl){
   const g=grouped(main),n=f=>g.filter(x=>f(x.r)).reduce((s,x)=>s+x.n,0);
@@ -979,22 +984,50 @@ function deckView(main,extra,side,xl){
   return sec('Main Deck',main,`${n(isMonR)} Monsters · ${n(r=>r.k==='spell')} Spells · ${n(r=>r.k==='trap')} Traps`)+sec(xl||'Extra Deck',extra)+sec('Side Deck',side)}
 // Build & buy button on deck pages: off until Build & buy goes live (Zack, 2026-12-03)
 const DECK_BUY=false;
+/* Deck page layout C (Zack, 2026-12-03: "Yes, build C"): one slim bar on top (name, tier, versions, actions), the whole deck under
+   it with no scrolling (Main Deck in rows of 10, Extra and Side Deck one row each at the same width, cards sized from the window),
+   and the space beside it used for a card viewer (hover or focus a card to read it) and the deck's numbers. Edge to edge. */
+const DK_INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
+function dkFlat(ids){return grouped(ids).flatMap(x=>Array(x.n).fill(x.r))}
+function dkCard(r){return `<button type="button" class="d10c" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt="">${r.b?limTag(r.b):''}</button>`}
+function dkViewer(r){if(!r)return '';const t=esc(r.ps||r.tx||'').replace(/\n/g,'<br>');
+  return `<div class="dkcv"><img src="${artURL(r)}" alt=""><div><b>${esc(r.n)}</b>${r.b?`<span class="dkcvl">${limTag(r.b)}${LIMNAME[r.b]}</span>`:''}<p>${t}</p></div></div>`}
+// o: {crumb, title, tag, bar (html after the title), acts (html), main, extra, side, xl, cover (card id), side2 (html under the viewer), body (html in place of the deck)}
+function deckPage(o){
+  app.classList.add('dkwide');
+  const main=dkFlat(o.main),extra=dkFlat(o.extra||[]),side=dkFlat(o.side||[]);
+  const g=grouped(o.main),n=f=>g.filter(x=>f(x.r)).reduce((s,x)=>s+x.n,0);
+  const rows=a=>{let h='';for(let i=0;i<a.length;i+=10)h+=`<div class="dkr dk10">${a.slice(i,i+10).map(dkCard).join('')}</div>`;return h};
+  const blk=(t,a,sub,cls)=>a.length?`<div class="dkblk"><div class="dklbl"><b>${t} · ${a.length}</b>${sub||''}</div>${cls?`<div class="dkr ${cls}" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
+  const deck=o.body||`<div class="dkfit"><div class="dkfx">${blk('Main Deck',main,`${n(isMonR)} monsters · ${n(r=>r.k==='spell')} spells · ${n(r=>r.k==='trap')} traps`)}${blk(o.xl||'Extra Deck',extra,'','dk15')}${blk('Side Deck',side,'','dk15')}</div>
+    <aside class="dkside"><div class="dkk">Hover or tap a card to read it</div><div class="dkcvbox">${dkViewer(BYID.get(o.cover)||main[0])}</div>${o.side2||''}
+      <div class="dkk">This list</div><div class="dkfacts"><span><b>${n(isMonR)}</b> Monsters</span><span><b>${n(r=>r.k==='spell')}</b> Spells</span><span><b>${n(r=>r.k==='trap')}</b> Traps</span>${extra.length?`<span><b>${extra.length}</b> ${o.xl?o.xl.replace(' Deck',''):'Extra'}</span>`:''}${side.length?`<span><b>${side.length}</b> Side</span>`:''}</div></aside></div>`;
+  app.innerHTML=`<div class="dkp"><div class="dkbar"><span class="dkcrumb">${o.crumb}</span><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div>${deck}</div>${srcNote()}`;
+  app.querySelectorAll('.dkfx .d10c').forEach(b=>{const show=()=>{const box=app.querySelector('.dkcvbox'),r=BYID.get(+b.dataset.rid);if(box&&r)box.innerHTML=dkViewer(r)};b.addEventListener('mouseenter',show);b.addEventListener('focus',show)});
+  dkFit();
+}
+// size the cards so the whole deck fits under the bar: Main Deck 10 across, Extra and Side 15 across at the same width
+function dkFit(){
+  const fx=app.querySelector('.dkfx');if(!fx)return;
+  const cs=getComputedStyle(app),cw=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const phone=innerWidth<861||cw<760,G=phone?3:6;fx.style.setProperty('--g',G+'px');
+  const maxW=phone?cw:cw-24-Math.max(400,cw*.3);
+  const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px')};
+  let w=Math.max(20,Math.min(150,Math.floor((maxW-9*G)/10)));set(w);
+  if(phone)return;
+  const avail=innerHeight-(fx.getBoundingClientRect().top+scrollY)-14;
+  while(w>40&&fx.getBoundingClientRect().height>avail){w--;set(w)}
+}
+let DKFT=0;addEventListener('resize',()=>{clearTimeout(DKFT);DKFT=setTimeout(dkFit,120)});
+const dkActs=()=>`<button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">.ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}`;
+function dkWire(o){document.getElementById('dopen').onclick=()=>{loadIntoBuilder(o);go('builder')};document.getElementById('dhand').onclick=()=>testHand(o.main);
+  document.getElementById('dydk').onclick=()=>downloadText(o.name+'.ydk',toYDK(o));if(DECK_BUY)document.getElementById('dbuy').onclick=()=>{buyLoad([...o.main,...o.extra],o.name);go('buy')}}
 function renderDeck(name){
   const d=DECKS.find(x=>x.name===name);if(!d){renderDecks();return}
-  const g=grouped(d.main);const part=f=>g.filter(x=>f(x.r));const cnt=a=>a.reduce((s,x)=>s+x.n,0);
-  const mons=part(isMonR),sp=part(r=>r.k==='spell'),tr=part(r=>r.k==='trap');
-  const grid=a=>`<div class="cthumbs sm">${a.map(x=>thumb(x.r,'',x.n)).join('')}</div>`;
-  const tier=TIERS.find(t=>t[0]===d.tier);
-  app.innerHTML=`<div class="crumbs"><a href="#decks">All Decks</a> · ${tier?tier[1]:''}</div>
-  <div class="dhead"><h1 style="font-size:32px">${esc(d.name)}</h1><div class="frow">
-    <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}</div></div>
-  ${deckView(d.main,d.extra,d.side,'Fusion Deck')}
-  <p class="srcnote">List: ${esc(d.by||'')}. From <a href="${esc(d.src||'')}" target="_blank" rel="noopener">${esc((d.src||'').replace(/^https:\/\/(www\.)?/,''))}</a>.${d.note?' '+esc(d.note):''}${d.tier==='T'?'':' Tiers follow goatformat.com\u2019s 2020 tier list.'}</p>
-  ${srcNote()}`;
-  document.getElementById('dopen').onclick=()=>{loadIntoBuilder({name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]});go('builder')};
-  document.getElementById('dhand').onclick=()=>testHand(d.main);
-  if(DECK_BUY)document.getElementById('dbuy').onclick=()=>{buyLoad([...d.main,...d.extra],d.name);go('buy')};
-  document.getElementById('dydk').onclick=()=>downloadText(d.name+'.ydk',toYDK(d));
+  const o={name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]},tier=TIERS.find(t=>t[0]===d.tier);
+  const about=`<div class="dkk">About this list</div><p class="dknote">${esc(d.by||'')}${d.src?`. From <a href="${esc(d.src)}" target="_blank" rel="noopener">${esc(d.src.replace(/^https:\/\/(www\.)?/,''))}</a>`:''}.${d.note?' '+esc(d.note):''}${d.tier==='T'?'':' Tiers follow goatformat.com’s 2020 tier list.'}</p>`;
+  deckPage({crumb:`<a href="#decks">All Decks</a> · ${tier?tier[1]:''}`,title:d.name,acts:dkActs(),main:d.main,extra:d.extra,side:d.side,xl:'Fusion Deck',cover:(coverCard(d)||{}).id,side2:about});
+  dkWire(o);
 }
 function testHand(main){
   if(main.length<6){openModal(`<button class="closex" data-close aria-label="Close">×</button><h3>Test hand</h3><p>Add at least 6 cards to the Main Deck first.</p>`);return}

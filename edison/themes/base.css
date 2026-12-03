@@ -1203,3 +1203,63 @@ html.mnav-open{overflow:hidden}
 .tdsub{flex-wrap:wrap}
 @media(min-width:701px){.tdrow .tdsub{margin-right:38px}}
 @media(max-width:700px){.tdfilt{gap:8px 16px}.tdsort{margin-left:auto}}
+.tdrow .tdhow{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:13px;line-height:1.35}
+/* the game's banlist icons on deck cards, sized to the card */
+.d10c{container-type:inline-size}
+.d10c .lim{position:absolute;left:5%;top:4%;width:max(16px,30cqw);height:max(16px,30cqw);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;gap:1px;color:#fff;border:max(1px,2cqw) solid rgba(255,255,255,.3);box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.55);line-height:1}
+.d10c .lim svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;width:45%;height:45%}
+.d10c .lim.F svg{width:62%;height:62%}
+.d10c .lim b{font:700 max(8px,11cqw) "Space Grotesk",sans-serif}
+.d10c .lim.F{background:#c2261e}.d10c .lim.L{background:#e07b0f}.d10c .lim.S{background:#2f6fb3}
+/* Deck page layout C (Zack, 2026-12-03): slim bar, the whole deck on screen, card viewer beside it, edge to edge */
+main.dkwide{max-width:none;padding:0 18px 24px}
+.dkp{--mono:700 11px "Space Mono",monospace}
+.dkbar{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:12px;min-width:0}
+.dkbar h1{font-size:24px;margin:0;white-space:nowrap}
+.dkcrumb{font:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}.dkcrumb a{color:var(--accent)}
+.dkseg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.dkseg button{border:0;border-left:1px solid var(--line);background:var(--surface);padding:0 12px;height:36px;font:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);cursor:pointer;white-space:nowrap}
+.dkseg button:first-child{border-left:0}.dkseg button.on{background:#e8561c;color:#fff}
+.dkseg button:focus-visible{outline:3px solid #f59e0b;outline-offset:-3px}
+.dkev{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.dkev b{font:700 13px "Space Mono",monospace;color:var(--accent)}
+.dkbar .tdib{width:36px;height:36px;flex:none}
+.dkcred{font:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}.dkcred a{color:var(--accent)}
+.dkacts{display:flex;gap:8px;margin-left:auto;flex:none}.dkacts .btn{min-height:36px;padding:0 12px;font-size:11.5px;white-space:nowrap}
+.dkfit{display:grid;grid-template-columns:auto minmax(320px,1fr);gap:24px;align-items:start}
+.dkfx{--g:6px;--w:90px;--w2:56px}
+.dkblk{margin-top:10px}.dkblk:first-child{margin-top:0}
+.dklbl{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 5px;font:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dklbl b{font:700 15px "Space Grotesk",sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+.dkr{display:grid;gap:var(--g);margin-bottom:var(--g)}
+.dk10{grid-template-columns:repeat(10,var(--w))}.dk15{grid-template-columns:repeat(var(--n,15),var(--w2))}
+.dkfx .d10c img{border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.dkside{display:grid;gap:10px;align-content:start;border-left:1px solid var(--line);padding-left:24px;position:sticky;top:90px}
+.dkk{font:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dkcv{display:grid;grid-template-columns:minmax(140px,42%) 1fr;gap:16px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.dkcv img{width:100%;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.dkcv b{display:block;font-size:18px;margin-bottom:6px}.dkcv p{margin:8px 0 0;font-size:14px;line-height:1.5}
+.dkcvl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.dkcvl .lim{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;gap:1px;color:#fff;font:700 11px "Space Grotesk",sans-serif}
+.dkcvl .lim svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;width:11px;height:11px}.dkcvl .lim.F svg{width:15px;height:15px}
+.dkcvl .lim.F{background:#c2261e}.dkcvl .lim.L{background:#e07b0f}.dkcvl .lim.S{background:#2f6fb3}
+.dkstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dkstats div{background:#f3ead9;border-radius:8px;padding:10px;text-align:center}
+.dkstats b{display:block;font:700 19px "Space Mono",monospace;color:var(--accent)}.dkstats span{font-size:12px;color:var(--muted)}
+.dkfacts{display:flex;flex-wrap:wrap;gap:8px}.dkfacts span{border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13.5px;background:var(--surface)}.dkfacts b{font-family:"Space Mono",monospace;color:var(--accent)}
+.dknote{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+@media(max-width:1180px){.dkcred{display:none}.dkcrumb{display:none}}
+@media(max-width:860px){
+  main.dkwide{padding:0 10px 20px}
+  .dkbar{flex-wrap:wrap;gap:8px;padding:8px 0 10px}.dkbar h1{font-size:22px}
+  .dkseg{order:4;flex:1 1 100%;max-width:100%;overflow-x:auto}.dkseg button{flex:1;padding:0 8px;font-size:10px;height:36px}
+  .dkev{order:5;flex:1 1 0;font-size:13px;white-space:normal}.dkbar .tdib{order:6}
+  .dkacts{order:7;margin-left:0;flex:1 1 100%}.dkacts .btn{flex:1;padding:0 6px;font-size:10px;min-height:40px}
+  .dkfit{display:block}.dkside{position:static;border-left:0;padding:16px 0 0;margin-top:12px;border-top:1px solid var(--line)}
+  .dkside>.dkk:first-child,.dkcvbox{display:none}
+  .dklbl{font-size:9.5px;gap:2px 8px}.dklbl b{font-size:13px}
+}
+.dkbar{flex-wrap:wrap;row-gap:8px}
+@media(max-width:1500px){.dkcred{display:none}}
+/* deck pages run edge to edge: the cream sheet spans the window */
+html #app.dkwide{max-width:none!important;margin:10px 10px 14px!important;padding:8px 20px 20px!important}
+.dkev{min-width:120px}
+@media(max-width:860px){html #app.dkwide{margin:6px 4px!important;padding:6px 10px 20px!important}}
