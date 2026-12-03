@@ -1480,3 +1480,4 @@ html #app.dkwide{padding-bottom:10px!important;margin-bottom:10px!important}
 .wklock .dklbl{margin:0 0 2px}
 .wklock .wk-right .dkframe .dkcv img{width:100%;max-width:100%;height:auto;max-height:calc(var(--wkh,700px) - 300px);object-fit:contain}
 .wklock .wk-main{display:flex;justify-content:center;overflow:hidden}.wklock .wk-main>.dkp{min-width:0}
+.wklock .wk-right .dkframe .dkcv img{width:auto;height:auto;max-width:100%;max-height:calc(var(--wkh,700px) - 300px);object-fit:initial;background:none;justify-self:center;border-radius:6px}
