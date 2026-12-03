@@ -1670,6 +1670,8 @@ function drawRes(scroll){
 /* ============ STARTER DECKS ============ */
 const DECKS=window.EDISON_DECKS||[];
 const TOUR=window.EDISON_TOURNAMENT||null;
+// Build & buy button on deck pages: off until Build & buy goes live (Zack, 2026-12-03: "we will add that once build and buy goes live")
+const DECK_BUY=false;
 const TIERS=[['Best','Top tier','The decks that win and show up the most.'],['Competitive','Competitive','Strong enough to win big events, but seen less often.'],['Rogue','Rogue','Playable and dangerous, but the odds are against them.'],['Contender','Contenders','Seen as playable, with few big finishes so far.'],['Casual','Casual and fun','Fan favorites and fun decks.']];
 /* Each deck's thumbnail is the card the deck is known for (Zack, 2026-11-29: Cat showed Ryko, not Rescue Cat). A deck
    without an entry, or without that card in its list, falls back to its most-run monster. */
@@ -1694,7 +1696,7 @@ function renderDeck(name){
   const tier=TIERS.find(t=>t[0]===d.tier);
   app.innerHTML=`<div class="crumbs"><a href="#decks">All Decks</a> · Starter</div>
   <div class="dhead"><h1 style="font-size:32px">${esc(d.name)}</h1><div class="frow">
-    <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button><button class="btn small" id="dbuy">Build &amp; buy</button></div></div>
+    <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}</div></div>
   <section class="dsec"><h2>Main Deck (${d.main.length})</h2>
     <h3>Monsters (${cnt(mons)})</h3>${grid(mons)}<h3>Spells (${cnt(sp)})</h3>${grid(sp)}<h3>Traps (${cnt(tr)})</h3>${grid(tr)}</section>
   <section class="dsec"><h2>Extra Deck (${d.extra.length})</h2>${grid(grouped(d.extra))}</section>
@@ -1703,7 +1705,7 @@ function renderDeck(name){
   document.getElementById('dopen').onclick=()=>{loadIntoBuilder({name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]});go('builder')};
   document.getElementById('dhand').onclick=()=>testHand(d.main);
   document.getElementById('dydk').onclick=()=>downloadText(d.name+'.ydk',toYDK(d));
-  document.getElementById('dbuy').onclick=()=>{buyLoad([...d.main,...d.extra],d.name);go('buy')};
+  if(DECK_BUY)document.getElementById('dbuy').onclick=()=>{buyLoad([...d.main,...d.extra],d.name);go('buy')};
 }
 function testHand(main){
   if(main.length<6){openModal(`<button class="closex" data-close aria-label="Close">×</button><h3>Test hand</h3><p>Add at least 6 cards to the Main Deck first.</p>`);return}
@@ -1818,7 +1820,7 @@ function renderTDeck(name){
   const deckObj={name:d.name,main:[...v.main],extra:[...v.extra],side:[...v.side]};
   app.innerHTML=`<div class="tdk"><div class="crumbs"><a href="#decks">All Decks</a> · ${esc(d.tier)}</div>
   <div class="dhead"><div class="tdhdr"><h1 style="font-size:32px">${esc(d.name)}</h1>${tdTag(d.tier)}</div><div class="frow">
-    <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button><button class="btn small" id="dbuy">Build &amp; buy</button></div></div>
+    <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}</div></div>
   <div class="tdvwrap"><button type="button" class="tdvbtn" data-tdver ${d.versions.length>1?'':'disabled'} aria-haspopup="dialog" aria-label="Version: ${esc(v.label||'')}">${tdChip(d)}</button>
     <button type="button" class="tdib big" data-tdinfo="${esc(d.name)}" aria-label="About this version">${TD_INFO}</button></div>
   ${tdCredit()}
@@ -1832,7 +1834,7 @@ function renderTDeck(name){
   document.getElementById('dopen').onclick=()=>{loadIntoBuilder(deckObj);go('builder')};
   document.getElementById('dhand').onclick=()=>testHand(v.main);
   document.getElementById('dydk').onclick=()=>downloadText(d.name+'.ydk',toYDK(deckObj));
-  document.getElementById('dbuy').onclick=()=>{buyLoad([...v.main,...v.extra],d.name);go('buy')};
+  if(DECK_BUY)document.getElementById('dbuy').onclick=()=>{buyLoad([...v.main,...v.extra],d.name);go('buy')};
 }
 
 /* ============ RULES MENU: BANLIST, RULINGS, ERRATA ============ */
