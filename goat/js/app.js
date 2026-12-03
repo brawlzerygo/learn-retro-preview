@@ -1361,11 +1361,24 @@ const prPrice=(pr,tier)=>{const m=[pr[4],pr[5]].filter(x=>x!=null);const best=m.
 // list page hits their cart at the same price or close"): a name alone let TCGplayer fill Blackwing Armed Wing with a $95 print
 // when commons were $0.30. Budget and Tournament each pick their own cheapest print; Collector keeps the original set.
 const PRINTSD={};
+// Rarity tiers, flashiest first (Zack, 2026-12-02: Tournament is "the highest rarity that is on TCG Player, but at the lowest
+// price"; Budget is the low rarities: commons, rares, supers). The Tournament cap is the player's ("maybe the default is $10
+// cap, but maybe they want to do 20 or 30"): each card gets its flashiest modern print at or under it.
+const RTIER=[/Starlight/,/Ghost/,/Quarter Century/,/Platinum Secret/,/Prismatic (Secret|Ultimate|Collector)/,/Pharaoh/,/Secret/,/Ultimate/,/Gold/,/Ultra/];
+const rtier=r=>{const i=RTIER.findIndex(x=>x.test(r||''));return i<0?99:i};
+const HIRAR=/Ultra|Secret|Ultimate|Gold|Ghost|Starlight|Platinum|Collector|Pharaoh/i;
+const CAPS=[5,10,20,30,0];
 const defPrint=(id,tier)=>{const b=PRINTSD[id%64];const rows=b&&b[id];if(!rows||!rows.length)return null;
   // Collector: TCGplayer's own product in the card's original set (its spelling can differ: "Big Shield Guardna"); none = any print
   if(tier==='collector'){const s=buySets()[id];if(!s)return null;const c=String(s[0]).toUpperCase();let best=null,bp=Infinity;
     for(const pr of rows){if(pr[1]!==c)continue;const p=prPrice(pr,tier);if(p!=null&&p<bp){bp=p;best=pr}}return best}
-  let best=null,bp=Infinity;for(const pr of rows){if(!pr[1])continue;const p=prPrice(pr,tier);if(p!=null&&p<bp){bp=p;best=pr}}return best};
+  // Budget: the cheapest print, usually a common or a mass reprint. Tournament: the highest rarity under the cap, leaving out the card's original
+  // set (that's Collector); nothing under the cap = the cheapest high rarity; none at all = the cheapest print.
+  const s=buySets()[id],orig=s?String(s[0]).toUpperCase():null;
+  const cand=rows.filter(pr=>pr[1]&&prPrice(pr,tier)!=null),cheap=(a,b)=>prPrice(a,tier)-prPrice(b,tier),first=(xs,f)=>xs.slice().sort(f)[0]||null;
+  if(tier==='budget')return first(cand,cheap);
+  const cap=BUY.cap,modern=cand.filter(pr=>pr[1]!==orig&&HIRAR.test(pr[3]));
+  return first(modern.filter(pr=>!cap||prPrice(pr,tier)<=cap),(a,b)=>rtier(a[3])-rtier(b[3])||cheap(a,b))||first(modern,cheap)||first(cand,cheap)};
 const itemPrice=(it,tier)=>{if(it.pr)return prPrice(it.pr,tier);const d=defPrint(it.id,tier);return d?prPrice(d,tier):buyPrice(it.id,tier)};
 const buyTotal=(items,tier)=>{let t=0,miss=0;for(const it of items){const p=itemPrice(it,tier);if(p==null)miss+=it.n;else t+=p*it.n}return {t,miss}};
 // Estimated shipping (Zack, 2026-12-01: "add an estimated shipping cost to our total"): TCGplayer sellers charge about $0.99 a
@@ -1380,12 +1393,12 @@ async function buyPrints(id){const b=id%64;if(!PRINTS[b])PRINTS[b]=fetch(`data/p
 function buyPrefetch(){const need=[...new Set(BUY.items.map(x=>x.id%64))].filter(b=>!PRINTS[b]);if(!need.length)return;
   Promise.all(need.map(b=>buyPrints(b))).then(()=>{if(curKey()==='buy')renderBuy()})}
 // The list starts empty on every visit (Zack, 2026-12-01: "upon open it should be blank"); only the build choice is remembered.
-let BUY={items:[],from:'',src:'',edited:false,tier:(store.get('buy',{}).tier)||'tournament'};
-const buysave=()=>store.set('buy',{tier:BUY.tier});
+let BUY={items:[],from:'',src:'',edited:false,tier:(store.get('buy',{}).tier)||'tournament',cap:(()=>{const c=store.get('buy',{}).cap;return CAPS.includes(c)?c:10})()};
+const buysave=()=>store.set('buy',{tier:BUY.tier,cap:BUY.cap});
 const BUYTIERS=[
-  {id:'budget',name:'Budget',tag:'Play it for less',lines:['Lightly or Moderately Played copies, no Heavily Played or Damaged','The full Extra Deck'],
+  {id:'budget',name:'Budget',tag:'Play it for less',lines:['The cheapest copy of every card, usually commons and reprints, Lightly or Moderately Played','The full Extra Deck'],
    tip:'Tip: on TCGplayer, tick Lightly Played and Moderately Played to keep the cost down.',pick:r=>r.k==='spell'||r.k==='trap'},
-  {id:'tournament',name:'Tournament',tag:'Sleeve up and compete',lines:['The best-priced print of every card','Near Mint, ready to sleeve'],
+  {id:'tournament',name:'Tournament',tag:'Bling it out',lines:['The flashiest modern print of every card, up to your price cap','Near Mint, ready to sleeve'],
    tip:'Tip: Near Mint is the usual pick for tournament play.',pick:r=>isMonR(r)&&!isExtraR(r)},
   {id:'collector',name:'Collector',tag:'The way it was in 2005',lines:['The original 2005-era print of every card','1st Edition where it exists'],
    tip:'Tip: on TCGplayer, tick only 1st Edition under Printing.',pick:isExtraR}];
@@ -1441,7 +1454,7 @@ function renderBuy(){
   const its=act.map(x=>x.it),itsT=t=>buyActive(t).map(x=>x.it),havePrices=!!window.GOAT_PRICES,tot=buyTotal(its,BUY.tier);
   const fan=t=>{const pool=items.map(x=>x.r);const a=pool.filter(t.pick).concat(pool).filter((r,i,s)=>s.indexOf(r)===i).slice(0,3);
     return a.length?`<span class="bfan">${a.map(r=>`<img src="${artURL(r)}" alt="">`).join('')}</span>`:''};
-  const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];return col?(s&&defPrint(r.id,'collector')?`${esc(s[1])} · Original`:'Any print (original not listed)'):'Best price, any print'};
+  const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];if(col)return s&&defPrint(r.id,'collector')?`${esc(s[1])} · Original`:'Any print (original not listed)';const dp=defPrint(r.id,BUY.tier);return dp?`${esc(dp[2])} · ${esc(dp[3])}`:'Best price, any print'};
   // Your deck rows (Zack, 2026-12-01: mock-up B with the print on one line): art-only thumbnail, name, the print picker left
   // of the quantity, then the price; on phones the price sits beside the name.
   const row=({it,r})=>{const sk=buySkip(it,r,BUY.tier),p=itemPrice(it,BUY.tier),pt=sk?'Skipped':!buyOK(r.id)?'Not on TCGplayer':p==null?(havePrices?'—':''):money(p*it.n);return `<div class="brow${sk?' bskip':''}"><button type="button" class="bart artcrop" data-rid="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt=""></button>
@@ -1450,7 +1463,7 @@ function renderBuy(){
     <div class="bstep" role="group" aria-label="Copies of ${esc(r.n)}"><button type="button" data-bminus="${bkey(it)}" aria-label="One fewer">−</button><span>${it.n}</span><button type="button" data-bplus="${bkey(it)}" aria-label="One more">+</button></div></div>
     <span class="bpr bprd">${pt}</span><button type="button" class="bx" data-bdel="${bkey(it)}" aria-label="Remove ${esc(r.n)}">×</button></div>`};
   const from=BUY.src?(BUY.src[0]==='s'?BS.saved[BUY.src.slice(2)]:DECKS.find(d=>d.name===BUY.src.slice(2))):null;
-  app.innerHTML=`<div class="pagehead"><div><h1>Build &amp; buy</h1><p class="blead">Your deck, in your hands. Pick any deck from 2005 or build your own, choose your build, and send the whole list to TCGplayer in one tap. Every card lands in your cart, ready to check out.</p></div></div>
+  app.innerHTML=`<div class="pagehead"><div><h1>Build &amp; buy</h1><p class="blead">Your deck, in your hands. Pick any deck from 2005 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send the whole list to TCGplayer in one tap. Every card lands in your cart, ready to check out.</p></div></div>
   <div class="buy">
    <div class="buymain">
     <section class="bpanel bstart"><div class="bfield"><label id="dplab">Start from a deck</label>${deckPickHTML()}</div>
@@ -1460,6 +1473,7 @@ function renderBuy(){
     <h2 class="bh">Pick your build</h2>
     <div class="btiers">${BUYTIERS.map(t=>`<button type="button" class="btier${t.id===BUY.tier?' on':''}" data-tier="${t.id}" aria-pressed="${t.id===BUY.tier}">
       <span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(itsT(t.id),t.id).t+buyShip(itsT(t.id)))}</b><small>est. with shipping</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
+    <div class="bcapsel"><label for="buycap">Tournament: highest rarity up to</label><select id="buycap">${CAPS.map(c=>`<option value="${c}"${c===BUY.cap?' selected':''}>${c?'$'+c+' a card':'No cap'}</option>`).join('')}</select><small>Each card gets its flashiest modern print at or under this price.</small></div>
     <section class="bpanel"><div class="bfield bsearch"><label for="buyq">Add a card</label><input type="search" id="buyq" placeholder="Search a card name" autocomplete="off"><div class="bres2" id="buyres" role="listbox" aria-label="Matching cards"></div></div></section>
     <section class="bpanel"><div class="bhead"><h2>Your deck <span>${nAll} ${nAll===1?'card':'cards'}</span></h2>${nAll?'<button type="button" class="linkish" id="buyclr">Clear deck</button>':''}</div>
      ${nAll?`<p class="note" style="margin:0;font-size:13.5px">Your build sets every card. Tap a card's print to pick a different set or rarity for just that card.</p>`+parts.map(([h,f])=>{const a=items.filter(x=>x.it.z!=='s'&&f(x.r));return a.length?`<h3>${h} (${a.reduce((s,x)=>s+x.it.n,0)})</h3>${a.map(row).join('')}`:''}).join('')
@@ -1503,6 +1517,7 @@ function renderBuy(){
   if(!window.__bqClose){window.__bqClose=1;document.addEventListener('pointerdown',e=>{const r=document.getElementById('buyres');if(r&&r.innerHTML&&!e.target.closest('.bsearch'))r.innerHTML=''});
     document.addEventListener('keydown',e=>{const r=document.getElementById('buyres');if(e.key==='Escape'&&r)r.innerHTML=''})}
   app.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{BUY.tier=b.dataset.tier;buysave();renderBuy()});
+  $('buycap').onchange=e=>{BUY.cap=+e.target.value;buysave();renderBuy()};
   app.querySelector('.buy').onclick=e=>{
     const pb=e.target.closest('[data-bprint]');if(pb){buyPrintMenu(pb.dataset.bprint);return}
     const t=e.target.closest('[data-bplus],[data-bminus],[data-bdel]');if(!t)return;

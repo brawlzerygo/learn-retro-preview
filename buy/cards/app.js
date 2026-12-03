@@ -12,17 +12,23 @@
   var KEY = SHARED_CART ? 'lr:cart' : 'lr:mkt';
   var TIERS = [
     { id: 'budget', name: 'Budget', tag: 'Play it for less', tip: 'Tip: on TCGplayer, tick Lightly Played and Moderately Played to keep the cost down.' },
-    { id: 'tournament', name: 'Tournament', tag: 'Sleeve up and compete', tip: 'Tip: Near Mint is the usual pick for tournament play.' },
+    { id: 'tournament', name: 'Tournament', tag: 'Bling it out', tip: 'Tip: Near Mint is the usual pick for tournament play.' },
     { id: 'collector', name: 'Collector', tag: 'The original prints', tip: 'Tip: on TCGplayer, tick only 1st Edition under Printing.' }];
   var SHOW = [['st', 'Staples'], ['m', 'Monsters'], ['s', 'Spells'], ['t', 'Traps'], ['x', 'Extra Deck']];
   var PAGE = 30;
   var get = function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  // Tournament price cap (Zack, 2026-12-02): each card's flashiest modern print at or under it; market.js has the price and
+  // TCGplayer line for each cap in c.t, in this order
+  var CAPS = [5, 10, 20, 30, 0];
   var saved = get();
   var S = { fmt: saved.fmt === 'goat' ? 'goat' : 'edison', show: 'st', q: '', tier: TIERS.some(function (t) { return t.id === saved.tier; }) ? saved.tier : 'tournament',
-    items: Array.isArray(saved.items) ? saved.items.filter(function (x) { return x && M[x.f] && x.q > 0; }) : [], limit: PAGE, sent: null };
-  var save = function () { try { localStorage.setItem(KEY, JSON.stringify({ fmt: S.fmt, tier: S.tier, items: S.items })); } catch (e) {} };
+    items: Array.isArray(saved.items) ? saved.items.filter(function (x) { return x && M[x.f] && x.q > 0; }) : [], limit: PAGE, sent: null,
+    cap: CAPS.indexOf(saved.cap) > -1 ? saved.cap : 10 };
+  var save = function () { try { localStorage.setItem(KEY, JSON.stringify({ fmt: S.fmt, tier: S.tier, cap: S.cap, items: S.items })); } catch (e) {} };
   var BY = { edison: {}, goat: {} };
   ['edison', 'goat'].forEach(function (f) { M[f].cards.forEach(function (c) { BY[f][c.i] = c; }); });
+  var pr = function (c, k) { return k === 1 ? c.t[CAPS.indexOf(S.cap)][0] : c.p[k]; };
+  var ln = function (c, k) { return k === 1 ? c.t[CAPS.indexOf(S.cap)][1] : c.l[k]; };
   var ti = function () { return TIERS.findIndex(function (t) { return t.id === S.tier; }); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var money = function (n) { return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
@@ -34,12 +40,12 @@
   var inCart = function (f, id) { return S.items.find(function (x) { return x.f === f && x.i === id; }); };
   function totals() {
     var t = 0, n = 0, miss = 0, k = ti(), its = lines();
-    its.forEach(function (o) { var p = o.c.p[k]; n += o.x.q; if (p == null) miss += o.x.q; else t += p * o.x.q; });
+    its.forEach(function (o) { var p = pr(o.c, k); n += o.x.q; if (p == null) miss += o.x.q; else t += p * o.x.q; });
     return { t: t, n: n, miss: miss, ship: ship(its), its: its };
   }
   function url() {
     var k = ti(), m = new Map();
-    lines().forEach(function (o) { var l = o.c.l[k]; m.set(l, (m.get(l) || 0) + o.x.q); });
+    lines().forEach(function (o) { var l = ln(o.c, k); m.set(l, (m.get(l) || 0) + o.x.q); });
     return 'https://www.tcgplayer.com/massentry?productline=YuGiOh&c=' + Array.from(m).map(function (e) { return encodeURIComponent(e[1] + ' ' + e[0]); }).join('||');
   }
   function shown() {
@@ -53,12 +59,12 @@
     var T = TIERS[ti()], k = ti(), tot = totals(), list = shown(), more = list.length > S.limit, fname = S.fmt === 'edison' ? 'Edison' : 'Goat';
     var heading = S.q.trim().length >= 2 ? 'Matching ' + fname + ' cards' : S.show === 'st' ? fname + ' staples' : fname + ' ' + SHOW.find(function (s) { return s[0] === S.show; })[1].toLowerCase();
     var tile = function (c) {
-      var p = c.p[k], on = !!inCart(S.fmt, c.i);
+      var p = pr(c, k), on = !!inCart(S.fmt, c.i);
       return '<div class="it"><img loading="lazy" src="' + img(S.fmt, c.i) + '" alt=""><small>IN ' + c.s + '% OF DECKS</small><b>' + esc(c.n) + '</b>'
         + '<div class="pr"><span>' + (p == null ? '–' : money(p)) + '</span><button type="button" class="btn primary add' + (on ? ' in' : '') + '" data-add="' + c.i + '">' + (on ? '&#10003; In cart' : '+ Add') + '</button></div></div>';
     };
     var cl = function (o) {
-      var p = o.c.p[k];
+      var p = pr(o.c, k);
       return '<div class="cl"><img src="' + img(o.x.f, o.c.i) + '" alt=""><span class="cn">' + esc(o.c.n) + '<small>' + (o.x.f === 'edison' ? 'EDISON' : 'GOAT') + '</small></span>'
         + '<span class="qty"><button type="button" data-minus="' + o.x.f + ':' + o.c.i + '" aria-label="One fewer">&minus;</button><b>' + o.x.q + '</b><button type="button" data-plus="' + o.x.f + ':' + o.c.i + '" aria-label="One more">+</button></span>'
         + '<span class="p">' + (p == null ? '–' : money(p * o.x.q)) + '</span></div>';
@@ -69,6 +75,7 @@
       + '<div class="bfield"><label>Show</label><div class="chips">' + SHOW.map(function (s) { var on = S.show === s[0] && S.q.trim().length < 2; return '<button type="button" class="k2' + (on ? ' on' : '') + '" data-show="' + s[0] + '" aria-pressed="' + on + '">' + s[1] + '</button>'; }).join('') + '</div></div>'
       + '<div class="bfield"><label for="mq">Find a card</label><input type="search" id="mq" placeholder="Search a card name" autocomplete="off" value="' + esc(S.q) + '"></div></section>'
       + '<h2 class="bh">Pick your build</h2><div class="btiers">' + TIERS.map(function (t) { return '<button type="button" class="btier' + (t.id === S.tier ? ' on' : '') + '" data-tier="' + t.id + '" aria-pressed="' + (t.id === S.tier) + '"><span class="bn">' + t.name + '</span><span class="bp"><em>' + t.tag + '</em></span></button>'; }).join('') + '</div>'
+      + '<div class="bcapsel"><label for="mcap">Tournament: highest rarity up to</label><select id="mcap">' + CAPS.map(function (c) { return '<option value="' + c + '"' + (c === S.cap ? ' selected' : '') + '>' + (c ? '$' + c + ' a card' : 'No cap') + '</option>'; }).join('') + '</select><small>Each card gets its flashiest modern print at or under this price.</small></div>'
       + '<section class="bpanel"><div class="bhead"><h2>' + esc(heading) + ' <span>' + (S.q.trim().length >= 2 ? list.length + ' found' : 'most-played first') + '</span></h2></div>'
       + (list.length ? '<div class="grid5">' + list.slice(0, S.limit).map(tile).join('') + '</div>' + (more ? '<div class="more"><button type="button" class="btn" id="mmore">Show more (' + (list.length - S.limit) + ')</button></div>' : '')
         : '<p class="note" style="margin:0">No ' + fname + ' card by that name that TCGplayer sells.</p>')
@@ -98,6 +105,7 @@
     if (b.id === 'mgo' || b.id === 'mgo2') { if (totals().n) nudge(); }
   });
   var qt;
+  host.addEventListener('change', function (e) { if (e.target.id === 'mcap') { S.cap = +e.target.value; save(); render(); } });
   host.addEventListener('input', function (e) {
     if (e.target.id !== 'mq') return;
     S.q = e.target.value; S.limit = PAGE; clearTimeout(qt);
