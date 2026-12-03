@@ -1343,3 +1343,6 @@ html #app.dkwide{padding-bottom:10px!important;margin-bottom:10px!important}
 .wklock .wk-right .dkframe .dkcv img{width:100%;max-width:100%;height:auto;max-height:calc(var(--wkh,700px) - 300px);object-fit:contain}
 .wklock .wk-main{display:flex;justify-content:center;overflow:hidden}.wklock .wk-main>.dkp{min-width:0}
 .wklock .wk-right .dkframe .dkcv img{width:auto;height:auto;max-width:100%;max-height:calc(var(--wkh,700px) - 300px);object-fit:initial;background:none;justify-self:center;border-radius:6px}
+/* exact layout (Zack, 2026-12-03 screenshot): list 210 | deck | card 280, kept together and centered when the screen is wider than the deck needs */
+.wk.wk3.wklock{grid-template-columns:210px var(--dw,905px) 280px;justify-content:center}
+.wklock .wk-main{display:block}
