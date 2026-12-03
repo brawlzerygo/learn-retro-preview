@@ -1270,3 +1270,17 @@ html #app.dkwide{max-width:none!important;margin:10px 10px 14px!important;paddin
 }
 @media(max-width:860px){.wk.wk3{display:block}.wk-right.dkview{margin-top:14px}}
 .wk-right .dkstats div{padding:7px 3px}.wk-right .dkstats b{font-size:15px}.wk-right .dkstats span{font-size:10.5px;line-height:1.25;display:block}
+.wk.wk3{grid-template-columns:minmax(190px,1fr) var(--dw,905px) minmax(190px,1fr)}.wk3 .wk-main{width:var(--dw,905px)}
+@media(max-width:1340px){.wk.wk3{grid-template-columns:200px minmax(0,1fr)}.wk3 .wk-main{width:auto}}
+/* the deck page's top bar spans the deck and viewer columns, so it stays on one line */
+.wk3{grid-template-rows:auto 1fr}
+.wk3 .wk-side{grid-column:1;grid-row:1 / span 2}
+.wk3 .wk-top{grid-column:2 / -1;grid-row:1;min-width:0}
+.wk3 .wk-main{grid-column:2;grid-row:2}
+.wk3 .wk-right{grid-column:3;grid-row:2}
+.wk3 .dkbar{flex-wrap:nowrap;margin-bottom:0}
+.wk3 .dkverw{flex:0 1 420px;min-width:120px}
+@media(max-width:1340px){.wk3 .wk-right{grid-column:2;grid-row:3}.wk3 .wk-top{grid-column:2}.wk3 .dkbar{flex-wrap:wrap}}
+@media(max-width:860px){.wk3 .wk-top{margin-bottom:8px}}
+@media(max-width:1340px){.wk.wk3{grid-template-columns:200px minmax(0,1fr)}.wk3 .wk-main{width:auto}}
+@media(max-width:860px){.wk.wk3{display:block}.wk3 .wk-main{width:auto}}

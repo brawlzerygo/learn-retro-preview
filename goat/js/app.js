@@ -1004,9 +1004,9 @@ function wkNav(groups,cur){
     <p class="wk-none" hidden>No decks match.</p></nav>`}
 // right: a third column (the card viewer on deck pages), laid out like the game's Deck Builder: two equal side columns and
 // the deck in a fixed-width middle (Zack, 2026-12-03: "2 slivers on both sides that are the same size, and then the middle is main deck")
-function wkShell(groups,cur,main,right){
+function wkShell(groups,cur,main,right,top){
   app.classList.add('dkwide');
-  return `<div class="wk${right!=null?' wk3':''}"><div class="wk-side">${wkNav(groups,cur)}</div><div class="wk-main"><button type="button" class="wk-bar" aria-expanded="false">Browse all decks <b aria-hidden="true">▾</b></button>${main}</div>${right!=null?`<aside class="wk-right dkview" aria-label="Card viewer">${right}</aside>`:''}</div>`}
+  return `<div class="wk${right!=null?' wk3':''}"><div class="wk-side">${wkNav(groups,cur)}</div>${top?`<div class="wk-top"><button type="button" class="wk-bar" aria-expanded="false">Browse all decks <b aria-hidden="true">▾</b></button>${top}</div>`:''}<div class="wk-main">${top?'':'<button type="button" class="wk-bar" aria-expanded="false">Browse all decks <b aria-hidden="true">▾</b></button>'}${main}</div>${right!=null?`<aside class="wk-right dkview" aria-label="Card viewer">${right}</aside>`:''}</div>`}
 function wkWire(){
   const wk=app.querySelector('.wk');if(!wk)return;
   const f=wk.querySelector('.wk-find'),none=wk.querySelector('.wk-none');
@@ -1025,7 +1025,7 @@ function deckPage(o){
   const blk=(t,a,sub,one)=>a.length?`<div class="dkblk"><div class="dklbl"><b>${t} ${a.length}</b>${sub?'<span>'+sub+'</span>':''}</div>${one?`<div class="dkr dk15" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
   const deck=o.body||`<div class="dkfx">${blk('Main Deck',main,`${n(isMonR)} monsters · ${n(r=>r.k==='spell')} spells · ${n(r=>r.k==='trap')} traps`)}${blk(o.xl||'Extra Deck',extra,'',1)}${blk('Side Deck',side,'',1)}</div>`;
   const right=`<div class="dkframe" aria-live="polite">${DK_EMPTY}</div>${o.side2||''}${o.credit||''}`;
-  app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div>${deck}</div>`,right)+(o.src||`<p class="srcnote">Card text and images are © Konami.</p>`);
+  app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp">${deck}</div>`,right,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div></div>`)+(o.src||`<p class="srcnote">Card text and images are © Konami.</p>`);
   wkWire();
   const frame=app.querySelector('.dkframe'),wide=()=>frame&&frame.offsetParent!==null;
   app.querySelectorAll('.dkfx .d10c,.tdcn[data-dk]').forEach(b=>{const r=BYID.get(+b.dataset.dk);
@@ -1035,13 +1035,19 @@ function deckPage(o){
   dkFit();requestAnimationFrame(dkFit);document.fonts&&document.fonts.ready.then(dkFit);
 }
 // size the cards so the whole deck fits beside the list and the viewer: Main Deck 10 across, Extra and Side 15 across at the same width
-// the middle column has a fixed width on wide screens, so the cards keep one size; narrower screens scale them to fit
+// Main Deck, Extra Deck and Side Deck all on one screen (Zack, 2026-12-03: "all of the cards need to be visible on one screen"):
+// cards size to the window height (86 px at most), and the middle column narrows with them so both side columns stay equal
 function dkFit(){
-  const fx=app.querySelector('.dkfx');if(!fx)return;
-  const G=innerWidth<861?3:5;fx.style.setProperty('--g',G+'px');
-  const cw=app.querySelector('.wk-main').clientWidth;
-  const w=Math.max(20,Math.min(86,Math.floor((cw-9*G)/10)));
-  fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px');
+  const fx=app.querySelector('.dkfx'),wk=app.querySelector('.wk');if(!fx||!wk)return;
+  const phone=innerWidth<861,G=phone?3:5;fx.style.setProperty('--g',G+'px');
+  const three=wk.classList.contains('wk3')&&matchMedia('(min-width:1341px)').matches;
+  const cs=getComputedStyle(app),inner=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const maxMid=three?inner-2*200-36:app.querySelector('.wk-main').clientWidth;
+  const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px');wk.style.setProperty('--dw',(10*w+9*G)+'px')};
+  let w=Math.max(20,Math.min(86,Math.floor((maxMid-9*G)/10)));set(w);
+  if(phone)return;
+  const bottom=()=>fx.getBoundingClientRect().bottom;
+  while(w>40&&bottom()>innerHeight-10){w--;set(w)}
 }
 let DKFT=0;addEventListener('resize',()=>{clearTimeout(DKFT);DKFT=setTimeout(dkFit,120)});
 const dkActs=()=>`<button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">.ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}`;
