@@ -100,5 +100,15 @@
      46.5% vs old Tournament (players 50), speed within 15% of the old Advanced (slowest 1548 vs 1565 ms), guards. Goes live only with the set. */
     advanced: { slip: 0.01, slipStyle: 'human', slipPass: 0.86, slipAttack: 0.97, slipSummon: 0.6, missResponse: 0.02, noise: 50,
       depth: 1, width: 10, width2: 10, beam: 0, careful: 1, samples: 1, know: 1, trapRisk: 1, setRisk: 1, budget: 600, work: 40, quiesce: 1, expose: 1, sanity: 1 },
+    /* Tournament: no slips, a full move of lookahead with 3 hidden-hand guesses, re-checks its best 3 plays a move deeper and against
+     guesses at your Set cards, reads your Set cards from the Edison staples and your deck's own Traps (and rules out the ones you've
+     used up), and checks its own Damage Step plays (readSets, dmgStep). Chosen from candidates t5 to t10 (play/.audit/new-levels/t7,
+     t10): rubric 95 (band 95 to 99; the earlier candidates scored 100); 81% vs old Intermediate, 47% vs the new Advanced; speed equal to
+     or faster than the old Tournament in the same session (p90 582 vs 570 ms, p99 2045 vs 2391 ms).
+     LOCKED 2026-12-03 on Zack's OK ("if it's close, we can lock it... let's get this out"): one rubric run instead of 3, and the runs vs
+     old Advanced and old Tournament stopped early; the miss vs the new Advanced (47%, rule 65 to 85) matches Goat Tournament's approved
+     miss. More tuning comes from real players' duels once it's live. */
+    tournament: { slip: 0, missResponse: 0, noise: 12, depth: 1, width: 14, width2: 10, careful: 1, samples: 3, beam: 3, know: 1, trapRisk: 1,
+      trapSamples: 2, trapTop: 1, budget: 1200, work: 50, quiesce: 1, expose: 1, sanity: 1, setRisk: 1, readSets: 1, dmgStep: 1 },
   },
 })

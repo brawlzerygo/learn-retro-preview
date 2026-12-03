@@ -1047,10 +1047,11 @@ function urlMaps(){
   DB.forEach(r=>{if(r.k==='token')return;let x=slugify(r.n)||String(r.id);if(M.cardBack.has(x))x+='-'+r.id;M.card.set(r.id,x);M.cardBack.set(x,r.id)});
   ALL.forEach(l=>{const x=String(l.n).replace('.','-')+'-'+slugify(l.title);M.lesson.set(String(l.n),x);M.lessonBack.set(x,String(l.n))});
   (window.EDISON_DECKS||[]).forEach(d=>{const x=slugify(d.name);M.deck.set(d.name,x);M.deckBack.set(x,d.name)});
+  M.tdeck=new Map;M.tdeckBack=new Map;((window.EDISON_TOURNAMENT||{}).decks||[]).forEach(d=>{const x=slugify(d.name);M.tdeck.set(d.name,x);M.tdeckBack.set(x,d.name)});
   return URLMAPS=M;
 }
 const PAGEKEYS=['home','course','flashcards','glossary','rules','simulator','cards','decks','builder','buy','opponents','staples','banlist','rulings','errata','duel'];
-function isRouteKey(k){return PAGEKEYS.includes(k)||/^(lesson|deck|opponents|rules|card)-./.test(k)}
+function isRouteKey(k){return PAGEKEYS.includes(k)||/^(lesson|deck|tdeck|opponents|rules|card)-./.test(k)}
 function keyToPath(k){
   const M=urlMaps();
   if(!k||k==='home')return BASE+'/';
@@ -1059,6 +1060,8 @@ function keyToPath(k){
 function keyPath(k,M){
   if(k.startsWith('lesson-'))return `/lessons/${M.lesson.get(k.slice(7))||k.slice(7)}/`;
   if(k.startsWith('deck-')){const n=decodeURIComponent(k.slice(5));return `/decks/${M.deck.get(n)||slugify(n)}/`}
+  // tournament decks live under /decks/tournament/, so the Starter lists keep their addresses (lessons link to them)
+  if(k.startsWith('tdeck-')){const n=decodeURIComponent(k.slice(6));return `/decks/tournament/${M.tdeck.get(n)||slugify(n)}/`}
   if(k.startsWith('card-'))return `/cards/${M.card.get(+k.slice(5))||k.slice(5)}/`;
   if(k.startsWith('opponents-'))return `/opponents/${k.slice(10)}/`;
   if(k.startsWith('rules-'))return `/rules/${k.slice(6)}/`;
@@ -1071,6 +1074,7 @@ function pathToKey(p){
   const [a,b]=seg;
   if(seg.length===1)return a==='library'?'course':isRouteKey(a)?a:null;
   if(a==='lessons')return 'lesson-'+(M.lessonBack.get(b)||b.replace(/^(\d+)-(\d+)-.*$/,'$1.$2').replace(/^(\d+)-.*$/,'$1'));
+  if(a==='decks'&&b==='tournament'){const n=M.tdeckBack.get(seg[2]);return n?'tdeck-'+encodeURIComponent(n):'decks'}
   if(a==='decks'){const n=M.deckBack.get(b);return n?'deck-'+encodeURIComponent(n):'decks'}
   if(a==='cards'){const id=M.cardBack.get(b)||(/^\d+$/.test(b)&&BYID.has(+b)?+b:null);return id?'card-'+id:'cards'}
   if(a==='opponents')return 'opponents-'+b;
@@ -1127,6 +1131,7 @@ function pageMeta(h){
   if(h.startsWith('lesson-')){const l=ALL.find(x=>String(x.n)===h.slice(7));if(l)return setMeta(`${lessonLabel(l)}: ${l.title}${T}`,l.sub||PAGEMETA.course[1],h)}
   if(h.startsWith('card-')){const r=BYID.get(+h.slice(5));if(r){const ban=r.b?{F:'Forbidden',L:'Limited',S:'Semi-Limited'}[r.b]:'Unlimited';const tx=(r.ps||r.tx||'').replace(/[①②③④⑤ⓈⒸ©●]/g,'').replace(/\s+/g,' ').trim();
     return setMeta(`${r.n}: Edison Format Text and Rulings${T}`,`${r.n} in Edison format (April 2010): ${ban}. ${tx}`.slice(0,155),h)}}
+  if(h.startsWith('tdeck-')){const n=decodeURIComponent(h.slice(6));return setMeta(`${n} Deck List: Edison Format Tournament Deck${T}`,`The ${n} deck for Edison format Yu-Gi-Oh! (April 2010): its best tournament lists from the last 30 days, with Main, Extra and Side Deck.`,h)}
   if(h.startsWith('deck-')){const n=decodeURIComponent(h.slice(5));return setMeta(`${n} Deck List: Edison Format${T}`,`The ${n} deck list for Edison format Yu-Gi-Oh! (April 2010): Main, Extra and Side Deck.`,h)}
   if(h.startsWith('opponents-')){const d=(OPP.decks||[]).find(x=>x.id===h.slice(10));if(d)return setMeta(`How to Beat ${d.name} in Edison Format${T}`,`${d.name} at a glance: how to spot it, what it wants, its strengths and weaknesses, and how to beat it.`,h)}
   if(h.startsWith('rules-')){const R=window.EDISON_RULES;const x=R&&R.sections.find(y=>y.id===h.slice(6));if(x)return setMeta(`${x.title}: Edison Format Rules${T}`,PAGEMETA.rules[1],h)}
@@ -1145,6 +1150,7 @@ function route(){
   else if(h==='simulator')renderSim();
   else if(h==='cards')renderSearch();
   else if(h==='decks')renderDecks();
+  else if(h.startsWith('tdeck-'))renderTDeck(decodeURIComponent(h.slice(6)));
   else if(h.startsWith('deck-'))renderDeck(decodeURIComponent(h.slice(5)));
   else if(h.startsWith('card-'))renderCardPage(h.slice(5));
   else if(h==='builder')renderBuilder();
@@ -1663,6 +1669,7 @@ function drawRes(scroll){
 
 /* ============ STARTER DECKS ============ */
 const DECKS=window.EDISON_DECKS||[];
+const TOUR=window.EDISON_TOURNAMENT||null;
 const TIERS=[['Best','Top tier','The decks that win and show up the most.'],['Competitive','Competitive','Strong enough to win big events, but seen less often.'],['Rogue','Rogue','Playable and dangerous, but the odds are against them.'],['Contender','Contenders','Seen as playable, with few big finishes so far.'],['Casual','Casual and fun','Fan favorites and fun decks.']];
 /* Each deck's thumbnail is the card the deck is known for (Zack, 2026-11-29: Cat showed Ryko, not Rescue Cat). A deck
    without an entry, or without that card in its list, falls back to its most-run monster. */
@@ -1679,22 +1686,13 @@ function grouped(ids){
   const ord=r=>r.k==='spell'?2:r.k==='trap'?3:r.k==='fusion'?0:r.k==='synchro'?1:0;
   return [...m].map(([id,n])=>({r:BYID.get(id),n})).filter(x=>x.r).sort((a,b)=>ord(a.r)-ord(b.r)||(isExtraR(a.r)&&isExtraR(b.r)?(a.r.lv-b.r.lv):0)||a.r.n.localeCompare(b.r.n));
 }
-function renderDecks(){
-  if(!DECKS.length){app.innerHTML=noData();return}
-  app.innerHTML=`<h1 style="font-size:32px;margin-bottom:4px">All Decks</h1>
-  <p class="note" style="margin:0;max-width:700px">A starter list for each Edison strategy, from edisonformat.net. They show how each deck is built, not the latest tournament trends. Open one to see the list, draw a test hand, or copy it into the Deck Builder.</p>
-  ${TIERS.map(([tag,title,blurb])=>{const ds=DECKS.filter(d=>d.tier===tag);if(!ds.length)return '';
-    return `<section class="level-block"><div class="level-head"><h2>${title}</h2><p>${blurb}</p></div><div class="deckgrid">${ds.map(d=>{const cv=coverCard(d);
-      return `<a class="deckcard" href="#deck-${encodeURIComponent(d.name)}"><span class="cover" style="background-image:url('${cv?artURL(cv):''}')"></span>${esc(d.name)}<small>${d.main.length} main · ${d.extra.length} extra · ${d.side.length} side</small></a>`}).join('')}</div></section>`}).join('')}
-  ${srcNote()}`;
-}
 function renderDeck(name){
   const d=DECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const g=grouped(d.main);const part=f=>g.filter(x=>f(x.r));const cnt=a=>a.reduce((s,x)=>s+x.n,0);
   const mons=part(isMonR),sp=part(r=>r.k==='spell'),tr=part(r=>r.k==='trap');
   const grid=a=>`<div class="cthumbs sm">${a.map(x=>thumb(x.r,'',x.n)).join('')}</div>`;
   const tier=TIERS.find(t=>t[0]===d.tier);
-  app.innerHTML=`<div class="crumbs"><a href="#decks">All Decks</a> · ${tier?tier[1]:''}</div>
+  app.innerHTML=`<div class="crumbs"><a href="#decks">All Decks</a> · Starter</div>
   <div class="dhead"><h1 style="font-size:32px">${esc(d.name)}</h1><div class="frow">
     <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button><button class="btn small" id="dbuy">Build &amp; buy</button></div></div>
   <section class="dsec"><h2>Main Deck (${d.main.length})</h2>
@@ -1740,6 +1738,101 @@ function parseDeck(text){
       for(let i=0;i<n;i++)(sec==='side'?d.side:isExtraR(r)?d.extra:d.main).push(r.id)}
   }
   return {d,unknown};
+}
+
+/* ============ TOURNAMENT DECKS (Zack, 2026-12-03; web-design's SPEC-deck-tiers-site-2026-12-03.md) ============
+   All Decks has tier tabs: Top 5, Competitive and Rogue are TopDeck.gg's tournament decks from the last 30 days
+   (data/tournament.js), Casual and Starter are our own 55 lists (data/decks.js; the lessons and Starter Staples use them).
+   Each tournament deck has up to 3 versions; player names show only in the About this version panel. */
+const TDECKS=(TOUR&&TOUR.decks)||[];
+const DTABS=[['Top 5','The five most played decks this month.'],['Competitive','Strong decks with tournament wins, played less often than the Top 5.'],['Rogue','Less played decks that still made top finishes this month.'],['Casual','Fun decks from our Starter lists, for casual games.'],['Starter',`Our ${DECKS.length} Starter lists: a simple version of each Edison strategy, for trying something new.`]];
+let DECKTAB=store.get('decktab','Top 5');if(!DTABS.some(t=>t[0]===DECKTAB))DECKTAB='Top 5';
+const tdKey=d=>'tdeck-'+encodeURIComponent(d.name);
+const ordn=n=>n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
+const shortEv=e=>String(e).replace(/\s*-\s*Day \d+ Edison/i,'').replace(/, Edison World Championship Qualifier/,' (WCQ)');
+const dParse=s=>new Date(s+'T12:00:00');
+const dShort=s=>dParse(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const dFull=s=>dParse(s).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+const pName=n=>n&&n===n.toLowerCase()?n.replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):n;
+const tdVer=d=>{const i=(store.get('tdver',{})[d.name])|0;return Math.min(i,d.versions.length-1)};
+const tdFav=()=>store.get('deckfav',[]);
+const pct=x=>x==null?null:(Math.round(x*10)/10)+'%';
+const TD_INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
+const TD_STAR='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>';
+const tdCredit=(extra='')=>`<p class="tdcredit">Deck lists from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a>${extra}</p>`;
+const tdTag=(t,cls='')=>`<span class="tdtag ${t==='Top 5'?'t5':''} ${cls}">${esc(t)}</span>`;
+function tdChip(d,big){const v=d.versions[tdVer(d)],n=d.versions.length;
+  return `<span class="tdchip"><span class="pl">${ordn(v.standing)}</span> <span class="ev">${esc(shortEv(v.event))} · </span><span class="dt">${dShort(v.date)}</span>${n>1?`<i></i><small>${tdVer(d)+1} of ${n}</small>`:''}</span>`}
+function tdPoster(id){const r=BYID.get(id);return `<span class="tdposter" style="background-image:url('${r?new URL(artURL(r),document.baseURI).href:''}')"></span>`}
+function tdRow(d){const fav=tdFav().includes(d.name);
+  return `<div class="tdrow"><a class="tdlink" href="#${tdKey(d)}" aria-label="${esc(d.name)}"></a>${tdPoster(d.poster)}<span class="tdmid"><b>${esc(d.name)}</b><span class="tdsub">${tdTag(d.tier,'m')}${tdChip(d)}</span></span>${tdTag(d.tier,'w')}
+    <button type="button" class="tdib" data-tdinfo="${esc(d.name)}" aria-label="About this version of ${esc(d.name)}">${TD_INFO}</button>
+    <button type="button" class="tdstar${fav?' on':''}" data-tdfav="${esc(d.name)}" aria-pressed="${fav}" aria-label="Favorite ${esc(d.name)}">${TD_STAR}</button></div>`}
+function sdRow(d){const cv=coverCard(d),fav=tdFav().includes('s:'+d.name);
+  return `<div class="tdrow sd"><a class="tdlink" href="#deck-${encodeURIComponent(d.name)}" aria-label="${esc(d.name)}"></a>${tdPoster(cv&&cv.id)}<span class="tdmid"><b>${esc(d.name)}</b><span class="tdhow">${d.main.length} Main · ${d.extra.length} Extra · ${d.side.length} Side</span></span>
+    <button type="button" class="tdstar${fav?' on':''}" data-tdfav="${esc('s:'+d.name)}" aria-pressed="${fav}" aria-label="Favorite ${esc(d.name)}">${TD_STAR}</button></div>`}
+// Popover on web, bottom sheet with a scrim on phones (under 861 px)
+function tdPop(html,anchor){tdClose();const sheet=innerWidth<861;
+  const p=document.createElement('div');p.className='tdpop'+(sheet?' sheet':'');p.innerHTML=html;p.setAttribute('role','dialog');
+  if(sheet){const s=document.createElement('div');s.className='tdscrim';s.onclick=tdClose;document.body.append(s,p)}
+  else{const b=anchor.getBoundingClientRect();p.style.top=(b.bottom+scrollY+8)+'px';p.style.left=Math.max(12,Math.min(b.left+scrollX,innerWidth-p.offsetWidth-12))+'px';document.body.append(p);
+    p.style.left=Math.max(12,Math.min(b.left+scrollX,document.documentElement.clientWidth-p.offsetWidth-12))+'px'}
+  p.querySelector('[data-tdx]')?.addEventListener('click',tdClose);(p.querySelector('[aria-checked="true"],button,a')||p).focus?.();return p}
+function tdClose(){document.querySelectorAll('.tdpop,.tdscrim').forEach(e=>e.remove())}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tdClose()});
+document.addEventListener('click',e=>{if(document.querySelector('.tdpop')&&!e.target.closest('.tdpop,[data-tdinfo],[data-tdver]'))tdClose()});
+function tdInfo(d,anchor){const v=d.versions[tdVer(d)];
+  const box=(x,l)=>x==null?'':`<div><b>${x}</b><span>${l}</span></div>`;
+  tdPop(`<button type="button" class="tdx" data-tdx aria-label="Close">×</button><div class="k">About this version</div><h4>${esc(d.name)} · ${ordn(v.standing)} at ${esc(shortEv(v.event))}</h4>
+    <dl><dt>Player</dt><dd>${esc(pName(v.player)||'Not listed')}</dd><dt>Event</dt><dd>${esc(v.event)}</dd><dt>Placing</dt><dd>${ordn(v.standing)}${v.players?` of ${v.players}`:''}</dd>${v.record?`<dt>Record</dt><dd>${esc(v.record)}</dd>`:''}<dt>Date</dt><dd>${dFull(v.date)}</dd></dl>
+    <div class="sep"></div><div class="k">${esc(d.name)} this month</div><div class="ibx">${box(pct(d.share),'of the meta')}${box(pct(d.win),'win rate')}${box(pct(d.cut),'make top cut')}</div>
+    <p class="fn">${TOUR.totalDecks} decks at ${TOUR.events} events, ${dShort(TOUR.from)} to ${dShort(TOUR.fetched)}. Deck lists from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a></p>`,anchor)}
+function tdVersions(d,anchor,done){const cur=tdVer(d);
+  const p=tdPop(`<div class="k">${esc(d.name)} · versions</div><div role="radiogroup" aria-label="${esc(d.name)} versions">${d.versions.map((v,i)=>`<button type="button" class="tdvo${i===cur?' on':''}" role="radio" aria-checked="${i===cur}" data-vi="${i}"><b>${ordn(v.standing)}</b><span>${esc(v.event)}</span><small>${dShort(v.date)}${v.record?' · '+esc(v.record):''}</small>${i===cur?'<em aria-hidden="true">✓</em>':''}</button>`).join('')}</div>`,anchor);
+  p.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>{const m=store.get('tdver',{});m[d.name]=+b.dataset.vi;store.set('tdver',m);tdClose();done()})}
+function tdWire(root){
+  root.querySelectorAll('[data-tdinfo]').forEach(b=>b.onclick=e=>{e.preventDefault();const d=TDECKS.find(x=>x.name===b.dataset.tdinfo);if(d)tdInfo(d,b)});
+  root.querySelectorAll('[data-tdfav]').forEach(b=>b.onclick=e=>{e.preventDefault();const f=tdFav(),k=b.dataset.tdfav,i=f.indexOf(k);if(i<0)f.push(k);else f.splice(i,1);store.set('deckfav',f);
+    const on=i<0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+function renderDecks(){
+  if(!DECKS.length&&!TDECKS.length){app.innerHTML=noData();return}
+  const tabs=TDECKS.length?DTABS:DTABS.slice(3);if(!tabs.some(t=>t[0]===DECKTAB))DECKTAB=tabs[0][0];
+  const note=tabs.find(t=>t[0]===DECKTAB)[1],tour=['Top 5','Competitive','Rogue'].includes(DECKTAB);
+  const favs=tdFav(),fsort=(a,b,ka,kb)=>(favs.includes(kb)?1:0)-(favs.includes(ka)?1:0);
+  const rows=tour?TDECKS.filter(d=>d.tier===DECKTAB).sort((a,b)=>fsort(a,b,a.name,b.name)||(b.share||0)-(a.share||0)).map(tdRow)
+    :DECKS.filter(d=>DECKTAB==='Starter'||d.tier==='Casual').sort((a,b)=>fsort(a,b,'s:'+a.name,'s:'+b.name)).map(sdRow);
+  app.innerHTML=`<div class="tdk"><div class="crumbs">Decks</div><h1 class="tdh1">All Decks</h1>
+    <p class="tdlead">Edison decks that are winning tournaments right now, sorted by how many players use them. Open one to see its best lists, then draw a test hand or copy it into the Deck Builder.</p>
+    ${TDECKS.length?tdCredit(' · last 30 days'):''}
+    <div class="tdtabs" role="tablist" aria-label="Deck tiers">${tabs.map(([t])=>`<button type="button" role="tab" class="tdtab${t===DECKTAB?' on':''}" aria-selected="${t===DECKTAB}" data-tab="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <p class="tdnote">${esc(note)}</p><div class="tdrows">${rows.join('')}</div></div>${srcNote()}`;
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{DECKTAB=b.dataset.tab;store.set('decktab',DECKTAB);renderDecks()});
+  tdWire(app);
+}
+function renderTDeck(name){
+  const d=TDECKS.find(x=>x.name===name);if(!d){renderDecks();return}
+  const v=d.versions[tdVer(d)];
+  const g=grouped(v.main);const part=f=>g.filter(x=>f(x.r));const cnt=a=>a.reduce((s,x)=>s+x.n,0);
+  const mons=part(isMonR),sp=part(r=>r.k==='spell'),tr=part(r=>r.k==='trap');
+  const grid=a=>`<div class="cthumbs sm">${a.map(x=>thumb(x.r,'',x.n)).join('')}</div>`;
+  const deckObj={name:d.name,main:[...v.main],extra:[...v.extra],side:[...v.side]};
+  app.innerHTML=`<div class="tdk"><div class="crumbs"><a href="#decks">All Decks</a> · ${esc(d.tier)}</div>
+  <div class="dhead"><div class="tdhdr"><h1 style="font-size:32px">${esc(d.name)}</h1>${tdTag(d.tier)}</div><div class="frow">
+    <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button><button class="btn small" id="dbuy">Build &amp; buy</button></div></div>
+  <div class="tdvwrap"><button type="button" class="tdvbtn" data-tdver ${d.versions.length>1?'':'disabled'} aria-haspopup="dialog" aria-label="Version: ${esc(v.label||'')}">${tdChip(d)}</button>
+    <button type="button" class="tdib big" data-tdinfo="${esc(d.name)}" aria-label="About this version">${TD_INFO}</button></div>
+  ${tdCredit()}
+  <section class="dsec"><h2>Main Deck (${v.main.length})</h2>
+    <h3>Monsters (${cnt(mons)})</h3>${grid(mons)}<h3>Spells (${cnt(sp)})</h3>${grid(sp)}<h3>Traps (${cnt(tr)})</h3>${grid(tr)}</section>
+  <section class="dsec"><h2>Extra Deck (${v.extra.length})</h2>${grid(grouped(v.extra))}</section>
+  ${v.side.length?`<section class="dsec"><h2>Side Deck (${v.side.length})</h2>${grid(grouped(v.side))}</section>`:''}</div>
+  ${srcNote()}`;
+  tdWire(app);
+  const vb=app.querySelector('[data-tdver]');vb.onclick=()=>tdVersions(d,vb,()=>{const y=scrollY;renderTDeck(name);scrollTo(0,y)});
+  document.getElementById('dopen').onclick=()=>{loadIntoBuilder(deckObj);go('builder')};
+  document.getElementById('dhand').onclick=()=>testHand(v.main);
+  document.getElementById('dydk').onclick=()=>downloadText(d.name+'.ydk',toYDK(deckObj));
+  document.getElementById('dbuy').onclick=()=>{buyLoad([...v.main,...v.extra],d.name);go('buy')};
 }
 
 /* ============ RULES MENU: BANLIST, RULINGS, ERRATA ============ */
@@ -1798,7 +1891,7 @@ function siteIndex(){
   const rules=((window.EDISON_RULES||{}).sections||[]).map(x=>{const body=strip(x.html);return{t:x.title,s:'Rules',href:'#rules-'+x.id,body,low:body.toLowerCase()}});
   const LIB=window.EDISON_LIBRARY;const vids=[];
   if(LIB)(LIB.sections||[]).forEach(sec=>(sec.videos||[]).forEach(v=>{if(!vids.some(x=>x.id===v.id))vids.push({id:v.id,t:v.t,s:`${LIB.channels[v.ch]?.name||''} · ${v.len}`,href:'https://www.youtube.com/watch?v='+v.id,ext:1})}));
-  const decks=DECKS.map(d=>({t:d.name,s:`${d.tier} deck · ${d.main.length} cards`,href:'#deck-'+encodeURIComponent(d.name)}));
+  const decks=[...TDECKS.map(d=>({t:d.name,s:`${d.tier} tournament deck`,href:'#tdeck-'+encodeURIComponent(d.name)})),...DECKS.map(d=>({t:d.name,s:`Starter deck · ${d.main.length} cards`,href:'#deck-'+encodeURIComponent(d.name)}))];
   return SIDX={pages,lessons,rules,terms,vids,decks};
 }
 function sCardLine(r){const ban={F:'Forbidden',L:'Limited',S:'Semi-Limited'}[r.b];const cap=w=>w?w[0].toUpperCase()+w.slice(1):'';
@@ -1858,7 +1951,6 @@ function siteSearch(raw){
  (Main, Extra or Side) out of the decks counted; it is a staple at 25% or more. */
 /* Staples come from tournament play (Zack, 2026-12-03, DECK_TIERS_PLAN.md): each card's share of the top TopDeck.gg lists from
    the past month (data/tournament.js). The Starter lists are still a choice, and the lessons keep using them. */
-const TOUR=window.EDISON_TOURNAMENT||null;
 let STAPLE_SCOPE=TOUR?'tour':'all';
 function stapleData(scope){
   if(scope==='tour'&&TOUR){const n=TOUR.lists;
@@ -1876,7 +1968,7 @@ function renderStaples(){
   const {rows,n}=stapleData(STAPLE_SCOPE);const tour=STAPLE_SCOPE==='tour';
   const groups=[['Monsters',x=>isMonR(x.r)&&!isExtraR(x.r)],['Spells',x=>x.r.k==='spell'],['Traps',x=>x.r.k==='trap'],['Extra Deck',x=>isExtraR(x.r)]];
   const card=x=>`<div class="stp">${thumb(x.r)}<div class="stbar" role="img" aria-label="In ${Math.round(x.share*100)}% of decks"><i style="width:${Math.round(x.share*100)}%"></i></div><small>${Math.round(x.share*100)}% of decks · ${x.avg.toFixed(1).replace('.0','')} ${x.avg<1.05?'copy':'copies'} avg</small></div>`;
-  const intro=tour?`The cards that show up most in Edison tournaments right now. Each one's share is how many of ${n} top-finishing tournament lists run it (Main, Extra or Side Deck), with the average copies those lists play. The lists are the best finishes of every deck played 4 or more times at tournaments from ${esc(TOUR.source.replace(/^.*\((.*)\).*$/,'$1'))}. Cards in 25% or more of lists are listed.`
+  const intro=tour?`The cards that show up most in Edison tournaments right now. Each one's share is how many of ${n} top-finishing lists from tournaments between ${dShort(TOUR.from)} and ${dShort(TOUR.fetched)}, ${dParse(TOUR.fetched).getFullYear()} run it (Main, Extra or Side Deck), with the average copies those lists play. Cards in 25% or more of lists are listed.`
     :`The cards that show up across many of our Starter lists. Each one's share is how many of the ${n} lists counted run it (Main, Extra or Side Deck), with the average copies those lists play. Cards in 25% or more of lists are listed.`;
   app.innerHTML=`<div class="pagehead"><div><h1>Staples</h1><p class="note" style="margin:4px 0 0;max-width:760px">${intro}</p></div>
     <div class="chips" role="group" aria-label="Decks to count">${TOUR?`<button class="chip ${tour?'on':''}" data-scope="tour">Tournament decks</button>`:''}<button class="chip ${STAPLE_SCOPE==='all'?'on':''}" data-scope="all">All ${DECKS.length} Starter lists</button><button class="chip ${STAPLE_SCOPE==='top'?'on':''}" data-scope="top">Starter: top tier and competitive</button></div></div>
