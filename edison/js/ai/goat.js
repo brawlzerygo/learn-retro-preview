@@ -22,16 +22,40 @@
   'Breaker the Magical Warrior': 150, 'Tribe-Infecting Virus': 500, 'D.D. Warrior Lady': 350, 'Asura Priest': 300, 'Sangan': 350, 'Mystic Tomato': 250,
   'Kycoo the Ghost Destroyer': 250, 'Skilled White Magician': 250, 'Jinzo': 900, 'Dark Magician of Chaos': 600, 'Spirit Reaper': 500, 'Night Assailant': 150,
   'Magician of Faith': 100, 'Sheep Token': 100 },
-  /* Set cards to guess at when checking the best plays (goat-engine, 2026-12-02, Set-card reading). The 8 Traps that answer an
-   attack, a summon or a face-up monster, weighted half by the share of our 53 Goat deck lists that run each one and half by
-   how often players had it Set in 1,937 saved Goat duels (Ring of Destruction 44 decks / 22.5% of duels, Mirror Force 31 / 13.1%,
-   Torrential Tribute 24 / 13.1%, Solemn Judgment 21 / 14.7%, Call of the Haunted 17 / 10.4%, Sakuretsu Armor 13 / 9.9%,
-   Raigeki Break 4 / 10.1%, Magic Cylinder 3 / 5.4%). q stays 0.3: the top decks run 6 or 7 Traps among 22 to 23 Spells and Traps.
-   Left to deckTraps: Trap Dustshoot and Dust Tornado (common but they don't answer an attack or a summon) and one-deck Traps. */
-  trapGuess: { q: 0.3, cards: [['Ring of Destruction', 0.25], ['Mirror Force', 0.16], ['Torrential Tribute', 0.14], ['Solemn Judgment', 0.14],
-    ['Call of the Haunted', 0.11], ['Sakuretsu Armor', 0.09], ['Raigeki Break', 0.06], ['Magic Cylinder', 0.04]] },
-  // each deck list's other Traps, with copies (same shape as Edison's): read with the deck once it is recognized
-  deckTraps: {"Goat Control":[["Trap Dustshoot",2]],"Chaos Turbo":[["Trap Dustshoot",2]],"Thunder Dragon Chaos Control":[["Dust Tornado",1]],"Chaos Control":[["Dust Tornado",2]],"Warrior":[["Trap Dustshoot",3],["Dust Tornado",1]],"Chaos Warrior":[["Trap Dustshoot",3],["Dust Tornado",1]],"Chaos Recruiter":[["Trap Dustshoot",3],["Dust Tornado",2]],"Burn":[["Desert Sunlight",3],["Just Desserts",3],["Ojama Trio",3],["Secret Barrel",3],["Jar of Greed",2],["Ceasefire",1]],"Lockdown Burn":[["Nightmare Wheel",3],["Gravity Bind",2],["Ceasefire",1]],"Reasoning Gate":[["Ceasefire",1]],"Zombie":[["Royal Decree",3]],"Panda Burn":[["Just Desserts",3],["Nightmare Wheel",3],["Ojama Trio",3],["Secret Barrel",3],["Gravity Bind",2],["Ceasefire",1],["Desert Sunlight",1]],"Chaos Return":[["Dust Tornado",2],["Trap Dustshoot",2],["Return from the Different Dimension",1]],"Chaos Warrior Turbo":[["Jar of Greed",3],["Trap Dustshoot",2]],"Earth Beat":[["Royal Decree",3]],"Cat OTK":[["Trap Dustshoot",3]],"Stein Gate Turbo":[["Jar of Greed",2]],"Relinquished":[["Phoenix Wing Wind Blast",3],["Trap Dustshoot",2]],"Flip Control":[["Nightmare Wheel",3],["Trap Dustshoot",3]],"Flip Warrior":[["Trap Dustshoot",2],["Dust Tornado",1]],"Tiger Stun":[["Compulsory Evacuation Device",3],["Trap Dustshoot",3],["Dust Tornado",2],["Light of Intervention",2]],"Drain Burn":[["Nightmare Wheel",3],["Seven Tools of the Bandit",3],["Skill Drain",3],["Trap Dustshoot",3],["Gravity Bind",2],["Magic Jammer",2]],"Gearfried":[["Trap Dustshoot",3],["Dust Tornado",1]],"Stein Monarch":[["Royal Decree",3]],"Bazoo Return":[["Widespread Ruin",3],["Return from the Different Dimension",1]],"Gravekeeper":[["Trap Dustshoot",3],["Dust Tornado",2]],"Tomato Monarch":[["Royal Decree",3]],"Stein OTK":[["Secret Barrel",1]],"Monarch":[["Trap Dustshoot",2]],"Drain Beat":[["Dust Tornado",2],["Jar of Greed",2],["Skill Drain",2],["Widespread Ruin",2]],"Stall Burn":[["Just Desserts",3],["Nightmare Wheel",3],["Ojama Trio",3]],"Warrior Control":[["Dust Tornado",2],["Mirror Wall",1],["Robbin' Goblin",1]],"Chaos Zombie":[["Bottomless Trap Hole",2],["Dust Tornado",1]],"Soul Control":[["Royal Decree",3]],"Tomato Control":[["Trap Dustshoot",3]],"Clown Control":[["Trap Dustshoot",2],["Desert Sunlight",1],["Jar of Greed",1]],"Jar Burn":[["Desert Sunlight",3],["Secret Barrel",3]],"Stein Horus":[["Trap Dustshoot",3],["Mind Crush",2],["Royal Decree",1]],"Heavy Slump":[["Compulsory Evacuation Device",3],["Heavy Slump",3],["Desert Sunlight",1]],"Zombie Turbo":[["Royal Decree",3],["Trap Dustshoot",1]],"Bazoo Burn":[["Desert Sunlight",3],["Just Desserts",3],["Ojama Trio",3],["Secret Barrel",2],["Ceasefire",1]],"Chaos Monarch":[["Jar of Greed",3],["Dust Tornado",1],["Trap Dustshoot",1]],"Emissary Beat":[["Royal Decree",2]],"Last Turn":[["Self-Destruct Button",3],["Wall of Revealing Light",3],["Last Turn",2]],"Zorc Turbo":[["Trap Dustshoot",2]],"Ben Kei OTK":[["Jar of Greed",3],["Reckless Greed",1],["Royal Decree",1]],"Water Return":[["Jar of Greed",3],["Return from the Different Dimension",2],["Dust Tornado",1],["Trap Dustshoot",1]]},
+  // Set cards to guess at when checking the best plays (Goat's common Traps; levels without readSets)
+  trapGuess: { q: 0.3, cards: [['Mirror Force', 0.35], ['Sakuretsu Armor', 0.35], ['Torrential Tribute', 0.3]] },
+  /* For a level with readSets (goat-engine, 2026-12-02): the 8 Traps that answer an attack, a summon or a face-up monster.
+   Weight = half the share of our 53 Goat deck lists that run it, half how often players had it Set in 1,937 saved Goat duels
+   (scaled to the deck share): Ring of Destruction 44 decks / 22.5% of duels, Mirror Force 31 / 13.1%, Torrential Tribute 24 / 13.1%,
+   Solemn Judgment 21 / 14.7%, Call of the Haunted 17 / 10.4%, Sakuretsu Armor 13 / 9.9%, Raigeki Break 4 / 10.1%, Magic Cylinder 3 / 5.4%.
+   Trap Dustshoot and Dust Tornado are common but answer neither an attack nor a summon, so they are left out. q 0.3: the top
+   decks run 6 or 7 Traps among 22 or 23 Spells and Traps. */
+  setGuess: { q: 0.3, cards: [['Ring of Destruction', 0.83], ['Mirror Force', 0.53], ['Torrential Tribute', 0.47], ['Solemn Judgment', 0.47],
+    ['Call of the Haunted', 0.35], ['Sakuretsu Armor', 0.31], ['Raigeki Break', 0.22], ['Magic Cylinder', 0.13]] },
+  /* Traps tied to a few decks (run by 5 decks or fewer: the Burn Traps sit in 5), in game-engine's readSets shape: sig = up to 3
+   non-Trap cards that mark the deck (run by 3 decks or fewer, the ones it runs most), weight = copies / 3. Left out as no threat
+   to an attack or summon: Jar of Greed, Trap Dustshoot, Dust Tornado, Reckless Greed, Return from the Different Dimension,
+   Mind Crush, Robbin' Goblin. Royal Decree (9 decks) and Desert Sunlight (6) are spread too wide to mark a deck. */
+  deckTraps: [
+    {"deck": "Burn", "sig": ["Giant Germ", "Big Shield Gardna"], "cards": [["Just Desserts", 1], ["Ojama Trio", 1], ["Secret Barrel", 1], ["Ceasefire", 0.33]]},
+    {"deck": "Lockdown Burn", "sig": ["Lava Golem", "Messenger of Peace", "Stealth Bird"], "cards": [["Nightmare Wheel", 1], ["Gravity Bind", 0.67], ["Ceasefire", 0.33]]},
+    {"deck": "Reasoning Gate", "sig": ["Sacred Crane", "Monster Gate", "Reasoning"], "cards": [["Ceasefire", 0.33]]},
+    {"deck": "Panda Burn", "sig": ["Gyaku-Gire Panda", "Big Shield Gardna"], "cards": [["Just Desserts", 1], ["Nightmare Wheel", 1], ["Ojama Trio", 1], ["Secret Barrel", 1], ["Gravity Bind", 0.67], ["Ceasefire", 0.33]]},
+    {"deck": "Relinquished", "sig": ["Manju of the Ten Thousand Hands", "Relinquished", "Black Illusion Ritual"], "cards": [["Phoenix Wing Wind Blast", 1]]},
+    {"deck": "Flip Control", "sig": ["Mask of Darkness", "Golem Sentry"], "cards": [["Nightmare Wheel", 1]]},
+    {"deck": "Tiger Stun", "sig": ["King Tiger Wanghu"], "cards": [["Compulsory Evacuation Device", 1], ["Light of Intervention", 0.67]]},
+    {"deck": "Drain Burn", "sig": ["Wave-Motion Cannon", "Ryu Kokki"], "cards": [["Nightmare Wheel", 1], ["Seven Tools of the Bandit", 1], ["Skill Drain", 1], ["Gravity Bind", 0.67], ["Magic Jammer", 0.67]]},
+    {"deck": "Bazoo Return", "sig": ["Bazoo the Soul-Eater", "Skilled Dark Magician"], "cards": [["Widespread Ruin", 1]]},
+    {"deck": "Stein OTK", "sig": ["Byser Shock", "Emergency Provisions", "Gear Golem the Moving Fortress"], "cards": [["Secret Barrel", 0.33]]},
+    {"deck": "Drain Beat", "sig": ["Jirai Gumo", "Zombyra the Dark", "Goblin Attack Force"], "cards": [["Skill Drain", 0.67], ["Widespread Ruin", 0.67]]},
+    {"deck": "Stall Burn", "sig": ["Nimble Momonga", "Giant Germ", "Wave-Motion Cannon"], "cards": [["Just Desserts", 1], ["Nightmare Wheel", 1], ["Ojama Trio", 1]]},
+    {"deck": "Warrior Control", "sig": ["D.D. Survivor", "My Body as a Shield", "Airknight Parshath"], "cards": [["Mirror Wall", 0.33]]},
+    {"deck": "Chaos Zombie", "sig": ["Vampire Lord", "Book of Life"], "cards": [["Bottomless Trap Hole", 0.67]]},
+    {"deck": "Jar Burn", "sig": ["Book of Taiyou", "The Shallow Grave", "Monster Reincarnation"], "cards": [["Secret Barrel", 1]]},
+    {"deck": "Heavy Slump", "sig": ["Chain Energy", "Nightmare Penguin", "Golem Sentry"], "cards": [["Compulsory Evacuation Device", 1], ["Heavy Slump", 1]]},
+    {"deck": "Bazoo Burn", "sig": ["Bazoo the Soul-Eater"], "cards": [["Just Desserts", 1], ["Ojama Trio", 1], ["Secret Barrel", 0.67], ["Ceasefire", 0.33]]},
+    {"deck": "Last Turn", "sig": ["Jowgen the Spiritualist"], "cards": [["Self-Destruct Button", 1], ["Wall of Revealing Light", 1], ["Last Turn", 0.67]]}
+  ],
   // Goat uses the shared level settings as they are
   levels: {},
   /* New levels on trial (brain split step 6; play as 'new-<level>'; players don't see them yet). new-beginner (goat-engine,
