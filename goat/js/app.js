@@ -1071,6 +1071,10 @@ function dkFit(){
   const bottom=()=>fx.getBoundingClientRect().bottom+scrollY;
   const limit=three?wk.getBoundingClientRect().bottom+scrollY-2:innerHeight-8;
   while(w>30&&bottom()>limit){w--;set(w)}
+  // when the deck is limited by height, the side panes share the leftover width (in the 210:280 ratio of the
+  // reference layout), so the three panes always fill the screen edge to edge with no gaps
+  if(three){const dw=10*w+9*G,left=Math.max(0,inner-dw-2*16);
+    wk.style.setProperty('--lw',Math.max(210,Math.floor(left*210/490))+'px');wk.style.setProperty('--rw',Math.max(280,Math.floor(left*280/490))+'px')}
 }
 let DKFT=0;const dkRefit=()=>{clearTimeout(DKFT);DKFT=setTimeout(dkFit,80)};addEventListener('resize',dkRefit);addEventListener('load',dkRefit);
 // re-measure when anything above the deck changes height after it's drawn (the site banner, fonts, the header)
