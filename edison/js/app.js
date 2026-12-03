@@ -1528,7 +1528,7 @@ function cardViewHTML(r,lessonCard,page){
       ${page?`<h1 class="cvh">${esc(r.n)}</h1>`:`<h3>${esc(r.n)}</h3>`}
       <div class="meta">${esc(statLine(r))}</div>
       <p style="margin:0">Banlist: <b>${ban}</b>${r.b?` <span class="badge b-${r.b}">${r.b}</span>`:''}</p>
-      ${stapleShare(r.id)?`<p style="margin:2px 0 0">Staple: <b>in ${stapleShare(r.id)}% of decks</b> <a class="badge b-st" href="#staples" title="See all staples">Staple</a></p>`:''}
+      ${stapleShare(r.id)?`<p style="margin:2px 0 0">Staple: <b>in ${stapleShare(r.id)}% of ${window.EDISON_TOURNAMENT?"tournament ":""}decks</b> <a class="badge b-st" href="#staples" title="See all staples">Staple</a></p>`:''}
       <h4>Edison text</h4>
       <p class="ctext">${esc(edison)}</p>
       ${differs?`<details><summary>Printed text (newer wording, may work differently)</summary><div class="rul">${esc(r.tx)}</div></details>`:''}
@@ -1586,9 +1586,9 @@ const RACES=[...new Set(DB.filter(isMonR).map(r=>r.r))].sort();
 const ABILS=['Tuner','Synchro','Fusion','Ritual','Normal','Effect','Flip','Gemini','Union','Spirit','Toon'];
 const SUBS=['Normal','Quick-Play','Continuous','Equip','Field','Ritual','Counter'];
 const blankFilter=()=>({q:'',where:'name',kind:'',staple:'',attr:'',race:'',ab:'',sub:'',ban:'',lvMin:'',lvMax:'',atkMin:'',atkMax:'',defMin:'',defMax:'',sort:'name'});
-let STAPLE_IDS=null;const stapleIds=()=>STAPLE_IDS||(STAPLE_IDS=new Set(stapleData('all').rows.map(x=>x.r.id)));
+let STAPLE_IDS=null;const stapleIds=()=>STAPLE_IDS||(STAPLE_IDS=new Set(stapleData(window.EDISON_TOURNAMENT?'tour':'all').rows.map(x=>x.r.id)));
 // A card's staple share (percent of all decks), or 0 if it isn't a staple. Shown in the card view.
-let STAPLE_PCT=null;const stapleShare=id=>{if(!STAPLE_PCT)STAPLE_PCT=new Map(stapleData('all').rows.map(x=>[x.r.id,Math.round(x.share*100)]));return STAPLE_PCT.get(id)||0};
+let STAPLE_PCT=null;const stapleShare=id=>{if(!STAPLE_PCT)STAPLE_PCT=new Map(stapleData(window.EDISON_TOURNAMENT?'tour':'all').rows.map(x=>[x.r.id,Math.round(x.share*100)]));return STAPLE_PCT.get(id)||0};
 const num=v=>{const x=parseInt(v,10);return isNaN(x)?null:x};
 function cardMatch(r,s){
   if(s.q){const q=s.q.toLowerCase();const hay=s.where==='text'?r.n+' '+(r.ps||'')+' '+r.tx:r.n;if(!hay.toLowerCase().includes(q))return false}
@@ -1856,8 +1856,14 @@ function siteSearch(raw){
 
 /* Staples: worked out from the starter decks, not hand-picked. A card's share is the number of decks that run it
  (Main, Extra or Side) out of the decks counted; it is a staple at 25% or more. */
-let STAPLE_SCOPE='all';
+/* Staples come from tournament play (Zack, 2026-12-03, DECK_TIERS_PLAN.md): each card's share of the top TopDeck.gg lists from
+   the past month (data/tournament.js). The Starter lists are still a choice, and the lessons keep using them. */
+const TOUR=window.EDISON_TOURNAMENT||null;
+let STAPLE_SCOPE=TOUR?'tour':'all';
 function stapleData(scope){
+  if(scope==='tour'&&TOUR){const n=TOUR.lists;
+    const rows=TOUR.usage.map(([id,k,c])=>({r:BYID.get(id),share:k/n,avg:c/k,decks:k})).filter(x=>x.r&&x.share>=.25).sort((a,b)=>b.share-a.share||a.r.n.localeCompare(b.r.n));
+    return {rows,n}}
   const decks=scope==='top'?DECKS.filter(d=>d.tier==='Best'||d.tier==='Competitive'):DECKS;
   const use=new Map();
   for(const d of decks){const counts=new Map();for(const id of [...d.main,...d.extra,...d.side])counts.set(id,(counts.get(id)||0)+1);
@@ -1867,13 +1873,15 @@ function stapleData(scope){
 }
 function renderStaples(){
   if(!DECKS.length){app.innerHTML=noData();return}
-  const {rows,n}=stapleData(STAPLE_SCOPE);
+  const {rows,n}=stapleData(STAPLE_SCOPE);const tour=STAPLE_SCOPE==='tour';
   const groups=[['Monsters',x=>isMonR(x.r)&&!isExtraR(x.r)],['Spells',x=>x.r.k==='spell'],['Traps',x=>x.r.k==='trap'],['Extra Deck',x=>isExtraR(x.r)]];
   const card=x=>`<div class="stp">${thumb(x.r)}<div class="stbar" role="img" aria-label="In ${Math.round(x.share*100)}% of decks"><i style="width:${Math.round(x.share*100)}%"></i></div><small>${Math.round(x.share*100)}% of decks · ${x.avg.toFixed(1).replace('.0','')} ${x.avg<1.05?'copy':'copies'} avg</small></div>`;
-  app.innerHTML=`<div class="pagehead"><div><h1>Staples</h1><p class="note" style="margin:4px 0 0;max-width:760px">The cards that show up across many Edison decks. Each one's share is how many of the ${n} decks counted run it (Main, Extra or Side Deck), with the average copies those decks play. Cards in 25% or more of decks are listed.</p></div>
-    <div class="chips" role="group" aria-label="Decks to count"><button class="chip ${STAPLE_SCOPE==='all'?'on':''}" data-scope="all">All ${DECKS.length} decks</button><button class="chip ${STAPLE_SCOPE==='top'?'on':''}" data-scope="top">Top tier and competitive only</button></div></div>
+  const intro=tour?`The cards that show up most in Edison tournaments right now. Each one's share is how many of ${n} top-finishing tournament lists run it (Main, Extra or Side Deck), with the average copies those lists play. The lists are the best finishes of every deck played 4 or more times at tournaments from ${esc(TOUR.source.replace(/^.*\((.*)\).*$/,'$1'))}. Cards in 25% or more of lists are listed.`
+    :`The cards that show up across many of our Starter lists. Each one's share is how many of the ${n} lists counted run it (Main, Extra or Side Deck), with the average copies those lists play. Cards in 25% or more of lists are listed.`;
+  app.innerHTML=`<div class="pagehead"><div><h1>Staples</h1><p class="note" style="margin:4px 0 0;max-width:760px">${intro}</p></div>
+    <div class="chips" role="group" aria-label="Decks to count">${TOUR?`<button class="chip ${tour?'on':''}" data-scope="tour">Tournament decks</button>`:''}<button class="chip ${STAPLE_SCOPE==='all'?'on':''}" data-scope="all">All ${DECKS.length} Starter lists</button><button class="chip ${STAPLE_SCOPE==='top'?'on':''}" data-scope="top">Starter: top tier and competitive</button></div></div>
     ${groups.map(([t,f])=>{const g=rows.filter(f);return g.length?`<section class="bsec"><h2>${t} <span class="note">(${g.length})</span></h2><div class="stgrid">${g.map(card).join('')}</div></section>`:''}).join('')}
-    <p class="note" style="margin-top:20px">Deck lists show how each strategy is built, so a card that only one archetype plays won't appear here even if that deck is strong. The <a href="#banlist">banlist</a> caps how many copies anyone can play.</p>${srcNote()}`;
+    <p class="note" style="margin-top:20px">${tour?'Tournament lists from TopDeck.gg. ':''}A card that only one archetype plays won't appear here even if that deck is strong. The <a href="#banlist">banlist</a> caps how many copies anyone can play.</p>${srcNote()}`;
   app.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{STAPLE_SCOPE=b.dataset.scope;renderStaples()});
 }
 
