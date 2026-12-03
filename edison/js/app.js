@@ -1,3 +1,7 @@
+/* A reload starts at the top of the page (Zack, 2026-12-02: a refresh "puts me to the bottom of the web page"): Build & buy
+   opens blank, so the page was much shorter than before the reload and the browser's remembered position became the bottom. */
+try{if((performance.getEntriesByType('navigation')[0]||{}).type==='reload'){history.scrollRestoration='manual';scrollTo(0,0);
+  addEventListener('load',()=>setTimeout(()=>{if(scrollY)scrollTo(0,0)},0),{once:true})}}catch(e){}
 /* ============ STORAGE (safe) ============ */
 const store={
   get(k,d){try{const v=localStorage.getItem('edison:'+k);return v?JSON.parse(v):d}catch(e){return d}},
@@ -2091,8 +2095,8 @@ const HIRAR=/Ultra|Secret|Ultimate|Gold|Ghost|Starlight|Platinum|Collector|Phara
 const CAPS=[5,10,15,20,25,30,0];
 // Fine-tune (Zack, 2026-12-02, step 3 of Build & buy): the buyer's rarity picks, per build. A print counts when its rarity
 // is in a ticked group; a card with no print in them falls back to the old pick.
-const RGROUPS=[['common','Common','#d9d4cc'],['rare','Rare','linear-gradient(135deg,#ecebef,#b9bcc7)'],['super','Super','linear-gradient(135deg,#9fd0ff,#e6f3ff,#7fb6ef)'],['ultra','Ultra','linear-gradient(135deg,#f6d77a,#fff3c4,#d9a93a)'],
-  ['secret','Secret','linear-gradient(135deg,#ffb3c7,#b3f0ff,#d6b3ff,#fff2a8)'],['qc','Quarter Century','linear-gradient(135deg,#c9a24a,#fff,#c0c0c8)'],['star','Starlight','linear-gradient(135deg,#fff,#b3e5ff,#ffc2f0,#fff7b3,#fff)'],['foil','Other foils','linear-gradient(135deg,#d6d6d6,#fff,#c4c4c4)']];
+const RGROUPS=[['common','Common','#d9d4cc'],['rare','Rare','linear-gradient(135deg,#ecebef,#b9bcc7)'],['super','Super Rare','linear-gradient(135deg,#9fd0ff,#e6f3ff,#7fb6ef)'],['ultra','Ultra Rare','linear-gradient(135deg,#f6d77a,#fff3c4,#d9a93a)'],
+  ['secret','Secret Rare','linear-gradient(135deg,#ffb3c7,#b3f0ff,#d6b3ff,#fff2a8)'],['qc','Quarter Century Secret Rare','linear-gradient(135deg,#c9a24a,#fff,#c0c0c8)'],['star','Starlight Rare','linear-gradient(135deg,#fff,#b3e5ff,#ffc2f0,#fff7b3,#fff)'],['foil','Other foils','linear-gradient(135deg,#d6d6d6,#fff,#c4c4c4)']];
 const rgroup=r=>{r=r||'';return /Quarter Century/.test(r)?'qc':/Starlight/.test(r)?'star':/Secret/.test(r)?'secret':/Ultra/.test(r)?'ultra':/^Super Rare$/.test(r)?'super':/^Rare$/.test(r)?'rare':/^Common$|Short Print|Technology Common/.test(r)?'common':'foil'};
 // how flashy a print is, lower is flashier: the high-rarity tiers, then Super, Rare, the rest
 const lrank=r=>{const t=rtier(r);return t<99?t:/Super/.test(r||'')?10:/^Rare$/.test(r||'')?11:12};
@@ -2283,8 +2287,14 @@ function renderBuy(){
     const want={budget:pool.filter(r=>r.k==='spell'||r.k==='trap'),tournament:pool.filter(r=>isMonR(r)&&!isExtraR(r)),collector:pool.slice().sort((a,b)=>val(b)-val(a))};
     for(const id of ['collector','tournament','budget']){const a=[];for(const r of want[id].concat(pool)){if(a.length===5)break;if(!used.has(r.id)&&!a.includes(r)){a.push(r);used.add(r.id)}}out[id]=a}
     return out})();
+  // Each tile's background monster: the first monster in its hand, or today's monsters from bg-monsters.js before a deck is
+  // picked (three different ones, none of today's page backgrounds)
+  const tileArt=(()=>{const out={},used=new Set;for(const t of BUYTIERS){const m=(hands[t.id]||[]).find(r=>isMonR(r)&&!used.has(r.id));if(m){used.add(m.id);out[t.id]=artURL(m)}}
+    const P=(window.LR_MON_POOLS||{})['edison']||[],today=(window.LR_MON_TODAY||[]).join(' '),d=Math.floor(Date.now()/864e5);let k=d*7;
+    for(const t of BUYTIERS){if(out[t.id])continue;for(let i=0;i<P.length;i++){const id=P[(k+i)%P.length];if(!used.has(id)&&!today.includes(id)){used.add(id);out[t.id]='img/'+id+'.webp';k+=i+1;break}}}
+    return out})();
   const fan=t=>{const a=hands[t.id]||[];
-    return a.length?`<span class="bfan bhand">${a.map((r,i)=>`<img src="${artURL(r)}" alt="" style="--i:${i-(a.length-1)/2}">`).join('')}</span>`:''};
+    return a.length?`<span class="bfan bhand">${a.map((r,i)=>`<img src="${artURL(r)}" alt="" style="--i:${i-(a.length-1)/2};--a:${Math.abs(i-(a.length-1)/2)};z-index:${5-Math.abs(i-(a.length-1)/2)}">`).join('')}</span>`:''};
   const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];if(col&&BUY.cmode!=='rare')return s&&defPrint(r.id,'collector')?`${esc(s[1])} · Original`:'Any print (original not listed)';const dp=pickPrint(it,BUY.tier);return dp?`${esc(dp[2])} · ${esc(dp[3])}`:'Best price, any print'};
   // Your deck rows (Zack, 2026-12-01: mock-up B with the print on one line): art-only thumbnail, name, the print picker left
   // of the quantity, then the price; on phones the price sits beside the name.
@@ -2303,7 +2313,7 @@ function renderBuy(){
        return `<div class="bsda"><span class="bsdfan">${u.slice(0,3).map(r=>`<span class="artcrop"><img src="${artURL(r)}" alt=""></span>`).join('')}</span><span><b>Side Deck</b><small>${sd.length} cards${havePrices&&c?` · +${money(c)}`:''}</small></span><button type="button" class="bsdadd" id="buyside">+ Add</button></div>`})():''}</section>
     <h2 class="bh bnumh"><span class="bstepn">2</span>Pick your build</h2>
     <div class="btiers">${BUYTIERS.map(t=>`<button type="button" class="btier${t.id===BUY.tier?' on':''}" data-tier="${t.id}" aria-pressed="${t.id===BUY.tier}">
-      <span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(itsT(t.id),t.id).t+buyShip(itsT(t.id)))}</b><small>est. with shipping</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
+      <span class="tbg" aria-hidden="true"${tileArt[t.id]?` style="--art:url(${new URL(tileArt[t.id],document.baseURI).href})"`:''}></span><span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(itsT(t.id),t.id).t+buyShip(itsT(t.id)))}</b><small>est. with shipping</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
     ${ftHTML()}
     <section class="bpanel"><div class="bfield bsearch"><label for="buyq">Add a card</label><input type="search" id="buyq" placeholder="Search a card name" autocomplete="off"><div class="bres2" id="buyres" role="listbox" aria-label="Matching cards"></div></div></section>
     <section class="bpanel"><div class="bhead"><h2>Your deck <span>${nAll} ${nAll===1?'card':'cards'}</span></h2>${nAll?'<button type="button" class="linkish" id="buyclr">Clear deck</button>':''}</div>

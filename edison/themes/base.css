@@ -1019,3 +1019,13 @@ html.mnav-open{overflow:hidden}
 .bhand{position:relative;display:block;height:96px;width:168px;margin:6px 0 2px 14px}
 .bhand img{position:absolute;left:50%;bottom:0;width:58px;height:84px;margin:0 0 0 -29px;transform-origin:50% 115%;transform:translateX(calc(var(--i) * 24px)) rotate(calc(var(--i) * 7deg));border:2px solid var(--surface);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 @media (max-width:600px){.bftseg{grid-template-columns:1fr}.btier .bhand{width:116px;height:82px;margin-left:6px}.btier .bhand img{width:46px;height:67px;margin-left:-23px;transform:translateX(calc(var(--i) * 15px)) rotate(calc(var(--i) * 6deg))}}
+/* Round 4 (Zack, 2026-12-02): an evenly spaced hand, and a blurred monster behind each build tile like the Buy page's tiles */
+.bhand img{transform-origin:50% 100%;transform:translate(calc(var(--i) * 25px),calc(var(--a) * var(--a) * 3px)) rotate(calc(var(--i) * 8deg))}
+@media (max-width:600px){.btier .bhand img{transform:translate(calc(var(--i) * 15px),calc(var(--a) * var(--a) * 2px)) rotate(calc(var(--i) * 7deg))}}
+.btier{isolation:isolate;overflow:hidden}.btier::before{z-index:2}.btier>*:not(.tbg){position:relative;z-index:1}
+.btier>.tbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;grid-column:auto!important;grid-row:auto!important}
+.btier>.tbg::before{content:"";position:absolute;left:-20px;right:-20px;top:-20px;height:300px;background:var(--art,none) 50% 27%/165% auto no-repeat;filter:blur(4px) saturate(1.2)}
+.btier>.tbg::after{content:"";position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,rgba(255,250,240,.15) 0%,rgba(255,250,240,.4) 45%,var(--surface,#fffaf0) 100%)}
+.bhand{height:112px}@media (max-width:600px){.btier .bhand{height:90px}}
+/* softer tile art so the labels and prices read cleanly */
+.btier>.tbg::after{background:linear-gradient(180deg,rgba(255,250,240,.62) 0%,rgba(255,250,240,.72) 45%,var(--surface,#fffaf0) 100%)}
