@@ -1043,3 +1043,12 @@ html.mnav-open{overflow:hidden}
 .btiers.bdeal .bp b{display:inline-block;animation:bpricepop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--t) * 110ms + 420ms - var(--dt, 0ms))}
 @media (prefers-reduced-motion:reduce){.btiers.bdeal .bhand img,.btiers.bdeal .bp b{animation:none}}
 @media (max-width:600px){.btier .bhand{width:112px;height:96px;margin-left:4px}.btier .bhand img{width:48px;height:70px;margin-left:-24px;transform:translate(calc(var(--i) * 14px),calc(var(--a) * var(--a) * 3px)) rotate(calc(var(--i) * 7deg))}}
+/* Round 6 (Zack, 2026-12-02): black taglines over the art, no white card border, a colour per build tag */
+.btiers .btier .bp em{color:var(--ink)}
+.bhand img{border:0!important;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.btiers .btier[data-tier=budget]>.bn{background:#e2f2e8;color:#1f6b43}
+.btiers .btier[data-tier=tournament]>.bn{background:#fde5d8;color:#a8380b}
+.btiers .btier[data-tier=collector]>.bn{background:#ece3fb;color:#5a2db0}
+@media (min-width:601px){.bhand{height:152px}.bhand img{bottom:36px}}
+/* the build tiles go side by side below 861px: the small hand from there down, the big centred one above */
+@media (min-width:601px) and (max-width:860px){.btier .bhand{justify-self:center;align-self:center;width:112px;height:96px;margin:0 0 0 4px}.btier .bhand img{width:48px;height:70px;margin-left:-24px;bottom:10px;transform:translate(calc(var(--i) * 14px),calc(var(--a) * var(--a) * 3px)) rotate(calc(var(--i) * 7deg))}}
