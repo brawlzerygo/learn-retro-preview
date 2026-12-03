@@ -1734,6 +1734,7 @@ function wkNav(groups,cur){
 function wkShell(groups,cur,main,right,top){
   app.classList.add('dkwide');
   return `<div class="wk${right!=null?' wk3':''}"><div class="wk-side">${wkNav(groups,cur)}</div>${top?`<div class="wk-top"><button type="button" class="wk-bar" aria-expanded="false">Browse all decks <b aria-hidden="true">▾</b></button>${top}</div>`:''}<div class="wk-main">${top?'':'<button type="button" class="wk-bar" aria-expanded="false">Browse all decks <b aria-hidden="true">▾</b></button>'}${main}</div>${right!=null?`<aside class="wk-right dkview" aria-label="Card viewer">${right}</aside>`:''}</div>`}
+let WKSCROLL=0;const WKOPEN=new Set;
 function wkWire(){
   const wk=app.querySelector('.wk');if(!wk)return;
   const f=wk.querySelector('.wk-find'),none=wk.querySelector('.wk-none');
@@ -1742,7 +1743,11 @@ function wkWire(){
     none.hidden=n>0};
   const bar=wk.querySelector('.wk-bar');bar.onclick=()=>{const o=!wk.classList.contains('wkopen');wk.classList.toggle('wkopen',o);bar.setAttribute('aria-expanded',String(o))};
   wk.querySelectorAll('.wk-nav a').forEach(a=>a.addEventListener('click',()=>wk.classList.remove('wkopen')));
-  const on=wk.querySelector('.wk-nav a.on');if(on){const n=wk.querySelector('.wk-nav');n.scrollTop=Math.max(0,on.offsetTop-n.clientHeight/3)}
+  // the list never jumps: it keeps its scroll position and open groups from page to page, whichever deck you open
+  // (Zack, 2026-12-03: "the whole menu on the left side needs to have consistent behavior")
+  const nav=wk.querySelector('.wk-nav');nav.scrollTop=WKSCROLL;nav.addEventListener('scroll',()=>{WKSCROLL=nav.scrollTop},{passive:true});
+  nav.querySelectorAll('details').forEach(dt=>{const t=dt.querySelector('summary').firstChild.textContent.trim();if(WKOPEN.has(t))dt.open=true;
+    dt.addEventListener('toggle',()=>{if(dt.open)WKOPEN.add(t);else WKOPEN.delete(t)})});
 }
 // o: {groups, cur, title, tag, bar (html after the title), acts, main, extra, side, xl, side2 (html under the viewer), body (html in place of the deck), credit}
 function deckPage(o){
@@ -1755,10 +1760,18 @@ function deckPage(o){
   app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp">${deck}</div>`,right,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div></div>`)+(o.src||`<p class="srcnote">Card text and images are © Konami.</p>`);
   wkWire();
   const frame=app.querySelector('.dkframe'),wide=()=>frame&&frame.offsetParent!==null;
+  // hovering previews a card; clicking locks it in the viewer until another card is clicked, and clicking it again unlocks
+  // (Zack, 2026-12-03: "clicking a card... needs to lock it into the frame on the right")
+  let lock=null;
   app.querySelectorAll('.dkfx .d10c,.tdcn[data-dk]').forEach(b=>{const r=BYID.get(+b.dataset.dk);
     const show=()=>{if(wide()&&r)frame.innerHTML=dkViewer(r)};
-    b.addEventListener('mouseenter',show);b.addEventListener('focus',show);
-    b.addEventListener('click',()=>{if(wide())show();else showReal(b.dataset.dk)})});
+    const peek=()=>{if(!lock)show()};
+    b.addEventListener('mouseenter',peek);b.addEventListener('focus',peek);
+    b.addEventListener('click',()=>{if(!wide()){showReal(b.dataset.dk);return}
+      app.querySelectorAll('.d10c.dklock').forEach(x=>x.classList.remove('dklock'));
+      if(lock===b){lock=null;b.setAttribute('aria-pressed','false');return}
+      if(lock)lock.setAttribute('aria-pressed','false');
+      lock=b;b.classList.add('dklock');b.setAttribute('aria-pressed','true');show()})});
   dkFit();requestAnimationFrame(dkFit);document.fonts&&document.fonts.ready.then(dkFit);setTimeout(dkFit,400);setTimeout(dkFit,1200);
 }
 // size the cards so the whole deck fits beside the list and the viewer: Main Deck 10 across, Extra and Side 15 across at the same width
