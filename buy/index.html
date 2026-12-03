@@ -19,9 +19,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/edison/themes/base.css?v=fl">
 <link rel="stylesheet" href="/edison/themes/index.css?v=f2">
-<link rel="stylesheet" href="/buy/buy.css?v=6">
+<link rel="stylesheet" href="/buy/buy.css?v=7">
 <script src="/consent.js" defer></script>
-<script src="/bg-monsters.js?v=6" defer></script>
+<script src="/bg-monsters.js?v=7" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does Learn Retro sell cards?","acceptedAnswer":{"@type":"Answer","text":"No. We build the list and send it to TCGplayer, where real sellers fill your order. TCGplayer sets the final prices and shipping."}},{"@type":"Question","name":"Where do the prices come from?","acceptedAnswer":{"@type":"Answer","text":"TCGplayer's price data, refreshed every day. The date is on every price we show."}},{"@type":"Question","name":"Which printings do I get?","acceptedAnswer":{"@type":"Answer","text":"By default, each card's best-priced print. Pick Collector for the original print of every card."}},{"@type":"Question","name":"How do I pay less for shipping?","acceptedAnswer":{"@type":"Answer","text":"After Add to Cart, tap Optimize my cart. TCGplayer moves your cards to fewer sellers."}}]}</script>
 <link rel="stylesheet" href="/rewind.css?v=17">
 <script src="/rewind.js?v=8"></script>
@@ -72,9 +72,12 @@
   <p class="lrf-links"><a href="/privacy/">Privacy</a><a class="lr-cookie-link" href="/privacy/#cookie-settings">Cookie settings</a></p>
 </div></div>
 </footer>
-<script>/* Each Buy tile shows a blurred monster from its era, a new one each day (Zack, 2026-12-02, option B "art header"), picked from bg-monsters.js pools. */
+<script>/* Each Buy tile shows a blurred monster from its era, a new one each day (Zack, 2026-12-02, option B "art header"), picked from bg-monsters.js pools.
+   Rule (Zack, 2026-12-02): three different monsters, none of them one of today's background monsters. */
 document.addEventListener('DOMContentLoaded',function(){var P=window.LR_MON_POOLS;if(!P)return;var n=new Date(),d=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5);
-var pick={edison:['edison',P.edison[(d*7)%P.edison.length]],goat:['goat',P.goat[(d*7+3)%P.goat.length]]};var mf=d%2?'goat':'edison';pick.market=[mf,P[mf][(d*13+5)%P[mf].length]];
-document.querySelectorAll('.tbg[data-f]').forEach(function(t){var p=pick[t.dataset.f];if(p)t.style.setProperty('--art','url(/'+p[0]+'/img/'+p[1]+'.webp)')})});</script>
+var used={};(window.LR_MON_TODAY||[]).forEach(function(u){var m=/(\d+)\.webp/.exec(u);if(m)used[m[1]]=1});
+function take(f,start){var L=P[f];for(var i=0;i<L.length;i++){var id=L[(start+i)%L.length];if(!used[id]){used[id]=1;return '/'+f+'/img/'+id+'.webp'}}return ''}
+var pick={edison:take('edison',d*7),goat:take('goat',d*7+3)};pick.market=take(d%2?'goat':'edison',d*13+5);
+document.querySelectorAll('.tbg[data-f]').forEach(function(t){var u=pick[t.dataset.f];if(u)t.style.setProperty('--art','url('+u+')')})});</script>
 </body>
 </html>

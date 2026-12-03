@@ -50,3 +50,4 @@
 .mz .door .tbg::before{content:"";position:absolute;left:-20px;right:-20px;top:-20px;height:330px;background:var(--art,none) 50% 27%/165% auto no-repeat;filter:blur(4px) saturate(1.2)}
 .mz .door .tbg::after{content:"";position:absolute;left:0;right:0;top:0;height:330px;background:linear-gradient(180deg,rgba(255,250,240,.15) 0%,rgba(255,250,240,.35) 50%,rgb(255,250,240) 100%)}
 @media(max-width:860px){.mz .door .fan{transform:scale(.86);transform-origin:50% 70%}}
+.mz .door>.tbg{grid-column:auto!important;grid-row:auto!important}/* an absolute grid child with a grid-column only covers that column: keep the art on the whole tile */
