@@ -1526,7 +1526,9 @@ function ftWire(){
   if($('ftmaxx'))$('ftmaxx').onclick=()=>keep(()=>{BUY.max=null;renderBuy()});
   document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>keep(()=>{BUY.max=+b.dataset.qp;renderBuy()}));
   // at least one rarity and one condition stay on
-  document.querySelectorAll('[data-rg]').forEach(b=>b.onchange=()=>{const a=rarOf(t).slice(),k=b.dataset.rg,i=a.indexOf(k);if(!b.checked){if(a.length===1){b.checked=true;return}a.splice(i,1)}else if(i<0)a.push(k);keep(()=>{BUY.rar={...BUY.rar,[t]:a};buysave();renderBuy()})});
+  document.querySelectorAll('[data-rg]').forEach(b=>b.onchange=()=>{const a=rarOf(t).slice(),k=b.dataset.rg,i=a.indexOf(k);if(!b.checked){if(a.length===1){b.checked=true;return}a.splice(i,1)}else if(i<0)a.push(k);BUY.rar={...BUY.rar,[t]:a};buysave();
+    // let the switch slide before the page redraws (Zack, 2026-12-02: "a slide back and forth rather than just instant")
+    clearTimeout(ftWire.tm);ftWire.tm=setTimeout(()=>keep(renderBuy),matchMedia('(prefers-reduced-motion: reduce)').matches?0:220)});
   document.querySelectorAll('[data-cd]').forEach(b=>b.onchange=()=>{const a=condOf(t).slice(),k=b.dataset.cd,i=a.indexOf(k);if(!b.checked){if(a.length===1){b.checked=true;return}a.splice(i,1)}else if(i<0)a.push(k);a.sort((x,y)=>CONDS.findIndex(c=>c[0]===x)-CONDS.findIndex(c=>c[0]===y));keep(()=>{BUY.cond={...BUY.cond,[t]:a};buysave();renderBuy()})});
 }
 function renderBuy(){
