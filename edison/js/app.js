@@ -1956,13 +1956,15 @@ function renderDecks(){
     <p class="tdnote" id="dknote">${esc(note)}</p><div class="tdrows" id="dkrows"></div></div>`)+'<p class="srcnote">Tournament deck lists sourced from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a>; Starter decks based on edisonformat.net. Card text and images are © Konami.</p>';
   wkWire();
   app.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{DECKTAB=b.dataset.start;store.set('decktab2',DECKTAB);renderDecks();app.querySelector('.tdtabs')?.scrollIntoView({block:'start',behavior:'smooth'})});
+  // tournament decks stay grouped by tier (Top 5, Competitive, Rogue, Casual), then by how many play them (Zack, 2026-12-03)
+  const TORD=d=>['Top 5','Competitive','Rogue','Casual'].indexOf(d.tier);
   const draw=()=>{
     const favs=tdFav(),q=DECKQ.trim().toLowerCase(),tour=['Top 5','Competitive','Rogue'].includes(DECKTAB);
     const has=(name,lists)=>!q||name.toLowerCase().includes(q)||lists.some(l=>[...l.main,...l.extra,...l.side].some(id=>{const r=BYID.get(id);return r&&r.n.toLowerCase().includes(q)}));
     const keep=(k,name,lists)=>(!DECKFAVONLY||favs.includes(k))&&has(name,lists);
     const fav=k=>favs.includes(k)?0:1,az=(a,b)=>a.name.localeCompare(b.name);
     const T=(DECKTAB==='All'?TDECKS:tour||DECKTAB==='Casual'?TDECKS.filter(d=>d.tier===DECKTAB):[]).filter(d=>keep(d.name,d.name,d.versions))
-      .sort((a,b)=>fav(a.name)-fav(b.name)||(DECKSORT==='az'?az(a,b):(b.share||0)-(a.share||0)));
+      .sort((a,b)=>fav(a.name)-fav(b.name)||(DECKSORT==='az'?az(a,b):TORD(a)-TORD(b)||(b.share||0)-(a.share||0)));
     const S=(DECKTAB==='All'||DECKTAB==='Starter'?SDECKS:DECKTAB==='Casual'?SDECKS.filter(d=>d.casual):[]).filter(d=>keep('s:'+d.name,d.name,[d]))
       .sort((a,b)=>fav('s:'+a.name)-fav('s:'+b.name)||(DECKSORT==='az'?az(a,b):0));
     const n=T.length+S.length,el=document.getElementById('dkrows');
