@@ -1144,9 +1144,11 @@ function pageMeta(h){
   if(h.startsWith('rules-')){const R=window.EDISON_RULES;const x=R&&R.sections.find(y=>y.id===h.slice(6));if(x)return setMeta(`${x.title}: Edison Format Rules${T}`,PAGEMETA.rules[1],h)}
   const m=PAGEMETA[h]||PAGEMETA.home;setMeta(h==='home'?m[0]+T:m[0]+T,m[1],PAGEMETA[h]?h:'home');
 }
+// moving between deck pages (or back to Decks home) keeps the page where it is (Zack, 2026-12-03: "whatever you click, you just stay there")
+const DKKEY=k=>/^(decks$|deck-|tdeck-|sdeck-)/.test(k||'');let LASTKEY='';
 function route(){
   closeModal();app.classList.remove('dkwide');
-  const h=curKey();
+  const h=curKey(),stay=DKKEY(h)&&DKKEY(LASTKEY),keepY=scrollY;LASTKEY=h;
   document.querySelectorAll('#nav > a').forEach(a=>a.classList.toggle('on',h===a.dataset.v));
   document.querySelectorAll('.ndrop-btn').forEach(b=>b.classList.toggle('on',b.dataset.group.split(' ').some(t=>h.startsWith(t))));
   document.querySelectorAll('.ndrop-menu a,.mnav a').forEach(a=>a.classList.toggle('on',(a.dataset.k||(a.getAttribute('href').startsWith('#')?a.getAttribute('href').slice(1):pathToKey(new URL(a.href).pathname)))===h));closeMenus();
@@ -1173,7 +1175,7 @@ function route(){
   else renderHome();
   fitTables(app);
   linkify(document);pageMeta(h);
-  window.scrollTo(0,0);
+  window.scrollTo(0,stay?keepY:0);
 }
 /* Tables read in one line per row: a column whose cells are all short (a label, a size, a level) never wraps,
  so only the longer explaining column (usually "Description") breaks onto a second line. */
@@ -1809,7 +1811,7 @@ function dkFit(){
     const wRef=Math.max(30,Math.min(112,Math.floor((avW-9*G)/10),Math.floor((avail-over-6*G+r*2*G/3)/(r*16/3))));
     const dw=10*wRef+9*G,left=Math.max(0,inner-dw-2*16);
     wk.style.setProperty('--dw',dw+'px');
-    wk.style.setProperty('--lw',Math.max(210,Math.floor(left*210/490))+'px');wk.style.setProperty('--rw',Math.max(280,Math.floor(left*280/490))+'px');
+    wk.style.setProperty('--lw',Math.max(210,Math.floor(left*210/490))+'px');
     if(w>wRef){w=wRef;fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px')}
   }
 }
