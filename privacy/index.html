@@ -40,10 +40,11 @@
 <h2>The short version</h2>
 <ul>
 <li>The site doesn't sell or share your data for advertising.</li>
-<li>We don't ask for your name, email address or any other personal details.</li>
+<li>We don't ask for your name or other personal details. An email is needed only if you make a Play profile, and our sign-in provider holds it, not us.</li>
 <li>We use Google Analytics to count visits. You can turn it off at any time in <a href="#cookie-settings">Cookie settings</a>, and in the EU, the UK and Switzerland it stays off until you say yes.</li>
 <li>The duel game saves finished duels and the problem reports you send, so we can fix bugs and make the computer opponent better. None of it includes your name or your IP address.</li>
-<li>Your theme, lesson progress, decks and game settings are saved in your own browser, not on our servers.</li>
+<li>Your theme, lesson progress, decks and game settings are saved in your own browser. If you make a Play profile, your decks, stats and settings are also saved to it so they follow you between devices.</li>
+<li>You can delete your Play profile and everything saved to it at any time.</li>
 </ul>
 <h2>Google Analytics</h2>
 <p>We use Google Analytics to count visits: which pages are read, roughly where visitors come from, and what kind of device they use. It sets cookies in your browser so it can tell a new visit from a returning one. We use it only to see which lessons and tools people use, so we know what to build next.</p>
@@ -61,6 +62,14 @@
 <p>If you send a report with "Report a problem", we receive what you typed, the card you picked, the game version, the type of device, and that duel (the decks used and every move), so we can replay it and fix the bug. Please don't type personal details into a report.</p>
 <h3>How our server handles these</h3>
 <p>Saved duels and problem reports go to a small server we run on Cloudflare. We store only what is listed above. Your IP address is never saved: like any website, the server needs your connection to send its answer back, and to stop spam it keeps a running count of requests from the same connection for ten minutes, in short-term memory only, never in our database.</p>
+<h2>Play profiles (accounts)</h2>
+<p>A profile in the duel game is optional. You can play without one. Making one lets your decks, stats and settings follow you to any device you sign in on. You must be 13 or older to make one.</p>
+<h3>Signing in</h3>
+<p>Sign-in is handled by Firebase Authentication, a Google service, with an email and password or a Google account. Firebase holds your email address (and your password, if you use one) under Google's <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>. If you sign up with an email and password, Firebase sends you emails to confirm your address or reset your password, and nothing else.</p>
+<h3>What we store</h3>
+<p>On our server we store your profile under the account ID Firebase gives us: the username you choose, your saved decks, your stats and settings, and a link to the duels you saved before you signed in (if you choose to bring them in). We never store your email address, your real name or your IP address.</p>
+<h3>Deleting your profile</h3>
+<p>In the game, open Profile, then Account, then Delete my account. That removes your profile, your username and everything saved to it from our server, and deletes your sign-in from Firebase. Duels you saved earlier stay as anonymous duels with no link to you.</p>
 <h2>Saved in your browser</h2>
 <p>Some things are saved in your own browser only, so they're there next time you visit: your theme and lesson progress on the course sites, and your decks, settings and match history in the duel game. They never leave your device, and clearing your browser's site data removes them.</p>
 <h2>Cookies</h2>
@@ -76,8 +85,8 @@
 <div id="lr-cookie-settings"><noscript><p>Turn on JavaScript to change your cookie setting. With JavaScript off, Google Analytics can't load.</p></noscript></div>
 <p>Turning analytics off saves that choice in one small cookie (lr_consent) for all of learnretro.com, the duel game included, for a year, and deletes the Google Analytics cookies.</p>
 <h2>Changes to this page</h2>
-<p>If we add something new that collects data, like accounts in the future, this page will be updated before it goes live, and the date below will change.</p>
-<p>Last updated: November 30, 2026.</p>
+<p>If we add something new that collects data, this page will be updated before it goes live, and the date below will change.</p>
+<p>Last updated: December 3, 2026.</p>
 <h2>Contact</h2>
 <p>Questions about this page: message <a href="https://www.instagram.com/learnretroygo/" target="_blank" rel="noopener">Learn Retro on Instagram</a>.</p>
 </article>
