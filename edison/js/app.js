@@ -1726,7 +1726,7 @@ const DK_EMPTY='<div class="dkempty"><span class="dkslot"></span><p>Hover over o
 function wkNav(groups,cur){
   return `<nav class="wk-nav" aria-label="All decks"><a class="wk-home${cur==='decks'?' on':''}" href="#decks">Decks home</a>
     <input type="search" class="wk-find" placeholder="Find a deck" aria-label="Find a deck">
-    ${groups.map(([t,ds],gi)=>ds.length?`<details ${gi<2||ds.some(d=>d.key===cur)?'open':''}><summary>${esc(t)}<small>${ds.length}</small></summary><ul>${ds.map(d=>{const r=BYID.get(d.poster);
+    ${groups.map(([t,ds],gi)=>ds.length?`<details ${ds.some(d=>d.key===cur)?'open':''}><summary>${esc(t)}<small>${ds.length}</small></summary><ul>${ds.map(d=>{const r=BYID.get(d.poster);
       return `<li><a href="#${d.key}"${d.key===cur?' class="on" aria-current="page"':''}><i${r?` style="background-image:url('${new URL(artURL(r),document.baseURI).href}')"`:''}></i><span>${esc(d.name)}</span></a></li>`}).join('')}</ul></details>`:'').join('')}
     <p class="wk-none" hidden>No decks match.</p></nav>`}
 // right: a third column (the card viewer on deck pages), laid out like the game's Deck Builder: two equal side columns and
@@ -1766,12 +1766,13 @@ function deckPage(o){
 // cards size to the window height (86 px at most), and the middle column narrows with them so both side columns stay equal
 function dkFit(){
   const fx=app.querySelector('.dkfx'),wk=app.querySelector('.wk');if(!fx||!wk)return;
-  const phone=innerWidth<861,G=phone?3:5;fx.style.setProperty('--g',G+'px');
+  const phone=innerWidth<861,G=phone?3:4;fx.style.setProperty('--g',G+'px');
   const three=wk.classList.contains('wk3')&&matchMedia('(min-width:1341px)').matches;
   const cs=getComputedStyle(app),inner=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  const maxMid=three?inner-2*200-36:app.querySelector('.wk-main').clientWidth;
+  // the deck list is a narrow fixed column, the viewer at least 300 px; the deck takes the rest
+  const maxMid=three?inner-210-300-36:app.querySelector('.wk-main').clientWidth;
   const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px');wk.style.setProperty('--dw',(10*w+9*G)+'px')};
-  let w=Math.max(20,Math.min(86,Math.floor((maxMid-9*G)/10)));set(w);
+  let w=Math.max(20,Math.min(112,Math.floor((maxMid-9*G)/10)));set(w);
   if(phone)return;
   // measured from the top of the page, so it fits the same whatever the scroll position
   const bottom=()=>fx.getBoundingClientRect().bottom+scrollY;
@@ -1942,7 +1943,9 @@ function renderTDeck(name){
   const sel=tdSel(d),all=sel==='all',vi=all?0:sel,v=d.versions[vi],multi=d.versions.length>1;
   const o={name:d.name,main:[...v.main],extra:[...v.extra],side:[...v.side]};
   // the versions as one dropdown (Zack, 2026-12-03: "we should do like a drop down instead of like the tabs")
-  const vlabel=x=>`${ordn(x.standing)} · ${shortEv(x.event)} · ${dShort(x.date)}${x.record?' · '+x.record:''}`;
+  // short labels so the dropdown stays snug: placing, the event's first part (up to 30 letters) and the date; the rest is in the (i) panel
+  const evShort=e=>{let t=shortEv(e).split(' - ')[0];return t.length>30?t.slice(0,29).replace(/[\s,]+\S*$/,'')+'…':t};
+  const vlabel=x=>`${ordn(x.standing)} · ${evShort(x.event)} · ${dShort(x.date)}`;
   const pick=multi?`<label class="dkverw"><select class="dkver" aria-label="Version">${d.versions.map((x,i)=>`<option value="${i}"${!all&&i===sel?' selected':''}>${esc(vlabel(x))}</option>`).join('')}<option value="all"${all?' selected':''}>All ${d.versions.length} versions, side by side</option></select></label>`
     :`<span class="dkev">${esc(vlabel(v))}</span>`;
   const bar=pick+(all?'':`<button type="button" class="tdib" data-tdinfo="${esc(d.name)}" data-vi="${vi}" aria-label="About this version">${TD_INFO}</button>`);

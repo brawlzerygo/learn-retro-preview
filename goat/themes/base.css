@@ -1293,3 +1293,29 @@ html #app.dkwide{max-width:none!important;margin:10px 10px 14px!important;paddin
 .wk3 .dkacts{gap:5px}.wk3 .dkacts .btn{min-height:28px;padding:0 9px;font-size:10px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .wk3 .dklbl{margin-bottom:2px}.wk3 .dkblk{margin-top:4px}
 .wk3 .wk-home{padding:2px 4px}
+/* the version dropdown, snug (Zack, 2026-12-03) */
+.wk3 .dkverw{flex:0 1 auto;min-width:0}
+.wk3 select.dkver{height:28px;min-height:28px;padding:0 26px 0 9px;font-size:12px;line-height:26px;width:auto;max-width:330px;border-radius:7px;background-position:right 8px center;background-size:10px}
+html .wk3 select.dkver:not(#_){height:28px!important;min-height:28px!important;padding:0 26px 0 9px!important;font-size:12px!important;line-height:26px!important;width:auto!important;max-width:330px!important;border-radius:7px!important;background-position:right 8px center!important;background-size:10px!important}
+/* deck pages: narrow deck list, the deck as wide and tall as the screen allows, the viewer fits the screen (Zack, 2026-12-03) */
+.wk.wk3{grid-template-columns:210px var(--dw,905px) minmax(300px,1fr);gap:18px}
+.wk3 .wk-nav li a{padding:3px 5px}
+.wk3 .dklbl{font-size:9px;margin-bottom:2px}.wk3 .dklbl b{font-size:10px}
+.wk3 .dkblk{margin-top:3px}
+.wk-right.dkview{top:84px;max-height:calc(100vh - 96px);overflow:hidden;gap:8px}
+.wk-right .dkframe{min-height:0;max-height:calc(100vh - 290px);overflow:hidden}
+.wk-right .dkframe .dkcv{grid-template-rows:auto minmax(0,1fr);height:100%;gap:8px;padding:10px}
+.wk-right .dkframe .dkcv img{width:auto;max-width:72%;max-height:min(330px,38vh);justify-self:center}
+.wk-right .dkframe .dkcv>div{min-height:0;overflow:auto;scrollbar-width:thin}
+.wk-right .dkframe .dkcv p{font-size:12.5px;line-height:1.4}
+.wk-right .dkempty{padding:14px}.wk-right .dkslot{width:min(110px,40%)}
+@media(max-width:1340px){.wk.wk3{grid-template-columns:200px minmax(0,1fr)}.wk-right.dkview{max-height:none;overflow:visible}}
+@media(max-width:860px){.wk.wk3{display:block}}
+/* a wide viewer shows the card big with its text beside it */
+.wk-right .dkframe{container-type:inline-size}
+@container (min-width:520px){
+  .wk-right .dkframe .dkcv{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;align-items:start;gap:16px;padding:14px}
+  .wk-right .dkframe .dkcv img{max-width:none;width:auto;height:min(440px,calc(100vh - 330px));max-height:none}
+  .wk-right .dkframe .dkcv>div>b{font-size:18px}
+  .wk-right .dkframe .dkcv p{font-size:14px;line-height:1.5}
+}
