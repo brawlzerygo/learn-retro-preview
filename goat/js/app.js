@@ -1000,7 +1000,7 @@ function wkNav(groups,cur){
   return `<nav class="wk-nav" aria-label="All decks"><a class="wk-home${cur==='decks'?' on':''}" href="#decks">Decks home</a>
     <input type="search" class="wk-find" placeholder="Find a deck" aria-label="Find a deck">
     ${groups.map(([t,ds],gi)=>ds.length?`<details ${ds.some(d=>d.key===cur)?'open':''}><summary>${esc(t)}<small>${ds.length}</small></summary><ul>${ds.map(d=>{const r=BYID.get(d.poster);
-      return `<li><a href="#${d.key}"${d.key===cur?' class="on" aria-current="page"':''}><i${r?` style="background-image:url('${new URL(artURL(r),document.baseURI).href}')"`:''}></i><span>${esc(d.name)}</span></a></li>`}).join('')}</ul></details>`:'').join('')}
+      return `<li><a href="#${d.key}"${d.key===cur?' class="on" aria-current="page"':''}><i${r?` style="background-image:url('${artURL(r)}')"`:''}></i><span>${esc(d.name)}</span></a></li>`}).join('')}</ul></details>`:'').join('')}
     <p class="wk-none" hidden>No decks match.</p></nav>`}
 // right: a third column (the card viewer on deck pages), laid out like the game's Deck Builder: two equal side columns and
 // the deck in a fixed-width middle (Zack, 2026-12-03: "2 slivers on both sides that are the same size, and then the middle is main deck")

@@ -1727,7 +1727,7 @@ function wkNav(groups,cur){
   return `<nav class="wk-nav" aria-label="All decks"><a class="wk-home${cur==='decks'?' on':''}" href="#decks">Decks home</a>
     <input type="search" class="wk-find" placeholder="Find a deck" aria-label="Find a deck">
     ${groups.map(([t,ds],gi)=>ds.length?`<details ${ds.some(d=>d.key===cur)?'open':''}><summary>${esc(t)}<small>${ds.length}</small></summary><ul>${ds.map(d=>{const r=BYID.get(d.poster);
-      return `<li><a href="#${d.key}"${d.key===cur?' class="on" aria-current="page"':''}><i${r?` style="background-image:url('${new URL(artURL(r),document.baseURI).href}')"`:''}></i><span>${esc(d.name)}</span></a></li>`}).join('')}</ul></details>`:'').join('')}
+      return `<li><a href="#${d.key}"${d.key===cur?' class="on" aria-current="page"':''}><i${r?` style="background-image:url('${artURL(r)}')"`:''}></i><span>${esc(d.name)}</span></a></li>`}).join('')}</ul></details>`:'').join('')}
     <p class="wk-none" hidden>No decks match.</p></nav>`}
 // right: a third column (the card viewer on deck pages), laid out like the game's Deck Builder: two equal side columns and
 // the deck in a fixed-width middle (Zack, 2026-12-03: "2 slivers on both sides that are the same size, and then the middle is main deck")
@@ -1894,7 +1894,7 @@ const tdCredit=(extra='')=>`<p class="tdcredit">Deck lists from <a href="https:/
 const tdTag=(t,cls='')=>`<span class="tdtag ${t==='Top 5'?'t5':''} ${cls}">${esc(t)}</span>`;
 function tdChip(d,big){const v=d.versions[tdVer(d)],n=d.versions.length;
   return `<span class="tdchip"><span class="pl">${ordn(v.standing)}</span> <span class="ev">${esc(shortEv(v.event))} · </span><span class="dt">${dShort(v.date)}</span>${n>1?`<i></i><small>${tdVer(d)+1} of ${n}</small>`:''}</span>`}
-function tdPoster(id){const r=BYID.get(id);return `<span class="tdposter" style="background-image:url('${r?new URL(artURL(r),document.baseURI).href:''}')"></span>`}
+function tdPoster(id){const r=BYID.get(id);return `<span class="tdposter" style="background-image:url('${r?artURL(r):''}')"></span>`}
 function tdRow(d){const fav=tdFav().includes(d.name);
   return `<div class="tdrow"><a class="tdlink" href="#${tdKey(d)}" aria-label="${esc(d.name)}"></a>${tdPoster(d.poster)}<span class="tdmid"><b>${esc(d.name)}</b><span class="tdsub">${tdTag(d.tier,'m')}${tdChip(d)}</span></span>${tdTag(d.tier,'w')}
     <button type="button" class="tdib" data-tdinfo="${esc(d.name)}" aria-label="About this version of ${esc(d.name)}">${TD_INFO}</button>
