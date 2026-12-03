@@ -2097,6 +2097,7 @@ const rgroup=r=>{r=r||'';return /Quarter Century/.test(r)?'qc':/Starlight/.test(
 // how flashy a print is, lower is flashier: the high-rarity tiers, then Super, Rare, the rest
 const lrank=r=>{const t=rtier(r);return t<99?t:/Super/.test(r||'')?10:/^Rare$/.test(r||'')?11:12};
 const RORDER=['star','qc','secret','ultra','foil','super','rare','common'];
+// Budget keeps every rarity on (Zack, 2026-12-02: "all rarities can be there"): it takes the cheapest copy anyway
 const RDEF={budget:RGROUPS.map(g=>g[0]),tournament:['ultra','secret','qc','star','foil'],collector:RGROUPS.map(g=>g[0])};
 const CONDS=[['NM','Near Mint'],['LP','Lightly Played'],['MP','Moderately Played'],['HP','Heavily Played'],['DMG','Damaged']];
 const CDEF={budget:['LP','MP'],tournament:['NM'],collector:['NM']};
@@ -2157,8 +2158,8 @@ async function buyPrints(id){const b=id%64;if(!PRINTS[b])PRINTS[b]=fetch(`data/p
 function buyPrefetch(){const need=[...new Set(BUY.items.map(x=>x.id%64))].filter(b=>!PRINTS[b]);if(!need.length)return;
   Promise.all(need.map(b=>buyPrints(b))).then(()=>{if(curKey()==='buy')renderBuy()})}
 // The list starts empty on every visit (Zack, 2026-12-01: "upon open it should be blank"); only the build choice is remembered.
-let BUY=(()=>{const st=store.get('buy',{});return {items:[],from:'',src:'',edited:false,tier:st.tier||'tournament',cap:CAPS.includes(st.cap)?st.cap:10,rar:st.rar||{},cond:st.cond||{},max:null,ft:false}})();
-const buysave=()=>store.set('buy',{tier:BUY.tier,cap:BUY.cap,rar:BUY.rar,cond:BUY.cond});
+let BUY=(()=>{const st=store.get('buy',{});return {items:[],from:'',src:'',edited:false,tier:st.tier||'tournament',cap:CAPS.includes(st.cap)?st.cap:10,rar:st.rv===2&&st.rar||{},cond:st.cond||{},max:null,ft:false}})();
+const buysave=()=>store.set('buy',{tier:BUY.tier,cap:BUY.cap,rar:BUY.rar,rv:2,cond:BUY.cond});
 const BUYTIERS=[
   {id:'budget',name:'Budget',tag:'Play it for less',lines:['The cheapest copy of every card, usually commons and reprints, Lightly or Moderately Played','Staple Extra Deck monsters only'],
    tip:'Tip: on TCGplayer, tick Lightly Played and Moderately Played to keep the cost down.',pick:r=>r.k==='spell'||r.k==='trap'},
@@ -2213,7 +2214,7 @@ const condText=()=>{const n=condOf(BUY.tier).map(c=>(CONDS.find(x=>x[0]===c)||[]
 // one row of conditions, plus "Keep my deck under"). It only shows what fits the picked build.
 function ftHTML(){
   const t=BUY.tier,rs=rarOf(t),cs=condOf(t),ci=CAPS.indexOf(BUY.cap),n=BUY.items.length,L=n&&t!=='budget'?ftLadders(t):null,pl=ftPlan(t);
-  const rsum=rs.length===RGROUPS.length?'All rarities':rs.slice().sort().join()===RDEF.tournament.slice().sort().join()?'Ultra and up':rs.length===1?RGROUPS.find(g=>g[0]===rs[0])[1]+' only':`${rs.length} rarities`;
+  const rsum=rs.length===RGROUPS.length?'All rarities':rs.slice().sort().join()===RDEF.tournament.slice().sort().join()?'Ultra and up':rs.slice().sort().join()===RDEF.budget.slice().sort().join()?'Up to Ultra':rs.length===1?RGROUPS.find(g=>g[0]===rs[0])[1]+' only':`${rs.length} rarities`;
   const csum=cs.length<=2?cs.map(c=>(CONDS.find(x=>x[0]===c)||[])[1]).join(' or '):cs.join(', ');
   const sum=[t==='tournament'?(BUY.cap?`Up to $${BUY.cap} a card`:'No price cap'):t==='collector'?'Original prints':'Cheapest copy',BUY.max&&t!=='budget'?`deck under $${BUY.max}`:'',rsum,csum].filter(Boolean);
   const head=`<div class="bfthd"><span class="bstepn">3</span><div class="bftt"><h2>Fine-tune <small>Optional</small></h2><div class="bftsum"><b>${esc(sum[0])}${sum.length>3?' · '+esc(sum[1]):''}</b> · ${esc(sum.slice(sum.length>3?2:1).join(' · '))}</div></div>${BUY.ft?'':'<button type="button" class="btn small" id="ftopen" aria-expanded="false">Change ▾</button>'}</div>`;
@@ -2227,8 +2228,7 @@ function ftHTML(){
       ${pl?(pl.under?`<p class="bftfit bftwarn">This deck can't go under ${money(pl.floor)}, so that's its total: every card at its cheapest print in your rarities.</p>`:`<p class="bftfit">✓ <b>${money(pl.total)}</b> with shipping · ${pl.atTop} of ${pl.n} cards at their top pick${pl.atTop<pl.n?', the rest stepped down':''}</p>`):''}
       ${L?`<p class="bfthint">This deck starts at ${money(L.floor)} (every card's cheapest print in your rarities) and tops out at ${money(L.top)}${t==='tournament'?` at your ${BUY.cap?'$'+BUY.cap:'no'} cap`:''}. We upgrade the cards that look best for the least money until the next upgrade would go over.</p>`:'<p class="bfthint">Pick a deck first to see what fits.</p>'}</div>`:'';
   // Rarities as switches, flashiest first (Zack, 2026-12-02: "turn the rarities into the toggles... highest rarity first")
-  const rar=`<div class="bftf"><div class="bftlb">Rarities <small>on = we can pick it</small></div><div class="bfttgl">${RORDER.map(k=>{const g=RGROUPS.find(x=>x[0]===k),on=rs.includes(k);return `<label class="bfttg"><i style="background:${g[2]}"></i><span>${g[1]}</span><input type="checkbox" role="switch" data-rg="${k}"${on?' checked':''} aria-label="${g[1]}"></label>`}).join('')}</div>
-      <p class="bfthint">We only pick prints in the rarities that are on. A card with none of them keeps its usual print.</p></div>`;
+  const rar=`<div class="bftf"><div class="bftlb">Rarities</div><div class="bfttgl">${RORDER.map(k=>{const g=RGROUPS.find(x=>x[0]===k),on=rs.includes(k);return `<label class="bfttg"><i style="background:${g[2]}"></i><span>${g[1]}</span><input type="checkbox" role="switch" data-rg="${k}"${on?' checked':''} aria-label="${g[1]}"></label>`}).join('')}</div></div>`;
   // Condition as plain checkboxes (Zack, 2026-12-02: "condition, we just do checkboxes")
   const cond=`<div class="bftf"><div class="bftlb">Condition <small>you set this on TCGplayer</small></div><div class="bftck">${CONDS.map(([k,nm])=>`<label><input type="checkbox" data-cd="${k}"${cs.includes(k)?' checked':''}><span>${nm}</span></label>`).join('')}</div>
       <p class="bfthint">TCGplayer asks for condition when you add to cart. We'll remind you to tick ${esc(condText())}.</p></div>`;
