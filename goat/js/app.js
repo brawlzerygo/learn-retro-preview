@@ -1637,8 +1637,8 @@ function renderBuy(){
   pop.onclick=e=>{const b=e.target.closest('[data-src]');if(!b)return;const v=b.dataset.src,nm=v.slice(2);
     const d=v[0]==='s'?BS.saved[nm]:DECKS.find(x=>x.name===nm);if(!d)return;setOpen(false);
     if(BUY.items.length&&BUY.edited&&!confirmReplace())return;buyLoad([...d.main,...d.extra],v[0]==='d'?nm:'',v);
-    // the first deck picked deals its hands in (Zack, 2026-12-02: "a little pop"); later picks update at once
-    if(!BUY.dealAt)BUY.dealAt=performance.now();renderBuy()};
+    // every deck picked deals its hands in (Zack, 2026-12-02: "do the card fanning animation for every time a deck gets changed")
+    BUY.dealAt=performance.now();renderBuy()};
   if(!window.__dpClose){window.__dpClose=1;const shut=()=>{const p=document.getElementById('dpop'),b=document.getElementById('dpbtn');if(p&&!p.hidden){p.hidden=true;b&&b.setAttribute('aria-expanded','false')}};
     document.addEventListener('click',e=>{if(!e.target.closest('.dpick'))shut()});document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()})}
   function confirmReplace(){return window.confirm?confirm('Replace your deck with this one?'):true}
