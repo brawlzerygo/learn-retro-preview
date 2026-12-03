@@ -1,6 +1,6 @@
 ---
 title: Quickdraw Plant Deck Guide for Yu-Gi-Oh! Edison Format
-date: 2026-12-08
+date: 2026-12-06
 description: How Quickdraw Plants work in Edison format, the Synchro Level math behind them, the Volcanic version, and the cards that stop the combo.
 cards: edison/Quickdraw Synchron | edison/Dandylion | edison/Debris Dragon
 ---

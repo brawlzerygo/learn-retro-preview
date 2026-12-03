@@ -170,6 +170,19 @@ header .wrap{position:relative}
 <script src="/announce.js" defer></script>
 <link rel="stylesheet" href="/rewind.css?v=12">
 <script src="/rewind.js?v=7"></script>
+<!-- Site intro (option B, tape counter, 2026-12-02): hub home only, once per visit, never with reduced motion. -->
+<script>try{if(!sessionStorage.getItem('lr:intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('lr:intro','1');document.documentElement.classList.add('lr-intro')}}catch(e){}</script>
+<style>
+html.lr-intro::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#100c0a}
+.lrin{position:fixed;inset:0;z-index:2147483647;background:#100c0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vw,20px);overflow:hidden;will-change:clip-path}
+.lrin-mk{width:clamp(96px,26vw,170px);height:auto;aspect-ratio:1}
+.lrin-rew{font:700 clamp(12px,3.4vw,16px)/1 "Space Mono",ui-monospace,monospace;letter-spacing:.24em;color:#f59e0b}
+.lrin-ctr{font:700 clamp(28px,7vw,56px)/1 "Space Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#f3ead9;display:flex;gap:.35em}
+.lrin-ctr b{color:#ff5b1f}
+.lrin-scan{position:absolute;left:0;right:0;top:0;height:5vh;background:linear-gradient(transparent,rgba(243,234,217,.12),transparent);pointer-events:none}
+.lrin-st{position:absolute;left:0;right:0;bottom:0;height:9px;background:linear-gradient(#ff5b1f 0 3px,transparent 3px 6px,#f59e0b 6px 9px);transform:scaleX(0);transform-origin:left}
+</style>
+<script src="/intro.js?v=2" defer></script>
 </head>
 <body>
 <a href="https://learnretro.com/" title="This is the preview site. Open the live site." style="position:fixed;right:12px;bottom:12px;z-index:9999;background:#c2410c;color:#fff;font:700 12px/1 Verdana,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border-radius:6px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">Preview</a>

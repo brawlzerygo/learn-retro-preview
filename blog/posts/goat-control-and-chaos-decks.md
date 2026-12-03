@@ -1,6 +1,6 @@
 ---
 title: Goat Control vs Chaos: Yu-Gi-Oh! Goat Format's Top Decks
-date: 2026-12-04
+date: 2026-12-02
 description: Goat Control, Chaos Control and Chaos Turbo explained: what each deck does, the key cards in their lists, and how they differ, from the deck lists on our site.
 cards: goat/Chaos Sorcerer | goat/Thousand-Eyes Restrict | goat/Thunder Dragon
 ---

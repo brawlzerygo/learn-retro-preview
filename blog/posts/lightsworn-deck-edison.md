@@ -1,6 +1,6 @@
 ---
 title: Lightsworn Deck Guide for Yu-Gi-Oh! Edison Format
-date: 2026-12-11
+date: 2026-12-09
 description: How Lightsworn works in Edison format, why it sends its own cards to the Graveyard, how Judgment Dragon comes out, and the cards that beat it.
 cards: edison/Judgment Dragon | edison/Wulf, Lightsworn Beast | edison/Lyla, Lightsworn Sorceress
 ---

@@ -1,6 +1,6 @@
 ---
 title: How to Build Your First Yu-Gi-Oh! Goat Format Deck
-date: 2026-12-07
+date: 2026-12-05
 description: The deck-size rules and banlist limits for a Goat format deck, a full 40-card starting list, and how to build and check it in our free deck builder.
 cards: goat/Metamorphosis | goat/Magician of Faith | goat/Book of Moon
 ---

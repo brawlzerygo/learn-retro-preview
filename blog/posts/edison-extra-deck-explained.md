@@ -1,6 +1,6 @@
 ---
 title: The Yu-Gi-Oh! Extra Deck in Edison Format, Explained
-date: 2026-12-03
+date: 2026-12-02
 description: What the Extra Deck is in Yu-Gi-Oh! Edison format, the rules for it, and which Synchros and Fusions the deck lists on this site actually run.
 cards: edison/Stardust Dragon | edison/Chimeratech Fortress Dragon | edison/Brionac, Dragon of the Ice Barrier
 ---

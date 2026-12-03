@@ -1,6 +1,6 @@
 ---
 title: Yu-Gi-Oh! Chains and Priority Explained: The 2010 Rules
-date: 2026-12-10
+date: 2026-12-08
 description: How Chains, Spell Speed and priority work under the April 2010 rules that Edison format uses, with one Chain walked through step by step.
 cards: edison/Heavy Storm | edison/Dust Tornado | edison/Solemn Judgment
 ---

@@ -1,6 +1,6 @@
 ---
 title: Tokens in Yu-Gi-Oh! Edison Format: Rules and Token Makers
-date: 2026-12-09
+date: 2026-12-07
 description: What a token is in Yu-Gi-Oh! Edison format, the rules that apply to them, the token makers you'll meet, and how tokens become Synchro Material.
 cards: edison/Scapegoat | edison/Dandylion | edison/Gorz the Emissary of Darkness
 ---

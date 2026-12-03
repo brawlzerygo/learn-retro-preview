@@ -1,6 +1,6 @@
 ---
 title: Yu-Gi-Oh! Edison Format Synchro Monsters: What Each One Does
-date: 2026-12-05
+date: 2026-12-03
 description: A plain guide to the Synchro Monsters you'll see in Yu-Gi-Oh! Edison format, Level by Level, with what each one does and how many deck lists run it.
 cards: edison/Stardust Dragon | edison/Black Rose Dragon | edison/Ally of Justice Catastor
 ---

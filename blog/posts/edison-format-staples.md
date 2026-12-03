@@ -1,6 +1,6 @@
 ---
 title: Yu-Gi-Oh! Edison Format Staples: What Each Card Does
-date: 2026-12-06
+date: 2026-12-04
 description: The monsters, Spells and Traps that show up across Edison format decks, what each one does, and how many of our 55 deck lists run it.
 cards: edison/Mystical Space Typhoon | edison/Mirror Force | edison/Cyber Dragon
 ---

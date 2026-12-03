@@ -1,6 +1,6 @@
 ---
 title: Yu-Gi-Oh! Damage Step Explained: What You Can Still Play
-date: 2026-12-12
+date: 2026-12-10
 description: The Damage Step under the 2010 rules Edison format uses: its seven moments, which cards can be activated during it, and common examples.
 cards: edison/Honest | edison/Cyber Dragon | edison/Goyo Guardian
 ---

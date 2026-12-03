@@ -1,6 +1,6 @@
 ---
 title: Yu-Gi-Oh! Edison Format Matchup Chart: Who Has the Edge
-date: 2026-12-13
+date: 2026-12-11
 description: The Edison matchup chart between the ten main deck families, read from the cards: which decks have the edge, which matchups are even, and the cards behind each call.
 cards: edison/Royal Oppression | edison/Elemental HERO Absolute Zero | edison/Dimensional Prison
 ---
