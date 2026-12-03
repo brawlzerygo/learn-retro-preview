@@ -31,7 +31,7 @@
   .mz .doors,.mz .steps,.mz .faq{grid-template-columns:1fr}.mz .grid5{grid-template-columns:repeat(2,1fr)}
 }
 /* Card fan: the home page's format-tile fan (hub/index.html .fan/.card), same positions, angles and spacing, no deal-in animation */
-.mz .door .fan{position:relative;height:200px;margin:4px -8px 4px}
+.mz .door .fan{position:relative;height:200px;margin:22px -8px 0}@media (min-width:861px){.mz .door .fan{transform:scale(.9);transform-origin:50% 70%}}
 .mz .door .card{position:absolute;left:50%;bottom:36px;width:104px;aspect-ratio:421/614;margin-left:-56px;border-radius:7px;overflow:hidden;
   box-shadow:0 14px 24px -10px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.25);transform-origin:50% 120%;
   transform:translate(var(--x),var(--y)) rotate(var(--r));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
