@@ -1135,7 +1135,7 @@ function pageMeta(h){
   if(h.startsWith('card-')){const r=BYID.get(+h.slice(5));if(r){const ban=r.b?{F:'Forbidden',L:'Limited',S:'Semi-Limited'}[r.b]:'Unlimited';const tx=(r.ps||r.tx||'').replace(/[①②③④⑤ⓈⒸ©●]/g,'').replace(/\s+/g,' ').trim();
     return setMeta(`${r.n}: Edison Format Text and Rulings${T}`,`${r.n} in Edison format (April 2010): ${ban}. ${tx}`.slice(0,155),h)}}
   if(h.startsWith('sdeck-')){const n=decodeURIComponent(h.slice(6));return setMeta(`${n} Starter Deck: Edison Format${T}`,`A simple 40-card ${n} deck for Edison format Yu-Gi-Oh! (April 2010), with how it plays: Main and Extra Deck.`,h)}
-  if(h.startsWith('tdeck-')){const n=decodeURIComponent(h.slice(6));return setMeta(`${n} Deck List: Edison Format Tournament Deck${T}`,`The ${n} deck for Edison format Yu-Gi-Oh! (April 2010): its best tournament lists from the last 30 days, with Main, Extra and Side Deck.`,h)}
+  if(h.startsWith('tdeck-')){const n=decodeURIComponent(h.slice(6));return setMeta(`${n} Deck List: Edison Format Tournament Deck${T}`,`The ${n} deck for Edison format Yu-Gi-Oh! (April 2010): its best tournament lists from TopDeck.gg, with Main, Extra and Side Deck.`,h)}
   if(h.startsWith('deck-')){const n=decodeURIComponent(h.slice(5));return setMeta(`${n} Deck List: Edison Format${T}`,`The ${n} deck list for Edison format Yu-Gi-Oh! (April 2010): Main, Extra and Side Deck.`,h)}
   if(h.startsWith('opponents-')){const d=(OPP.decks||[]).find(x=>x.id===h.slice(10));if(d)return setMeta(`How to Beat ${d.name} in Edison Format${T}`,`${d.name} at a glance: how to spot it, what it wants, its strengths and weaknesses, and how to beat it.`,h)}
   if(h.startsWith('rules-')){const R=window.EDISON_RULES;const x=R&&R.sections.find(y=>y.id===h.slice(6));if(x)return setMeta(`${x.title}: Edison Format Rules${T}`,PAGEMETA.rules[1],h)}
@@ -1744,10 +1744,10 @@ function deckPage(o){
   const main=dkFlat(o.main),extra=dkFlat(o.extra||[]),side=dkFlat(o.side||[]);
   const g=grouped(o.main),n=f=>g.filter(x=>f(x.r)).reduce((s,x)=>s+x.n,0);
   const rows=a=>{let h='';for(let i=0;i<a.length;i+=10)h+=`<div class="dkr dk10">${a.slice(i,i+10).map(dkCard).join('')}</div>`;return h};
-  const blk=(t,a,sub,one)=>a.length?`<div class="dkblk"><div class="dklbl"><b>${t} · ${a.length}</b>${sub||''}</div>${one?`<div class="dkr dk15" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
+  const blk=(t,a,sub,one)=>a.length?`<div class="dkblk"><div class="dklbl"><b>${t} ${a.length}</b>${sub?'<span>'+sub+'</span>':''}</div>${one?`<div class="dkr dk15" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
   const deck=o.body||`<div class="dkfit"><div class="dkfx">${blk('Main Deck',main,`${n(isMonR)} monsters · ${n(r=>r.k==='spell')} spells · ${n(r=>r.k==='trap')} traps`)}${blk(o.xl||'Extra Deck',extra,'',1)}${blk('Side Deck',side,'',1)}${o.credit||''}</div>
     <aside class="dkview" aria-label="Card viewer"><div class="dkframe" aria-live="polite">${DK_EMPTY}</div>${o.side2||''}</aside></div>`;
-  app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div>${deck}</div>`)+srcNote();
+  app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div>${deck}</div>`)+(o.src||`<p class="srcnote">Card text and images are © Konami.</p>`);
   wkWire();
   const frame=app.querySelector('.dkframe'),wide=()=>frame&&frame.offsetParent!==null;
   app.querySelectorAll('.dkfx .d10c,.tdcn[data-dk]').forEach(b=>{const r=BYID.get(+b.dataset.dk);
@@ -1759,15 +1759,16 @@ function deckPage(o){
 // size the cards so the whole deck fits beside the list and the viewer: Main Deck 10 across, Extra and Side 15 across at the same width
 function dkFit(){
   const fx=app.querySelector('.dkfx');if(!fx)return;
-  const phone=innerWidth<861,G=phone?3:4;fx.style.setProperty('--g',G+'px');
+  const phone=innerWidth<861,G=3;fx.style.setProperty('--g',G+'px');
   const mainEl=app.querySelector('.wk-main'),cw=mainEl.clientWidth;
   const fr=app.querySelector('.dkframe'),viewer=fr&&getComputedStyle(fr).display!=='none';
-  const maxW=phone||!viewer?cw:cw-18-Math.max(320,Math.min(460,cw*.3));
+  const maxW=phone||!viewer?cw:cw-16-Math.max(260,Math.min(320,cw*.22));
   const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px')};
   let w=Math.max(20,Math.min(150,Math.floor((maxW-9*G)/10)));set(w);
   if(phone)return;
-  const avail=innerHeight-(fx.getBoundingClientRect().top+scrollY)-12;
+  const avail=innerHeight-(fx.getBoundingClientRect().top+scrollY)-8;
   while(w>40&&fx.getBoundingClientRect().height>avail){w--;set(w)}
+  const fr2=app.querySelector('.dkframe');if(fr2)fr2.style.minHeight=Math.round(fx.getBoundingClientRect().height*.62)+'px';
 }
 let DKFT=0;addEventListener('resize',()=>{clearTimeout(DKFT);DKFT=setTimeout(dkFit,120)});
 const dkActs=()=>`<button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">.ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}`;
@@ -1779,7 +1780,7 @@ function edGroups(){const T=t=>TDECKS.filter(d=>d.tier===t).sort((a,b)=>(b.share
 function renderDeck(name){
   const d=DECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const o={name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]};
-  deckPage({groups:edGroups(),cur:'deck-'+encodeURIComponent(d.name),title:d.name,tag:tdTag('Full list'),acts:dkActs(),main:d.main,extra:d.extra,side:d.side});
+  deckPage({src:'<p class="srcnote">Deck list based on edisonformat.net. Card text and images are © Konami.</p>',groups:edGroups(),cur:'deck-'+encodeURIComponent(d.name),title:d.name,tag:tdTag('Full list'),acts:dkActs(),main:d.main,extra:d.extra,side:d.side});
   dkWire(o);
 }
 function testHand(main){
@@ -1896,7 +1897,7 @@ function renderDecks(){
     <div class="tdfilt"><input type="search" id="dkq" placeholder="Find a deck or a card in it" aria-label="Find a deck or a card in it" value="${esc(DECKQ)}">
       <label class="tdsw"><input type="checkbox" id="dkfav" ${DECKFAVONLY?'checked':''}><span></span>Favorites only</label>
       <label class="tdsort">Sort <select id="dksort" aria-label="Sort decks"><option value="meta"${DECKSORT==='meta'?' selected':''}>Most played</option><option value="az"${DECKSORT==='az'?' selected':''}>A to Z</option></select></label></div>
-    <p class="tdnote" id="dknote">${esc(note)}</p><div class="tdrows" id="dkrows"></div></div>`)+srcNote();
+    <p class="tdnote" id="dknote">${esc(note)}</p><div class="tdrows" id="dkrows"></div></div>`)+'<p class="srcnote">Tournament deck lists sourced from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a>; Starter decks based on edisonformat.net. Card text and images are © Konami.</p>';
   wkWire();
   app.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{DECKTAB=b.dataset.start;store.set('decktab2',DECKTAB);renderDecks();app.querySelector('.tdtabs')?.scrollIntoView({block:'start',behavior:'smooth'})});
   const draw=()=>{
@@ -1922,7 +1923,7 @@ function renderDecks(){
 function renderSDeck(name){
   const d=SDECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const o={name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]},t=d.casual?'Casual':'Starter';
-  deckPage({groups:edGroups(),cur:sdKey(d),title:d.name,tag:tdTag(t),bar:d.line?`<span class="dkev">${esc(d.line)}</span>`:'',acts:dkActs(),main:d.main,extra:d.extra,side:d.side});
+  deckPage({src:'<p class="srcnote">Deck list based on edisonformat.net. Card text and images are © Konami.</p>',groups:edGroups(),cur:sdKey(d),title:d.name,tag:tdTag(t),bar:d.line?`<span class="dkev">${esc(d.line)}</span>`:'',acts:dkActs(),main:d.main,extra:d.extra,side:d.side});
   dkWire(o);
 }
 /* A tournament deck's page. Its versions are tabs, with All on the far left showing every version side by side, three
@@ -1938,7 +1939,8 @@ function renderTDeck(name){
   const bar=pick+(all?'':`<button type="button" class="tdib" data-tdinfo="${esc(d.name)}" data-vi="${vi}" aria-label="About this version">${TD_INFO}</button>`);
   const box=(x,l)=>x==null?'':`<div><b>${x}%</b><span>${l}</span></div>`;
   const side2=`<div class="dkk">${esc(d.name)} in ${TWIN}</div><div class="dkstats">${box(d.share,'of the meta')}${box(d.win,'win rate')}${box(d.cut,'make top cut')}</div>`;
-  const credit=`<p class="dkcred">Deck lists from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a></p>`;
+  // credit TopDeck.gg in sight of the list, with the event it placed at (Zack, 2026-12-03: "complete, total, and proper credit")
+  const credit=`<p class="dkcred">Deck list from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a>${all?'':` · ${ordn(v.standing)} at ${esc(v.event)}, ${dFull(v.date)}`}</p>`;
   let body='';
   if(all){
     const inAll=id=>d.versions.every(x=>x.main.includes(id)||x.extra.includes(id)||x.side.includes(id));
@@ -1950,7 +1952,7 @@ function renderTDeck(name){
       return `<section class="tdcol">${vline(x,i)}${sec('Monsters',part(isMonR))}${sec('Spells',part(r=>r.k==='spell'))}${sec('Traps',part(r=>r.k==='trap'))}${sec('Extra Deck',grouped(x.extra))}${sec('Side Deck',grouped(x.side))}</section>`};
     body=`<p class="tdnote">Every version side by side. <span class="tddiffkey">Orange</span> cards aren't in every version. Tap a card to see it.</p><div class="tdcols">${d.versions.map(col).join('')}</div>${credit}`;
   }
-  deckPage({groups:edGroups(),cur:'tdeck-'+encodeURIComponent(d.name),title:d.name,tag:tdTag(d.tier),bar,acts:dkActs(),main:v.main,extra:v.extra,side:v.side,side2,body,credit});
+  deckPage({groups:edGroups(),cur:'tdeck-'+encodeURIComponent(d.name),title:d.name,tag:tdTag(d.tier),bar,acts:dkActs(),main:v.main,extra:v.extra,side:v.side,side2:side2+credit,body,src:'<p class="srcnote">Deck list sourced from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a>. Card text and images are © Konami.</p>'});
   tdWire(app);
   const vs=app.querySelector('.dkver');if(vs)vs.onchange=()=>{tdSet(d,vs.value==='all'?'all':+vs.value);const y=scrollY;renderTDeck(name);scrollTo(0,y);app.querySelector('.dkver')?.focus({preventScroll:true})};
   dkWire(o);

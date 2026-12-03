@@ -1324,3 +1324,61 @@ html #app.dkwide{max-width:none!important;margin:10px 10px 14px!important;paddin
 /* the card viewer needs room: from 1180 px down the deck takes the full width and cards open full screen */
 @media(max-width:1180px){.dkfit{display:block}.dkview{position:static;margin-top:14px}.dkframe{display:none}}
 @media(max-width:860px){.dkverw{flex:1 1 calc(100% - 56px)}.wk .dkbar .tdib{order:5}.wk .dkacts{order:6}}
+/* Decks pages, snug pass (Zack, 2026-12-03: "this needs to all fit snug and clean"; no dashed outlines, ever) */
+.wk{grid-template-columns:220px minmax(0,1fr);gap:14px}
+.wk-nav{padding:4px 10px 12px 0;gap:2px}
+.wk-home{font-size:10.5px;padding:4px 4px}
+.wk-find{min-height:32px;font-size:13px;margin:2px 0 4px;padding:4px 10px}
+.wk-nav summary{font-size:10.5px;padding:7px 4px 3px}
+.wk-nav li a{font-size:13px;padding:3px 6px;gap:8px}
+.wk-nav li i{width:20px;height:20px;border-radius:4px}
+.wk-hero{gap:14px;margin:2px 0 10px;align-items:center}
+.wk-hero h1{font-size:26px;margin:0 0 4px}.wk-hero p{font-size:14.5px;line-height:1.5}
+.wk-stats{gap:6px}.wk-stats div{padding:7px 6px;border-radius:8px}.wk-stats b{font-size:18px}.wk-stats span{font-size:11.5px}
+.wk-start{gap:8px;margin:0 0 4px}.wk-start button{padding:9px 12px;gap:2px;border-radius:10px}.wk-start b{font-size:14px}.wk-start span{font-size:12.5px}.wk-start em{font-size:10px}
+.wk .tdtabs{margin:10px 0 4px;gap:6px}.wk .tdtab{min-height:34px;padding:6px 11px;font-size:11px;box-shadow:0 3px 0 #0b0807}.wk .tdtab.on{box-shadow:0 3px 0 #7c2a08}
+.wk .tdfilt{margin:8px 0 0;gap:8px 12px}.wk .tdfilt input[type=search]{min-height:34px;font-size:14px;max-width:340px}
+.wk .tdsw{min-height:34px;font-size:13.5px}.wk .tdsort select{min-height:34px;font-size:13px}
+.wk .tdnote{font-size:13px;margin:8px 0 10px}
+.wk .tdrows{gap:10px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.wk .tdmid{padding:7px 9px 9px}.wk .tdmid b{font-size:13px;margin-right:30px}
+.wk .tdtag.m,.wk .tdrow .tdtag{font-size:9px;padding:3px 5px}
+.wk .tdrow .tdchip{font-size:11.5px;padding:2px 6px}
+.wk .tdrow .tdstar{width:32px;height:32px;top:5px;right:5px}.wk .tdrow .tdstar svg{width:16px;height:16px}
+.wk .tdrow .tdib{width:28px;height:28px;right:6px;bottom:8px}.wk .tdrow .tdib svg{width:15px;height:15px}
+.wk .tdrow .tdhow{font-size:12px;-webkit-line-clamp:2}
+@media(max-width:1600px){.wk .tdrows{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1300px){.wk .tdrows{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.wk .tdrows{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* deck page */
+.wk .dkbar{gap:10px;padding:4px 0 8px;margin-bottom:8px}
+.wk .dkbar h1{font-size:21px}
+.wk .dkbar .tdtag{font-size:9.5px;padding:4px 6px}
+.dkver{min-height:32px;font-size:13px;padding-top:0;padding-bottom:0}
+.wk .dkbar .tdib{width:32px;height:32px}.wk .dkbar .tdib svg{width:17px;height:17px}
+.wk .dkacts{gap:6px}.wk .dkacts .btn{min-height:32px;padding:0 10px;font-size:10.5px}
+.dkblk{margin-top:6px}
+.dklbl{margin:0 0 3px;gap:8px;font:700 9.5px "Space Mono",monospace;letter-spacing:.1em}
+.dklbl b{font:700 10.5px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.dklbl span{color:var(--muted)}
+.dkfit{grid-template-columns:auto minmax(260px,320px);gap:16px}
+.dkview{gap:8px}
+.dkframe{border:1px solid var(--line);border-radius:12px;background:var(--surface);min-height:0;box-shadow:0 10px 24px -20px rgba(43,28,12,.5)}
+.dkframe .dkcv{display:grid;grid-template-columns:1fr;gap:10px;padding:12px;border:0;background:none}
+.dkframe .dkcv img{width:min(170px,62%);justify-self:center;border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.dkframe .dkcv>div>b{display:block;font-size:15px;margin:0 0 4px}
+.dkframe .dkcv p{font-size:12.5px;line-height:1.45;margin:6px 0 0}
+.dkempty{gap:10px;padding:18px}.dkempty p{font-size:12.5px;max-width:200px}
+.dkslot{width:min(130px,46%);border:0;border-radius:6px;background:linear-gradient(160deg,#efe4d1,#e4d6bf);box-shadow:inset 0 0 0 1px rgba(43,28,12,.08)}
+.dkview .dkk{font-size:9.5px}
+.dkstats{gap:6px}.dkstats div{padding:7px 4px;border-radius:7px}.dkstats b{font-size:15px}.dkstats span{font-size:11px}
+.dknote{font-size:12.5px}
+/* the banlist mark in the viewer: the card name's bold style must not reach the number inside the lock */
+.dkcvl{gap:6px;font-size:12.5px}
+.dkcvl .lim{width:22px;height:22px;gap:0}
+.dkcvl .lim b{display:inline;font:700 10px "Space Grotesk",sans-serif;margin:0}
+.dkcvl .lim svg{width:10px;height:10px}.dkcvl .lim.F svg{width:14px;height:14px}
+@media(max-width:860px){.wk .dkbar h1{font-size:20px}.wk .tdrows{grid-template-columns:1fr}.wk .tdmid b{margin-right:0}}
+@media(max-width:700px){.wk .tdrow .tdstar,.wk .tdrow .tdib{position:static;width:40px;height:40px}.wk .tdmid{padding:0}.wk .tdmid b{font-size:15px}}
+.wk .tdcredit{font-size:10px;margin-top:6px}.dkview .dkcred{margin:2px 0 0;font-size:9.5px;line-height:1.5}
+.dkview .dkcred,.tdk~.dkcred,.dkp .dkcred{display:block!important}
