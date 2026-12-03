@@ -1688,6 +1688,17 @@ function grouped(ids){
   const ord=r=>r.k==='spell'?2:r.k==='trap'?3:r.k==='fusion'?0:r.k==='synchro'?1:0;
   return [...m].map(([id,n])=>({r:BYID.get(id),n})).filter(x=>x.r).sort((a,b)=>ord(a.r)-ord(b.r)||(isExtraR(a.r)&&isExtraR(b.r)?(a.r.lv-b.r.lv):0)||a.r.n.localeCompare(b.r.n));
 }
+/* Deck lists in rows of 10, like the game's Deck Builder (Zack, 2026-12-03: "you can actually see all the cards... they need to
+   be in rows of 10. This is across all decks, across all sites"). Every copy is its own card (no x2/x3), copies sit next to each
+   other, Monsters then Spells then Traps, with the running count at the left of each row. Tap a card to read it. */
+function deckRows(ids){const a=grouped(ids).flatMap(x=>Array(x.n).fill(x.r));let h='';
+  for(let r=0;r*10<a.length;r++){h+=`<span class="rn">${Math.min((r+1)*10,a.length)}</span>`;
+    for(let i=r*10;i<r*10+10;i++){const c=a[i];h+=c?`<button type="button" class="d10c" data-rid="${c.id}" aria-label="${esc(c.n)}"><img loading="lazy" src="${artURL(c)}" alt="">${c.b?`<span class="badge b-${c.b}">${c.b}</span>`:''}</button>`:'<span></span>'}}
+  return `<div class="r10">${h}</div>`}
+function deckView(main,extra,side,xl){
+  const g=grouped(main),n=f=>g.filter(x=>f(x.r)).reduce((s,x)=>s+x.n,0);
+  const sec=(t,ids,sub)=>ids.length?`<section class="d10sec"><div class="d10h"><h2>${t} · ${ids.length}</h2>${sub?`<span>${sub}</span>`:''}</div>${deckRows(ids)}</section>`:'';
+  return sec('Main Deck',main,`${n(isMonR)} Monsters · ${n(r=>r.k==='spell')} Spells · ${n(r=>r.k==='trap')} Traps`)+sec(xl||'Extra Deck',extra)+sec('Side Deck',side)}
 function renderDeck(name){
   const d=DECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const g=grouped(d.main);const part=f=>g.filter(x=>f(x.r));const cnt=a=>a.reduce((s,x)=>s+x.n,0);
@@ -1697,10 +1708,7 @@ function renderDeck(name){
   app.innerHTML=`<div class="crumbs"><a href="#decks">All Decks</a> · Starter</div>
   <div class="dhead"><h1 style="font-size:32px">${esc(d.name)}</h1><div class="frow">
     <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}</div></div>
-  <section class="dsec"><h2>Main Deck (${d.main.length})</h2>
-    <h3>Monsters (${cnt(mons)})</h3>${grid(mons)}<h3>Spells (${cnt(sp)})</h3>${grid(sp)}<h3>Traps (${cnt(tr)})</h3>${grid(tr)}</section>
-  <section class="dsec"><h2>Extra Deck (${d.extra.length})</h2>${grid(grouped(d.extra))}</section>
-  ${d.side.length?`<section class="dsec"><h2>Side Deck (${d.side.length})</h2>${grid(grouped(d.side))}</section>`:''}
+  ${deckView(d.main,d.extra,d.side)}
   ${srcNote()}`;
   document.getElementById('dopen').onclick=()=>{loadIntoBuilder({name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]});go('builder')};
   document.getElementById('dhand').onclick=()=>testHand(d.main);
@@ -1756,7 +1764,10 @@ const dParse=s=>new Date(s+'T12:00:00');
 const dShort=s=>dParse(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const dFull=s=>dParse(s).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
 const pName=n=>n&&n===n.toLowerCase()?n.replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):n;
-const tdVer=d=>{const i=(store.get('tdver',{})[d.name])|0;return Math.min(i,d.versions.length-1)};
+// The chosen version per deck: a number, or 'all' for every version side by side (Zack, 2026-12-03)
+const tdSel=d=>{const x=store.get('tdver',{})[d.name];return x==='all'&&d.versions.length>1?'all':Math.min(x|0,d.versions.length-1)};
+const tdVer=d=>{const x=tdSel(d);return x==='all'?0:x};
+const tdSet=(d,x)=>{const m=store.get('tdver',{});m[d.name]=x;store.set('tdver',m)};
 const tdFav=()=>store.get('deckfav',[]);
 const pct=x=>x==null?null:(Math.round(x*10)/10)+'%';
 const TD_INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
@@ -1783,7 +1794,7 @@ function tdPop(html,anchor){tdClose();const sheet=innerWidth<861;
 function tdClose(){document.querySelectorAll('.tdpop,.tdscrim').forEach(e=>e.remove())}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tdClose()});
 document.addEventListener('click',e=>{if(document.querySelector('.tdpop')&&!e.target.closest('.tdpop,[data-tdinfo],[data-tdver]'))tdClose()});
-function tdInfo(d,anchor){const v=d.versions[tdVer(d)];
+function tdInfo(d,anchor,vi){const v=d.versions[vi==null?tdVer(d):vi];
   const box=(x,l)=>x==null?'':`<div><b>${x}</b><span>${l}</span></div>`;
   tdPop(`<button type="button" class="tdx" data-tdx aria-label="Close">×</button><div class="k">About this version</div><h4>${esc(d.name)} · ${ordn(v.standing)} at ${esc(shortEv(v.event))}</h4>
     <dl><dt>Player</dt><dd>${esc(pName(v.player)||'Not listed')}</dd><dt>Event</dt><dd>${esc(v.event)}</dd><dt>Placing</dt><dd>${ordn(v.standing)}${v.players?` of ${v.players}`:''}</dd>${v.record?`<dt>Record</dt><dd>${esc(v.record)}</dd>`:''}<dt>Date</dt><dd>${dFull(v.date)}</dd></dl>
@@ -1793,16 +1804,17 @@ function tdVersions(d,anchor,done){const cur=tdVer(d);
   const p=tdPop(`<div class="k">${esc(d.name)} · versions</div><div role="radiogroup" aria-label="${esc(d.name)} versions">${d.versions.map((v,i)=>`<button type="button" class="tdvo${i===cur?' on':''}" role="radio" aria-checked="${i===cur}" data-vi="${i}"><b>${ordn(v.standing)}</b><span>${esc(v.event)}</span><small>${dShort(v.date)}${v.record?' · '+esc(v.record):''}</small>${i===cur?'<em aria-hidden="true">✓</em>':''}</button>`).join('')}</div>`,anchor);
   p.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>{const m=store.get('tdver',{});m[d.name]=+b.dataset.vi;store.set('tdver',m);tdClose();done()})}
 function tdWire(root){
-  root.querySelectorAll('[data-tdinfo]').forEach(b=>b.onclick=e=>{e.preventDefault();const d=TDECKS.find(x=>x.name===b.dataset.tdinfo);if(d)tdInfo(d,b)});
+  root.querySelectorAll('[data-tdinfo]').forEach(b=>b.onclick=e=>{e.preventDefault();const d=TDECKS.find(x=>x.name===b.dataset.tdinfo);if(d)tdInfo(d,b,b.dataset.vi==null?null:+b.dataset.vi)});
   root.querySelectorAll('[data-tdfav]').forEach(b=>b.onclick=e=>{e.preventDefault();const f=tdFav(),k=b.dataset.tdfav,i=f.indexOf(k);if(i<0)f.push(k);else f.splice(i,1);store.set('deckfav',f);
     const on=i<0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
 function renderDecks(){
   if(!DECKS.length&&!TDECKS.length){app.innerHTML=noData();return}
-  const tabs=TDECKS.length?DTABS:DTABS.slice(3);if(!tabs.some(t=>t[0]===DECKTAB))DECKTAB=tabs[0][0];
+  const tabs=TDECKS.length?DTABS:DTABS.filter(t=>!['Top 5','Competitive','Rogue'].includes(t[0]));if(!tabs.some(t=>t[0]===DECKTAB))DECKTAB=tabs[0][0];
   const note=tabs.find(t=>t[0]===DECKTAB)[1],tour=['Top 5','Competitive','Rogue'].includes(DECKTAB);
   const favs=tdFav(),fsort=(a,b,ka,kb)=>(favs.includes(kb)?1:0)-(favs.includes(ka)?1:0);
-  const rows=tour?TDECKS.filter(d=>d.tier===DECKTAB).sort((a,b)=>fsort(a,b,a.name,b.name)||(b.share||0)-(a.share||0)).map(tdRow)
-    :DECKS.filter(d=>DECKTAB==='Starter'||d.tier==='Casual').sort((a,b)=>fsort(a,b,'s:'+a.name,'s:'+b.name)).map(sdRow);
+  const tRows=list=>list.sort((a,b)=>fsort(a,b,a.name,b.name)||(b.share||0)-(a.share||0)).map(tdRow);
+  const sRows=list=>list.sort((a,b)=>fsort(a,b,'s:'+a.name,'s:'+b.name)).map(sdRow);
+  const rows=tour?tRows(TDECKS.filter(d=>d.tier===DECKTAB)):sRows(DECKS.filter(d=>DECKTAB==='Starter'||d.tier==='Casual'));
   app.innerHTML=`<div class="tdk"><div class="crumbs">Decks</div><h1 class="tdh1">All Decks</h1>
     <p class="tdlead">Edison decks that are winning tournaments right now, sorted by how many players use them. Open one to see its best lists, then draw a test hand or copy it into the Deck Builder.</p>
     ${TDECKS.length?tdCredit(' · last 30 days'):''}
@@ -1811,26 +1823,35 @@ function renderDecks(){
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{DECKTAB=b.dataset.tab;store.set('decktab',DECKTAB);renderDecks()});
   tdWire(app);
 }
+/* A tournament deck's page. Its versions are tabs, with All on the far left showing every version side by side, three
+   wide, as text lists; a card not in every version is marked (Zack, 2026-12-03). */
 function renderTDeck(name){
   const d=TDECKS.find(x=>x.name===name);if(!d){renderDecks();return}
-  const v=d.versions[tdVer(d)];
-  const g=grouped(v.main);const part=f=>g.filter(x=>f(x.r));const cnt=a=>a.reduce((s,x)=>s+x.n,0);
-  const mons=part(isMonR),sp=part(r=>r.k==='spell'),tr=part(r=>r.k==='trap');
-  const grid=a=>`<div class="cthumbs sm">${a.map(x=>thumb(x.r,'',x.n)).join('')}</div>`;
+  const sel=tdSel(d),all=sel==='all',v=d.versions[all?0:sel],multi=d.versions.length>1;
+  const cnt=a=>a.reduce((s,x)=>s+x.n,0);
   const deckObj={name:d.name,main:[...v.main],extra:[...v.extra],side:[...v.side]};
+  const tabs=multi?`<div class="tdtabs tdvtabs" role="tablist" aria-label="${esc(d.name)} versions"><button type="button" role="tab" class="tdtab${all?' on':''}" aria-selected="${all}" data-vt="all">All</button>${d.versions.map((x,i)=>`<button type="button" role="tab" class="tdtab${!all&&i===sel?' on':''}" aria-selected="${!all&&i===sel}" data-vt="${i}">${ordn(x.standing)} · ${dShort(x.date)}</button>`).join('')}</div>`:'';
+  const vline=(x,i)=>`<div class="tdvline"><span><b>${ordn(x.standing)}</b> at ${esc(shortEv(x.event))} · ${dShort(x.date)}${x.record?' · '+esc(x.record):''}</span><button type="button" class="tdib" data-tdinfo="${esc(d.name)}" data-vi="${i}" aria-label="About this version">${TD_INFO}</button></div>`;
+  let body;
+  if(all){
+    const inAll=id=>d.versions.every(x=>x.main.includes(id)||x.extra.includes(id)||x.side.includes(id));
+    const lines=a=>a.map(x=>`<li${inAll(x.r.id)?'':' class="tdd"'}><b>${x.n}</b><button type="button" class="tdcn" data-rid="${x.r.id}">${esc(x.r.n)}</button></li>`).join('');
+    const sec=(t,a)=>a.length?`<h4>${t} (${cnt(a)})</h4><ul>${lines(a)}</ul>`:'';
+    const col=(x,i)=>{const g=grouped(x.main),part=f=>g.filter(y=>f(y.r));
+      return `<section class="tdcol">${vline(x,i)}${sec('Monsters',part(isMonR))}${sec('Spells',part(r=>r.k==='spell'))}${sec('Traps',part(r=>r.k==='trap'))}${sec('Extra Deck',grouped(x.extra))}${sec('Side Deck',grouped(x.side))}</section>`};
+    body=`<p class="tdnote">Every version side by side. <span class="tddiffkey">Orange</span> cards aren't in every version. Tap a card to see it.</p><div class="tdcols">${d.versions.map(col).join('')}</div>`;
+  }else{
+    body=deckView(v.main,v.extra,v.side);
+  }
   app.innerHTML=`<div class="tdk"><div class="crumbs"><a href="#decks">All Decks</a> · ${esc(d.tier)}</div>
   <div class="dhead"><div class="tdhdr"><h1 style="font-size:32px">${esc(d.name)}</h1>${tdTag(d.tier)}</div><div class="frow">
     <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}</div></div>
-  <div class="tdvwrap"><button type="button" class="tdvbtn" data-tdver ${d.versions.length>1?'':'disabled'} aria-haspopup="dialog" aria-label="Version: ${esc(v.label||'')}">${tdChip(d)}</button>
-    <button type="button" class="tdib big" data-tdinfo="${esc(d.name)}" aria-label="About this version">${TD_INFO}</button></div>
+  ${tabs}${all?'':vline(v,sel)}
   ${tdCredit()}
-  <section class="dsec"><h2>Main Deck (${v.main.length})</h2>
-    <h3>Monsters (${cnt(mons)})</h3>${grid(mons)}<h3>Spells (${cnt(sp)})</h3>${grid(sp)}<h3>Traps (${cnt(tr)})</h3>${grid(tr)}</section>
-  <section class="dsec"><h2>Extra Deck (${v.extra.length})</h2>${grid(grouped(v.extra))}</section>
-  ${v.side.length?`<section class="dsec"><h2>Side Deck (${v.side.length})</h2>${grid(grouped(v.side))}</section>`:''}</div>
+  ${body}</div>
   ${srcNote()}`;
   tdWire(app);
-  const vb=app.querySelector('[data-tdver]');vb.onclick=()=>tdVersions(d,vb,()=>{const y=scrollY;renderTDeck(name);scrollTo(0,y)});
+  app.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{tdSet(d,b.dataset.vt==='all'?'all':+b.dataset.vt);const y=scrollY;renderTDeck(name);scrollTo(0,y)});
   document.getElementById('dopen').onclick=()=>{loadIntoBuilder(deckObj);go('builder')};
   document.getElementById('dhand').onclick=()=>testHand(v.main);
   document.getElementById('dydk').onclick=()=>downloadText(d.name+'.ydk',toYDK(deckObj));

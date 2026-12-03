@@ -1136,3 +1136,34 @@ html.mnav-open{overflow:hidden}
   .tdsub{gap:5px}.tdtag.m{font-size:10px;padding:4px 6px;letter-spacing:.06em}
   .tdrow .tdchip{flex:none;padding:3px 7px;gap:4px}.tdrow .tdchip i{display:none}
 }
+/* Version tabs on a tournament deck page, All on the left: every version side by side, three wide (Zack, 2026-12-03) */
+.tdvtabs{margin:14px 0 4px}
+.tdvline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 2px;font-size:15px}
+.tdvline b{font:700 14px "Space Mono",monospace;color:var(--accent)}
+.tdk>.tdvline{justify-content:flex-start}
+.tdcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.tdcol{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:6px 14px 14px}
+.tdcol .tdvline{margin:4px 0 6px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:14px}
+.tdcol h4{font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+.tdcol ul{list-style:none;margin:0;padding:0}
+.tdcol li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;align-items:baseline;font-size:14px;line-height:1.35;padding:2px 0}
+.tdcol li b{font:700 13px "Space Mono",monospace;color:var(--muted)}
+.tdcn{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.tdcn:hover{color:var(--accent);text-decoration:underline}
+.tdcol li.tdd .tdcn,.tdcol li.tdd b,.tddiffkey{color:#c2410c;font-weight:700}
+@media(max-width:1000px){.tdcols{grid-template-columns:1fr}}
+@media(max-width:860px){.tdcol li{font-size:15px;padding:5px 0}.tdcn{min-height:32px}}
+/* Deck lists in rows of 10 with every copy shown, like the game's Deck Builder (Zack, 2026-12-03) */
+.d10sec{margin:22px 0 0}
+.d10h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.d10h h2{margin:0;font-size:22px}
+.d10h span{font:700 12px "Space Mono",monospace;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.r10{display:grid;grid-template-columns:32px repeat(10,minmax(0,1fr));gap:8px;align-items:center;max-width:820px}
+.r10 .rn{font:400 13px "Space Mono",monospace;color:var(--muted);text-align:right;padding-right:4px}
+.d10c{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:4px}
+.d10c img{display:block;width:100%;aspect-ratio:421/614;object-fit:cover;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.35);transition:transform .12s,box-shadow .12s}
+.d10c:hover img{transform:translateY(-2px);box-shadow:0 0 0 2px var(--accent),0 6px 14px rgba(0,0,0,.35)}
+.d10c:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.d10c .badge{position:absolute;left:3px;top:3px;font-size:10px;padding:1px 4px}
+@media(max-width:860px){.r10{grid-template-columns:20px repeat(10,minmax(0,1fr));gap:3px}.r10 .rn{font-size:10px;padding-right:1px}.d10c img{border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.35)}.d10c .badge{font-size:8px;padding:0 2px;left:1px;top:1px}.d10h h2{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.d10c img{transition:none}}

@@ -966,6 +966,19 @@ function renderDecks(){
       return `<a class="deckcard" href="#deck-${encodeURIComponent(d.name)}"><span class="cover" style="background-image:url('${cv?artURL(cv):''}')"></span>${esc(d.name)}<small>${d.main.length} main${d.extra.length?` · ${d.extra.length} fusion`:''}${d.side.length?` · ${d.side.length} side`:''}</small></a>`}).join('')}</div></section>`}).join('')}
   ${srcNote()}`;
 }
+/* Deck lists in rows of 10, like the game's Deck Builder (Zack, 2026-12-03: "you can actually see all the cards... they need to
+   be in rows of 10. This is across all decks, across all sites"). Every copy is its own card (no x2/x3), copies sit next to each
+   other, Monsters then Spells then Traps, with the running count at the left of each row. Tap a card to read it. */
+function deckRows(ids){const a=grouped(ids).flatMap(x=>Array(x.n).fill(x.r));let h='';
+  for(let r=0;r*10<a.length;r++){h+=`<span class="rn">${Math.min((r+1)*10,a.length)}</span>`;
+    for(let i=r*10;i<r*10+10;i++){const c=a[i];h+=c?`<button type="button" class="d10c" data-rid="${c.id}" aria-label="${esc(c.n)}"><img loading="lazy" src="${artURL(c)}" alt="">${c.b?`<span class="badge b-${c.b}">${c.b}</span>`:''}</button>`:'<span></span>'}}
+  return `<div class="r10">${h}</div>`}
+function deckView(main,extra,side,xl){
+  const g=grouped(main),n=f=>g.filter(x=>f(x.r)).reduce((s,x)=>s+x.n,0);
+  const sec=(t,ids,sub)=>ids.length?`<section class="d10sec"><div class="d10h"><h2>${t} · ${ids.length}</h2>${sub?`<span>${sub}</span>`:''}</div>${deckRows(ids)}</section>`:'';
+  return sec('Main Deck',main,`${n(isMonR)} Monsters · ${n(r=>r.k==='spell')} Spells · ${n(r=>r.k==='trap')} Traps`)+sec(xl||'Extra Deck',extra)+sec('Side Deck',side)}
+// Build & buy button on deck pages: off until Build & buy goes live (Zack, 2026-12-03)
+const DECK_BUY=false;
 function renderDeck(name){
   const d=DECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const g=grouped(d.main);const part=f=>g.filter(x=>f(x.r));const cnt=a=>a.reduce((s,x)=>s+x.n,0);
@@ -974,16 +987,13 @@ function renderDeck(name){
   const tier=TIERS.find(t=>t[0]===d.tier);
   app.innerHTML=`<div class="crumbs"><a href="#decks">All Decks</a> · ${tier?tier[1]:''}</div>
   <div class="dhead"><h1 style="font-size:32px">${esc(d.name)}</h1><div class="frow">
-    <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button><button class="btn small" id="dbuy">Build &amp; buy</button></div></div>
-  <section class="dsec"><h2>Main Deck (${d.main.length})</h2>
-    <h3>Monsters (${cnt(mons)})</h3>${grid(mons)}<h3>Spells (${cnt(sp)})</h3>${grid(sp)}<h3>Traps (${cnt(tr)})</h3>${grid(tr)}</section>
-  ${d.extra.length?`<section class="dsec"><h2>Fusion Deck (${d.extra.length})</h2>${grid(grouped(d.extra))}</section>`:''}
-  ${d.side.length?`<section class="dsec"><h2>Side Deck (${d.side.length})</h2>${grid(grouped(d.side))}</section>`:''}
+    <button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">Download .ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}</div></div>
+  ${deckView(d.main,d.extra,d.side,'Fusion Deck')}
   <p class="srcnote">List: ${esc(d.by||'')}. From <a href="${esc(d.src||'')}" target="_blank" rel="noopener">${esc((d.src||'').replace(/^https:\/\/(www\.)?/,''))}</a>.${d.note?' '+esc(d.note):''}${d.tier==='T'?'':' Tiers follow goatformat.com\u2019s 2020 tier list.'}</p>
   ${srcNote()}`;
   document.getElementById('dopen').onclick=()=>{loadIntoBuilder({name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]});go('builder')};
   document.getElementById('dhand').onclick=()=>testHand(d.main);
-  document.getElementById('dbuy').onclick=()=>{buyLoad([...d.main,...d.extra],d.name);go('buy')};
+  if(DECK_BUY)document.getElementById('dbuy').onclick=()=>{buyLoad([...d.main,...d.extra],d.name);go('buy')};
   document.getElementById('dydk').onclick=()=>downloadText(d.name+'.ydk',toYDK(d));
 }
 function testHand(main){
