@@ -1754,7 +1754,7 @@ function deckPage(o){
   const main=dkFlat(o.main),extra=dkFlat(o.extra||[]),side=dkFlat(o.side||[]);
   const g=grouped(o.main),n=f=>g.filter(x=>f(x.r)).reduce((s,x)=>s+x.n,0);
   const rows=a=>{let h='';for(let i=0;i<a.length;i+=10)h+=`<div class="dkr dk10">${a.slice(i,i+10).map(dkCard).join('')}</div>`;return h};
-  const blk=(t,a,sub,one)=>a.length?`<div class="dkblk"><div class="dklbl"><b>${t} ${a.length}</b>${sub?'<span>'+sub+'</span>':''}</div>${one?`<div class="dkr dk15" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
+  const blk=(t,a,sub,one)=>a.length||one?`<div class="dkblk"><div class="dklbl"><b>${t} ${a.length}</b>${sub?'<span>'+sub+'</span>':''}</div>${one?`<div class="dkr dk15${a.length?'':' dkempty1'}" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
   const deck=o.body||`<div class="dkfx">${blk('Main Deck',main,`${n(isMonR)} monsters · ${n(r=>r.k==='spell')} spells · ${n(r=>r.k==='trap')} traps`)}${blk(o.xl||'Extra Deck',extra,'',1)}${blk('Side Deck',side,'',1)}</div>`;
   const right=`<div class="dkframe" aria-live="polite">${DK_EMPTY}</div>${o.side2||''}${o.credit||''}${(o.src||'<p class="srcnote">Card text and images are © Konami.</p>').replace('class="srcnote"','class="srcnote dksrc"')}`;
   app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp">${deck}</div>`,right,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div></div>`);
@@ -1798,10 +1798,20 @@ function dkFit(){
   const bottom=()=>fx.getBoundingClientRect().bottom+scrollY;
   const limit=three?wk.getBoundingClientRect().bottom+scrollY-2:innerHeight-8;
   while(w>30&&bottom()>limit){w--;set(w)}
-  // when the deck is limited by height, the side panes share the leftover width (in the 210:280 ratio of the
-  // reference layout), so the three panes always fill the screen edge to edge with no gaps
-  if(three){const dw=10*w+9*G,left=Math.max(0,inner-dw-2*16);
-    wk.style.setProperty('--lw',Math.max(210,Math.floor(left*210/490))+'px');wk.style.setProperty('--rw',Math.max(280,Math.floor(left*280/490))+'px')}
+  // The three panes are the SAME size on every deck (Zack, 2026-12-03): they are sized from a fixed reference, a 40-card
+  // Main Deck (4 rows) plus a 15-card Extra and Side Deck row. A deck with more rows only shrinks its own cards to fit
+  // inside that same middle pane; the panes never move.
+  if(three){
+    const row=fx.querySelector('.dk10'),r=row?row.getBoundingClientRect().height/w:1.46;
+    const mainRows=fx.querySelectorAll('.dk10').length,oneRows=fx.querySelectorAll('.dk15').length,w2=(10*w-5*G)/15;
+    const over=fx.getBoundingClientRect().height-mainRows*(r*w+G)-oneRows*(r*w2+G);
+    const avail=limit-(fx.getBoundingClientRect().top+scrollY);
+    const wRef=Math.max(30,Math.min(112,Math.floor((avW-9*G)/10),Math.floor((avail-over-6*G+r*2*G/3)/(r*16/3))));
+    const dw=10*wRef+9*G,left=Math.max(0,inner-dw-2*16);
+    wk.style.setProperty('--dw',dw+'px');
+    wk.style.setProperty('--lw',Math.max(210,Math.floor(left*210/490))+'px');wk.style.setProperty('--rw',Math.max(280,Math.floor(left*280/490))+'px');
+    if(w>wRef){w=wRef;fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px')}
+  }
 }
 let DKFT=0;const dkRefit=()=>{clearTimeout(DKFT);DKFT=setTimeout(dkFit,80)};addEventListener('resize',dkRefit);addEventListener('load',dkRefit);
 // re-measure when anything above the deck changes height after it's drawn (the site banner, fonts, the header)
