@@ -1018,7 +1018,7 @@ function wkNav(groups,cur){
 function wkShell(groups,cur,main,right,top){
   app.classList.add('dkwide');
   return `<div class="wk${right!=null?' wk3':''}"><div class="wk-side">${wkNav(groups,cur)}</div>${top?`<div class="wk-top"><button type="button" class="wk-bar" aria-expanded="false">Browse all decks <b aria-hidden="true">▾</b></button>${top}</div>`:''}<div class="wk-main">${top?'':'<button type="button" class="wk-bar" aria-expanded="false">Browse all decks <b aria-hidden="true">▾</b></button>'}${main}</div>${right!=null?`<aside class="wk-right dkview" aria-label="Card viewer">${right}</aside>`:''}</div>`}
-let WKSCROLL=0;const WKOPEN=new Set;
+let WKSCROLL=0;const WKOPEN=new Set;let WKFIRST=true;
 function wkWire(){
   const wk=app.querySelector('.wk');if(!wk)return;
   const f=wk.querySelector('.wk-find'),none=wk.querySelector('.wk-none');
@@ -1030,6 +1030,7 @@ function wkWire(){
   // the list never jumps: it keeps its scroll position and open groups from page to page, whichever deck you open
   // (Zack, 2026-12-03: "the whole menu on the left side needs to have consistent behavior")
   const nav=wk.querySelector('.wk-nav');if(nav.dataset.wired)return;nav.dataset.wired='1';nav.scrollTop=WKSCROLL;nav.addEventListener('scroll',()=>{WKSCROLL=nav.scrollTop},{passive:true});
+  if(WKFIRST){WKFIRST=false;[...nav.querySelectorAll('details')].slice(0,2).forEach(dt=>WKOPEN.add(dt.querySelector('summary').firstChild.textContent.trim()))}
   nav.querySelectorAll('details').forEach(dt=>{const t=dt.querySelector('summary').firstChild.textContent.trim();if(WKOPEN.has(t))dt.open=true;
     dt.addEventListener('toggle',()=>{if(dt.open)WKOPEN.add(t);else WKOPEN.delete(t)})});
 }
