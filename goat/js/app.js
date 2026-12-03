@@ -1063,7 +1063,9 @@ function dkFit(){
   if(three){const top=wk.getBoundingClientRect().top+scrollY;wk.style.setProperty('--wkh',Math.max(420,innerHeight-top-12)+'px')}
   if(!fx){wk.style.setProperty('--dw',Math.max(560,maxMid)+'px');return}
   fx.style.setProperty('--g',G+'px');
-  let w=Math.max(20,Math.min(112,Math.floor((maxMid-9*G)/10)));set(w);
+  // locked layout: the deck pane takes all the width between the list and the narrow viewer; cards fit its real width
+  const avW=three?app.querySelector('.wk-main').clientWidth-2:maxMid;
+  let w=Math.max(20,Math.min(112,Math.floor((avW-9*G)/10)));set(w);
   if(phone)return;
   // measured from the top of the page, so it fits the same whatever the scroll position
   const bottom=()=>fx.getBoundingClientRect().bottom+scrollY;

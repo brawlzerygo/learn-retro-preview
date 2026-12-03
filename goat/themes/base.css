@@ -1333,3 +1333,12 @@ html #app.dkwide{padding-bottom:10px!important;margin-bottom:10px!important}
 @container (min-width:520px){.wklock .wk-right .dkframe .dkcv img{height:min(620px,calc(var(--wkh,700px) - 120px))}}
 .wklock .wk-right .dkframe .dkcv img{max-height:calc(var(--wkh,700px) - 330px)}
 @container (min-width:520px){.wklock .wk-right .dkframe .dkcv img{max-height:none}}
+/* locked deck page: the viewer is a narrow column on the right, the deck fills everything between (Zack, 2026-12-03) */
+.wk.wk3.wklock{grid-template-columns:210px minmax(0,1fr) 280px;gap:16px}
+.wklock .wk-main{width:auto}
+.wklock .dkfx{width:max-content;max-width:100%}
+.wklock .wk-top .dkbar{padding:0 0 4px;margin-bottom:0}
+.wklock .dkblk:first-child{margin-top:0}
+.wklock .dklbl{margin:0 0 2px}
+.wklock .wk-right .dkframe .dkcv img{width:100%;max-width:100%;height:auto;max-height:calc(var(--wkh,700px) - 300px);object-fit:contain}
+.wklock .wk-main{display:flex;justify-content:center;overflow:hidden}.wklock .wk-main>.dkp{min-width:0}
