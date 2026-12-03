@@ -1263,3 +1263,7 @@ main.dkwide{max-width:none;padding:0 18px 24px}
 html #app.dkwide{max-width:none!important;margin:10px 10px 14px!important;padding:8px 20px 20px!important}
 .dkev{min-width:120px}
 @media(max-width:860px){html #app.dkwide{margin:6px 4px!important;padding:6px 10px 20px!important}}
+/* info panel and version list: centered over a dimmed page on desktop */
+.tdpop.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-height:86vh;overflow:auto;z-index:200}
+.tdscrim{display:block}
+@media(prefers-reduced-motion:no-preference){.tdpop.center{animation:tdin .14s ease-out}@keyframes tdin{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}}

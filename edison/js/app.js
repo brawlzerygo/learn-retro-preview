@@ -1828,13 +1828,14 @@ function sdRow(d){const fav=tdFav().includes('s:'+d.name);
   return `<div class="tdrow sd"><a class="tdlink" href="#${sdKey(d)}" aria-label="${esc(d.name)}"></a>${tdPoster(d.poster)}<span class="tdmid"><b>${esc(d.name)}</b><span class="tdsub">${tdTag(d.casual?'Casual':'Starter')}</span>${d.line?`<span class="tdhow">${esc(d.line)}</span>`:''}</span>
     <button type="button" class="tdstar${fav?' on':''}" data-tdfav="${esc('s:'+d.name)}" aria-pressed="${fav}" aria-label="Favorite ${esc(d.name)}">${TD_STAR}</button></div>`}
 // Popover on web, bottom sheet with a scrim on phones (under 861 px)
-function tdPop(html,anchor){tdClose();const sheet=innerWidth<861;
-  const p=document.createElement('div');p.className='tdpop'+(sheet?' sheet':'');p.innerHTML=html;p.setAttribute('role','dialog');
-  if(sheet){const s=document.createElement('div');s.className='tdscrim';s.onclick=tdClose;document.body.append(s,p)}
-  else{const b=anchor.getBoundingClientRect();p.style.top=(b.bottom+scrollY+8)+'px';p.style.left=Math.max(12,Math.min(b.left+scrollX,innerWidth-p.offsetWidth-12))+'px';document.body.append(p);
-    p.style.left=Math.max(12,Math.min(b.left+scrollX,document.documentElement.clientWidth-p.offsetWidth-12))+'px'}
-  p.querySelector('[data-tdx]')?.addEventListener('click',tdClose);(p.querySelector('[aria-checked="true"],button,a')||p).focus?.();return p}
-function tdClose(){document.querySelectorAll('.tdpop,.tdscrim').forEach(e=>e.remove())}
+// The info panel and version list open in the middle of the screen over a dimmed page (a bottom sheet on phones), wherever
+// the page is scrolled; the same button closes it again (Zack, 2026-12-03: "it needs to appear in the middle of wherever I'm looking")
+let TDPOPBY=null;
+function tdPop(html,anchor){tdClose();const sheet=innerWidth<861;TDPOPBY=anchor||null;
+  const p=document.createElement('div');p.className='tdpop '+(sheet?'sheet':'center');p.innerHTML=html;p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');p.tabIndex=-1;
+  const s=document.createElement('div');s.className='tdscrim';s.onclick=tdClose;document.body.append(s,p);
+  p.querySelector('[data-tdx]')?.addEventListener('click',tdClose);(p.querySelector('[aria-checked="true"]')||p).focus({preventScroll:true});return p}
+function tdClose(){const was=document.querySelector('.tdpop');document.querySelectorAll('.tdpop,.tdscrim').forEach(e=>e.remove());if(was&&TDPOPBY&&document.contains(TDPOPBY))TDPOPBY.focus({preventScroll:true});TDPOPBY=null}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tdClose()});
 document.addEventListener('click',e=>{if(document.querySelector('.tdpop')&&!e.target.closest('.tdpop,[data-tdinfo],[data-tdver]'))tdClose()});
 function tdInfo(d,anchor,vi){const v=d.versions[vi==null?tdVer(d):vi];
@@ -1847,7 +1848,7 @@ function tdVersions(d,anchor,done){const cur=tdVer(d);
   const p=tdPop(`<div class="k">${esc(d.name)} · versions</div><div role="radiogroup" aria-label="${esc(d.name)} versions">${d.versions.map((v,i)=>`<button type="button" class="tdvo${i===cur?' on':''}" role="radio" aria-checked="${i===cur}" data-vi="${i}"><b>${ordn(v.standing)}</b><span>${esc(v.event)}</span><small>${dShort(v.date)}${v.record?' · '+esc(v.record):''}</small>${i===cur?'<em aria-hidden="true">✓</em>':''}</button>`).join('')}</div>`,anchor);
   p.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>{const m=store.get('tdver',{});m[d.name]=+b.dataset.vi;store.set('tdver',m);tdClose();done()})}
 function tdWire(root){
-  root.querySelectorAll('[data-tdinfo]').forEach(b=>b.onclick=e=>{e.preventDefault();const d=TDECKS.find(x=>x.name===b.dataset.tdinfo);if(d)tdInfo(d,b,b.dataset.vi==null?null:+b.dataset.vi)});
+  root.querySelectorAll('[data-tdinfo]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();if(document.querySelector('.tdpop')&&TDPOPBY===b){tdClose();return}const d=TDECKS.find(x=>x.name===b.dataset.tdinfo);if(d)tdInfo(d,b,b.dataset.vi==null?null:+b.dataset.vi)});
   root.querySelectorAll('[data-tdfav]').forEach(b=>b.onclick=e=>{e.preventDefault();const f=tdFav(),k=b.dataset.tdfav,i=f.indexOf(k);if(i<0)f.push(k);else f.splice(i,1);store.set('deckfav',f);
     const on=i<0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
 /* Filters on All Decks (Zack, 2026-12-03: "offer some filtering options"): search by deck or card name, Favorites only, and
