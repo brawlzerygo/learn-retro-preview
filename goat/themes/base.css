@@ -1329,3 +1329,7 @@ html .wk3 select.dkver:not(#_){height:28px!important;min-height:28px!important;p
 .wklock .wk-right .dkframe{flex:1 1 auto;min-height:0;max-height:none}
 .wk-right .dksrc{margin:0;font-size:11px;line-height:1.45;color:var(--muted)}
 html #app.dkwide{padding-bottom:10px!important;margin-bottom:10px!important}
+.wklock .wk-main{overflow:hidden}.wklock .wk-main:has(.tdcols){overflow:auto}
+@container (min-width:520px){.wklock .wk-right .dkframe .dkcv img{height:min(620px,calc(var(--wkh,700px) - 120px))}}
+.wklock .wk-right .dkframe .dkcv img{max-height:calc(var(--wkh,700px) - 330px)}
+@container (min-width:520px){.wklock .wk-right .dkframe .dkcv img{max-height:none}}

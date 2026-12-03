@@ -1778,17 +1778,19 @@ function deckPage(o){
 // Main Deck, Extra Deck and Side Deck all on one screen (Zack, 2026-12-03: "all of the cards need to be visible on one screen"):
 // cards size to the window height (86 px at most), and the middle column narrows with them so both side columns stay equal
 function dkFit(){
-  const fx=app.querySelector('.dkfx'),wk=app.querySelector('.wk');if(!fx||!wk)return;
-  const phone=innerWidth<861,G=phone?3:4;fx.style.setProperty('--g',G+'px');
+  const fx=app.querySelector('.dkfx'),wk=app.querySelector('.wk');if(!wk||!wk.classList.contains('wk3'))return;
+  const phone=innerWidth<861,G=phone?3:4;
   const three=wk.classList.contains('wk3')&&matchMedia('(min-width:1341px)').matches;
   const cs=getComputedStyle(app),inner=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   // the deck list is a narrow fixed column, the viewer at least 300 px; the deck takes the rest
   const maxMid=three?inner-210-300-36:app.querySelector('.wk-main').clientWidth;
   const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px');wk.style.setProperty('--dw',(10*w+9*G)+'px')};
-  let w=Math.max(20,Math.min(112,Math.floor((maxMid-9*G)/10)));set(w);
   // three panes: the whole thing is one screen tall, locked in place (Zack, 2026-12-03: "all this needs to be locked in place")
   wk.classList.toggle('wklock',three);
   if(three){const top=wk.getBoundingClientRect().top+scrollY;wk.style.setProperty('--wkh',Math.max(420,innerHeight-top-12)+'px')}
+  if(!fx){wk.style.setProperty('--dw',Math.max(560,maxMid)+'px');return}
+  fx.style.setProperty('--g',G+'px');
+  let w=Math.max(20,Math.min(112,Math.floor((maxMid-9*G)/10)));set(w);
   if(phone)return;
   // measured from the top of the page, so it fits the same whatever the scroll position
   const bottom=()=>fx.getBoundingClientRect().bottom+scrollY;
