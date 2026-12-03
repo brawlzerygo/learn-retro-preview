@@ -2310,7 +2310,11 @@ function renderBuy(){
     return out})();
   // a redraw during the deal-in (the print lists arriving) picks the animation up where it was
   const dealMs=BUY.dealAt?performance.now()-BUY.dealAt:1e9;
-  const fan=t=>{const a=hands[t.id]||[];
+  // Before a deck is picked each tile shows its starter deck's box (Zack, 2026-12-02: "the picture of the deck box"; photos
+  // from TCGplayer's product pages, saved in img/): Yugi for Budget, Kaiba for Tournament, Pegasus for Collector
+  const BOX={budget:['sdy','Starter Deck Yugi'],tournament:['sdk','Starter Deck Kaiba'],collector:['sdp','Starter Deck Pegasus']};
+  const fan=t=>{if(!items.length){const b=BOX[t.id];return `<span class="bbox"><img src="img/box-${b[0]}-1.webp" alt="${b[1]} box"></span>`}
+    const a=hands[t.id]||[];
     return a.length?`<span class="bfan bhand">${a.map((r,i)=>`<img src="${artURL(r)}" alt="" style="--k:${i};--i:${i-(a.length-1)/2};--a:${Math.abs(i-(a.length-1)/2)};z-index:${5-Math.abs(i-(a.length-1)/2)}">`).join('')}</span>`:''};
   const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];if(col&&BUY.cmode!=='rare')return s&&defPrint(r.id,'collector')?`${esc(s[1])} · Original`:'Any print (original not listed)';const dp=pickPrint(it,BUY.tier);return dp?`${esc(dp[2])} · ${esc(dp[3])}`:'Best price, any print'};
   // Your deck rows (Zack, 2026-12-01: mock-up B with the print on one line): art-only thumbnail, name, the print picker left
