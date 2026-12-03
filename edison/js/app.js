@@ -1881,7 +1881,7 @@ function renderStaples(){
   app.innerHTML=`<div class="pagehead"><div><h1>Staples</h1><p class="note" style="margin:4px 0 0;max-width:760px">${intro}</p></div>
     <div class="chips" role="group" aria-label="Decks to count">${TOUR?`<button class="chip ${tour?'on':''}" data-scope="tour">Tournament decks</button>`:''}<button class="chip ${STAPLE_SCOPE==='all'?'on':''}" data-scope="all">All ${DECKS.length} Starter lists</button><button class="chip ${STAPLE_SCOPE==='top'?'on':''}" data-scope="top">Starter: top tier and competitive</button></div></div>
     ${groups.map(([t,f])=>{const g=rows.filter(f);return g.length?`<section class="bsec"><h2>${t} <span class="note">(${g.length})</span></h2><div class="stgrid">${g.map(card).join('')}</div></section>`:''}).join('')}
-    <p class="note" style="margin-top:20px">${tour?'Tournament lists from TopDeck.gg. ':''}A card that only one archetype plays won't appear here even if that deck is strong. The <a href="#banlist">banlist</a> caps how many copies anyone can play.</p>${srcNote()}`;
+    <p class="note" style="margin-top:20px">${tour?'Deck lists from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a>. ':''}A card that only one archetype plays won't appear here even if that deck is strong. The <a href="#banlist">banlist</a> caps how many copies anyone can play.</p>${srcNote()}`;
   app.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{STAPLE_SCOPE=b.dataset.scope;renderStaples()});
 }
 
