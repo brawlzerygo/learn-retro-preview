@@ -19,7 +19,7 @@
   var get = function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   // Tournament price cap (Zack, 2026-12-02): each card's flashiest modern print at or under it; market.js has the price and
   // TCGplayer line for each cap in c.t, in this order
-  var CAPS = [5, 10, 20, 30, 0];
+  var CAPS = [5, 10, 15, 20, 25, 30, 0];
   var saved = get();
   var S = { fmt: saved.fmt === 'goat' ? 'goat' : 'edison', show: 'st', q: '', tier: TIERS.some(function (t) { return t.id === saved.tier; }) ? saved.tier : 'tournament',
     items: Array.isArray(saved.items) ? saved.items.filter(function (x) { return x && M[x.f] && x.q > 0; }) : [], limit: PAGE, sent: null,

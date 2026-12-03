@@ -1010,3 +1010,12 @@ html.mnav-open{overflow:hidden}
 .bftck input{width:20px;height:20px;accent-color:var(--accent);margin:0;min-height:0}
 @media (max-width:600px){.bfttgl{grid-template-columns:1fr}.bftck{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
 @media (prefers-reduced-motion:reduce){.bfttg input,.bfttg input::after{transition:none}}
+/* Fine-tune round 3 (Zack, 2026-12-02): no focus glow on the slider, rarities read top to bottom, a five-card hand on each tile, the Collector kind */
+.bft input.bftrange,.bft input.bftrange:focus,.bft input.bftrange:focus-visible{outline:0!important;box-shadow:none!important;border:0!important;background:transparent!important;padding:0!important;height:28px}
+@media (min-width:601px){.bfttgl{grid-auto-flow:column;grid-template-rows:repeat(4,auto)}}
+.bftseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bftseg button{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--ink);min-height:44px}
+.bftseg button b{font-size:15px}.bftseg button small{color:var(--muted);font-size:12.5px;line-height:1.35}.bftseg button[aria-checked=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface,#fff)}
+.bftseg button[aria-checked=true] b::before{content:"\2713  ";color:var(--accent)}
+.bhand{position:relative;display:block;height:96px;width:168px;margin:6px 0 2px 14px}
+.bhand img{position:absolute;left:50%;bottom:0;width:58px;height:84px;margin:0 0 0 -29px;transform-origin:50% 115%;transform:translateX(calc(var(--i) * 24px)) rotate(calc(var(--i) * 7deg));border:2px solid var(--surface);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+@media (max-width:600px){.bftseg{grid-template-columns:1fr}.btier .bhand{width:116px;height:82px;margin-left:6px}.btier .bhand img{width:46px;height:67px;margin-left:-23px;transform:translateX(calc(var(--i) * 15px)) rotate(calc(var(--i) * 6deg))}}
