@@ -2096,6 +2096,7 @@ const RGROUPS=[['common','Common','#d9d4cc'],['rare','Rare','linear-gradient(135
 const rgroup=r=>{r=r||'';return /Quarter Century/.test(r)?'qc':/Starlight/.test(r)?'star':/Secret/.test(r)?'secret':/Ultra/.test(r)?'ultra':/^Super Rare$/.test(r)?'super':/^Rare$/.test(r)?'rare':/^Common$|Short Print|Technology Common/.test(r)?'common':'foil'};
 // how flashy a print is, lower is flashier: the high-rarity tiers, then Super, Rare, the rest
 const lrank=r=>{const t=rtier(r);return t<99?t:/Super/.test(r||'')?10:/^Rare$/.test(r||'')?11:12};
+const RORDER=['star','qc','secret','ultra','foil','super','rare','common'];
 const RDEF={budget:RGROUPS.map(g=>g[0]),tournament:['ultra','secret','qc','star','foil'],collector:RGROUPS.map(g=>g[0])};
 const CONDS=[['NM','Near Mint'],['LP','Lightly Played'],['MP','Moderately Played'],['HP','Heavily Played'],['DMG','Damaged']];
 const CDEF={budget:['LP','MP'],tournament:['NM'],collector:['NM']};
@@ -2225,22 +2226,28 @@ function ftHTML(){
       <div class="bftmax"><span class="bftin"><b>$</b><input type="number" id="ftmax" inputmode="numeric" min="1" step="1" placeholder="No limit" value="${BUY.max||''}"></span>${qp.map(v=>`<button type="button" class="bftqp${BUY.max===v?' on':''}" data-qp="${v}">$${v}</button>`).join('')}${BUY.max?'<button type="button" class="linkish" id="ftmaxx">Clear</button>':''}</div>
       ${pl?(pl.under?`<p class="bftfit bftwarn">This deck can't go under ${money(pl.floor)}, so that's its total: every card at its cheapest print in your rarities.</p>`:`<p class="bftfit">✓ <b>${money(pl.total)}</b> with shipping · ${pl.atTop} of ${pl.n} cards at their top pick${pl.atTop<pl.n?', the rest stepped down':''}</p>`):''}
       ${L?`<p class="bfthint">This deck starts at ${money(L.floor)} (every card's cheapest print in your rarities) and tops out at ${money(L.top)}${t==='tournament'?` at your ${BUY.cap?'$'+BUY.cap:'no'} cap`:''}. We upgrade the cards that look best for the least money until the next upgrade would go over.</p>`:'<p class="bfthint">Pick a deck first to see what fits.</p>'}</div>`:'';
-  const rar=`<div class="bftf"><div class="bftlb">Rarities</div><div class="bftsw">${RGROUPS.map(([k,nm,c])=>`<button type="button" class="${rs.includes(k)?'on':''}" data-rg="${k}" aria-pressed="${rs.includes(k)}"><i style="background:${c}"></i>${nm}</button>`).join('')}</div>
-      <p class="bfthint">We only pick prints in the rarities you tick. A card with none of them keeps its usual print.</p></div>`;
-  const cond=`<div class="bftf"><div class="bftlb">Condition <small>you set this on TCGplayer</small></div><div class="bftcd">${CONDS.map(([k,nm])=>`<button type="button" class="${cs.includes(k)?'on':''}" data-cd="${k}" aria-pressed="${cs.includes(k)}" title="${nm}">${k}</button>`).join('')}</div>
+  // Rarities as switches, flashiest first (Zack, 2026-12-02: "turn the rarities into the toggles... highest rarity first")
+  const rar=`<div class="bftf"><div class="bftlb">Rarities <small>on = we can pick it</small></div><div class="bfttgl">${RORDER.map(k=>{const g=RGROUPS.find(x=>x[0]===k),on=rs.includes(k);return `<label class="bfttg"><i style="background:${g[2]}"></i><span>${g[1]}</span><input type="checkbox" role="switch" data-rg="${k}"${on?' checked':''} aria-label="${g[1]}"></label>`}).join('')}</div>
+      <p class="bfthint">We only pick prints in the rarities that are on. A card with none of them keeps its usual print.</p></div>`;
+  // Condition as plain checkboxes (Zack, 2026-12-02: "condition, we just do checkboxes")
+  const cond=`<div class="bftf"><div class="bftlb">Condition <small>you set this on TCGplayer</small></div><div class="bftck">${CONDS.map(([k,nm])=>`<label><input type="checkbox" data-cd="${k}"${cs.includes(k)?' checked':''}><span>${nm}</span></label>`).join('')}</div>
       <p class="bfthint">TCGplayer asks for condition when you add to cart. We'll remind you to tick ${esc(condText())}.</p></div>`;
   return `<section class="bpanel bft open">${head}${cap}${max}${rar}${cond}<button type="button" class="btn small bftdone" id="ftdone">Done</button></section>`;
 }
 function ftWire(){
   const $=id=>document.getElementById(id),t=BUY.tier;
-  if($('ftopen'))$('ftopen').onclick=()=>{BUY.ft=true;renderBuy();const p=document.querySelector('.bft');if(p)p.scrollIntoView({block:'nearest'})};
-  if($('ftdone'))$('ftdone').onclick=()=>{BUY.ft=false;renderBuy()};
-  const cap=$('ftcap');if(cap){cap.oninput=()=>{const c=CAPS[+cap.value];$('ftcapv').textContent=c?'$'+c+' a card':'No cap'};cap.onchange=()=>{BUY.cap=CAPS[+cap.value];buysave();renderBuy()}}
-  const mx=$('ftmax');if(mx){mx.onchange=()=>{const v=Math.round(+mx.value);BUY.max=v>0?v:null;renderBuy()};mx.onkeydown=e=>{if(e.key==='Enter')mx.blur()}}
-  if($('ftmaxx'))$('ftmaxx').onclick=()=>{BUY.max=null;renderBuy()};
-  document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{BUY.max=+b.dataset.qp;renderBuy()});
-  document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const a=rarOf(t).slice(),k=b.dataset.rg,i=a.indexOf(k);if(i>-1){if(a.length===1)return;a.splice(i,1)}else a.push(k);BUY.rar={...BUY.rar,[t]:a};buysave();renderBuy()});
-  document.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const a=condOf(t).slice(),k=b.dataset.cd,i=a.indexOf(k);if(i>-1){if(a.length===1)return;a.splice(i,1)}else a.push(k);a.sort((x,y)=>CONDS.findIndex(c=>c[0]===x)-CONDS.findIndex(c=>c[0]===y));BUY.cond={...BUY.cond,[t]:a};buysave();renderBuy()});
+  // Every change redraws the page; keep the Fine-tune panel where it was on screen (Zack, 2026-12-02: opening it made the
+  // page jump: "keeps me in the same spot, expands the menu, and then I can scroll down")
+  const keep=fn=>{const p=document.querySelector('.bft'),y0=p?p.getBoundingClientRect().top:0;fn();const p2=document.querySelector('.bft');if(p2){const d=p2.getBoundingClientRect().top-y0;if(d)scrollBy(0,d)}};
+  if($('ftopen'))$('ftopen').onclick=()=>keep(()=>{BUY.ft=true;renderBuy()});
+  if($('ftdone'))$('ftdone').onclick=()=>keep(()=>{BUY.ft=false;renderBuy()});
+  const cap=$('ftcap');if(cap){cap.oninput=()=>{const c=CAPS[+cap.value];$('ftcapv').textContent=c?'$'+c+' a card':'No cap'};cap.onchange=()=>keep(()=>{BUY.cap=CAPS[+cap.value];buysave();renderBuy()})}
+  const mx=$('ftmax');if(mx){mx.onchange=()=>keep(()=>{const v=Math.round(+mx.value);BUY.max=v>0?v:null;renderBuy()});mx.onkeydown=e=>{if(e.key==='Enter')mx.blur()}}
+  if($('ftmaxx'))$('ftmaxx').onclick=()=>keep(()=>{BUY.max=null;renderBuy()});
+  document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>keep(()=>{BUY.max=+b.dataset.qp;renderBuy()}));
+  // at least one rarity and one condition stay on
+  document.querySelectorAll('[data-rg]').forEach(b=>b.onchange=()=>{const a=rarOf(t).slice(),k=b.dataset.rg,i=a.indexOf(k);if(!b.checked){if(a.length===1){b.checked=true;return}a.splice(i,1)}else if(i<0)a.push(k);keep(()=>{BUY.rar={...BUY.rar,[t]:a};buysave();renderBuy()})});
+  document.querySelectorAll('[data-cd]').forEach(b=>b.onchange=()=>{const a=condOf(t).slice(),k=b.dataset.cd,i=a.indexOf(k);if(!b.checked){if(a.length===1){b.checked=true;return}a.splice(i,1)}else if(i<0)a.push(k);a.sort((x,y)=>CONDS.findIndex(c=>c[0]===x)-CONDS.findIndex(c=>c[0]===y));keep(()=>{BUY.cond={...BUY.cond,[t]:a};buysave();renderBuy()})});
 }
 function renderBuy(){
   if(!DB.length){app.innerHTML=noData();return}
