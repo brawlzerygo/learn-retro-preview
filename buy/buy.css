@@ -12,7 +12,7 @@
 .mz .door .from{font:700 15px "Space Mono",monospace;color:var(--ink)}
 .mz .door .btn{justify-content:center;margin-top:6px}
 .mz .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px}
-.mz .steps div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:3px;align-items:center}.mz .steps p{grid-column:2}.mz .steps b{font-size:16px}.mz .steps p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+.mz .steps div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:3px;align-items:center;align-content:start}.mz .steps p{grid-column:2}.mz .steps b{font-size:16px}.mz .steps p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
 .mz .num{font:700 12px "Space Mono",monospace;color:#fff;background:var(--accent);border-radius:5px;padding:2px 7px;justify-self:start}
 .mz .faq{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}.mz .faq b{display:block;font-size:15.5px;margin-bottom:3px}.mz .faq p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
 .mz .disc{color:var(--muted);font-size:12.5px;margin:0}
