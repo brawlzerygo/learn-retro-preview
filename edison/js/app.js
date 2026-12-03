@@ -1793,10 +1793,12 @@ function parseDeck(text){
    (data/tournament.js), Casual and Starter are our own 55 lists (data/decks.js; the lessons and Starter Staples use them).
    Each tournament deck has up to 3 versions; player names show only in the About this version panel. */
 const TDECKS=(TOUR&&TOUR.decks)||[];
+// the TopDeck window in words: "the last 90 days"
+const TDAYS=(TOUR&&TOUR.days)||30,TWIN=`the last ${TDAYS} days`;
 // Starter decks: 40 beginner-friendly lists, one per family (data/starters.js); falls back to the 55 lists if missing
 const SDECKS=window.EDISON_STARTERS||DECKS.map(d=>({name:d.name,line:'',poster:(coverCard(d)||{}).id,casual:d.tier==='Casual',main:d.main,extra:d.extra,side:d.side}));
 const sdKey=d=>(window.EDISON_STARTERS?'sdeck-':'deck-')+encodeURIComponent(d.name);
-const DTABS=[['All','Every deck: tournament decks first, by how many players use them, then our Starter lists.'],['Top 5','The five most played decks this month.'],['Competitive','Strong decks with tournament wins, played less often than the Top 5.'],['Rogue','Less played decks that still made top finishes this month.'],['Casual','Fun, off-meta decks from our Starter lists, for casual games.'],['Starter',`${SDECKS.length} Starter decks: a simple 40-card version of each Edison strategy, for trying something new.`]];
+const DTABS=[['All','Every deck: tournament decks first, by how many players use them, then our Starter lists.'],['Top 5',`The five most played decks in ${TWIN}.`],['Competitive','Strong decks with tournament wins, played less often than the Top 5.'],['Rogue',`Less played decks that still made top finishes in ${TWIN}.`],['Casual','Fun, off-meta decks from tournaments and our Starter lists, for casual games.'],['Starter',`${SDECKS.length} Starter decks: a simple 40-card version of each Edison strategy, for trying something new.`]];
 let DECKTAB=store.get('decktab2','All');if(!DTABS.some(t=>t[0]===DECKTAB))DECKTAB='All';
 const tdKey=d=>'tdeck-'+encodeURIComponent(d.name);
 const ordn=n=>n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
@@ -1839,7 +1841,7 @@ function tdInfo(d,anchor,vi){const v=d.versions[vi==null?tdVer(d):vi];
   const box=(x,l)=>x==null?'':`<div><b>${x}</b><span>${l}</span></div>`;
   tdPop(`<button type="button" class="tdx" data-tdx aria-label="Close">×</button><div class="k">About this version</div><h4>${esc(d.name)} · ${ordn(v.standing)} at ${esc(shortEv(v.event))}</h4>
     <dl><dt>Player</dt><dd>${esc(pName(v.player)||'Not listed')}</dd><dt>Event</dt><dd>${esc(v.event)}</dd><dt>Placing</dt><dd>${ordn(v.standing)}${v.players?` of ${v.players}`:''}</dd>${v.record?`<dt>Record</dt><dd>${esc(v.record)}</dd>`:''}<dt>Date</dt><dd>${dFull(v.date)}</dd></dl>
-    <div class="sep"></div><div class="k">${esc(d.name)} this month</div><div class="ibx">${box(pct(d.share),'of the meta')}${box(pct(d.win),'win rate')}${box(pct(d.cut),'make top cut')}</div>
+    <div class="sep"></div><div class="k">${esc(d.name)} in ${TWIN}</div><div class="ibx">${box(pct(d.share),'of the meta')}${box(pct(d.win),'win rate')}${box(pct(d.cut),'make top cut')}</div>
     <p class="fn">${TOUR.totalDecks} decks at ${TOUR.events} events, ${dShort(TOUR.from)} to ${dShort(TOUR.fetched)}. Deck lists from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a></p>`,anchor)}
 function tdVersions(d,anchor,done){const cur=tdVer(d);
   const p=tdPop(`<div class="k">${esc(d.name)} · versions</div><div role="radiogroup" aria-label="${esc(d.name)} versions">${d.versions.map((v,i)=>`<button type="button" class="tdvo${i===cur?' on':''}" role="radio" aria-checked="${i===cur}" data-vi="${i}"><b>${ordn(v.standing)}</b><span>${esc(v.event)}</span><small>${dShort(v.date)}${v.record?' · '+esc(v.record):''}</small>${i===cur?'<em aria-hidden="true">✓</em>':''}</button>`).join('')}</div>`,anchor);
@@ -1857,7 +1859,7 @@ function renderDecks(){
   const note=tabs.find(t=>t[0]===DECKTAB)[1];
   app.innerHTML=`<div class="tdk"><div class="crumbs">Decks</div><h1 class="tdh1">All Decks</h1>
     <p class="tdlead">Edison decks that are winning tournaments right now, sorted by how many players use them. Open one to see its best lists, then draw a test hand or copy it into the Deck Builder.</p>
-    ${TDECKS.length?tdCredit(' · last 30 days'):''}
+    ${TDECKS.length?tdCredit(' · '+TWIN.replace('the ','')):''}
     <div class="tdtabs" role="tablist" aria-label="Deck tiers">${tabs.map(([t])=>`<button type="button" role="tab" class="tdtab${t===DECKTAB?' on':''}" aria-selected="${t===DECKTAB}" data-tab="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="tdfilt"><input type="search" id="dkq" placeholder="Find a deck or a card in it" aria-label="Find a deck or a card in it" value="${esc(DECKQ)}">
       <label class="tdsw"><input type="checkbox" id="dkfav" ${DECKFAVONLY?'checked':''}><span></span>Favorites only</label>
@@ -1868,7 +1870,7 @@ function renderDecks(){
     const has=(name,lists)=>!q||name.toLowerCase().includes(q)||lists.some(l=>[...l.main,...l.extra,...l.side].some(id=>{const r=BYID.get(id);return r&&r.n.toLowerCase().includes(q)}));
     const keep=(k,name,lists)=>(!DECKFAVONLY||favs.includes(k))&&has(name,lists);
     const fav=k=>favs.includes(k)?0:1,az=(a,b)=>a.name.localeCompare(b.name);
-    const T=(DECKTAB==='All'?TDECKS:tour?TDECKS.filter(d=>d.tier===DECKTAB):[]).filter(d=>keep(d.name,d.name,d.versions))
+    const T=(DECKTAB==='All'?TDECKS:tour||DECKTAB==='Casual'?TDECKS.filter(d=>d.tier===DECKTAB):[]).filter(d=>keep(d.name,d.name,d.versions))
       .sort((a,b)=>fav(a.name)-fav(b.name)||(DECKSORT==='az'?az(a,b):(b.share||0)-(a.share||0)));
     const S=(DECKTAB==='All'||DECKTAB==='Starter'?SDECKS:DECKTAB==='Casual'?SDECKS.filter(d=>d.casual):[]).filter(d=>keep('s:'+d.name,d.name,[d]))
       .sort((a,b)=>fav('s:'+a.name)-fav('s:'+b.name)||(DECKSORT==='az'?az(a,b):0));
@@ -1899,7 +1901,7 @@ function renderTDeck(name){
   const ev=all?'':`<span class="dkev"><b>${ordn(v.standing)}</b> ${esc(shortEv(v.event))}${v.record?' · '+esc(v.record):''}</span><button type="button" class="tdib" data-tdinfo="${esc(d.name)}" data-vi="${vi}" aria-label="About this version">${TD_INFO}</button>`;
   const bar=seg+ev+`<span class="dkcred">Lists: <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a></span>`;
   const box=(x,l)=>x==null?'':`<div><b>${x}%</b><span>${l}</span></div>`;
-  const side2=`<div class="dkk">${esc(d.name)} this month</div><div class="dkstats">${box(d.share,'of the meta')}${box(d.win,'win rate')}${box(d.cut,'make top cut')}</div>`;
+  const side2=`<div class="dkk">${esc(d.name)} in ${TWIN}</div><div class="dkstats">${box(d.share,'of the meta')}${box(d.win,'win rate')}${box(d.cut,'make top cut')}</div>`;
   let body='';
   if(all){
     const inAll=id=>d.versions.every(x=>x.main.includes(id)||x.extra.includes(id)||x.side.includes(id));
