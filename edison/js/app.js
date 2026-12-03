@@ -1756,8 +1756,8 @@ function deckPage(o){
   const rows=a=>{let h='';for(let i=0;i<a.length;i+=10)h+=`<div class="dkr dk10">${a.slice(i,i+10).map(dkCard).join('')}</div>`;return h};
   const blk=(t,a,sub,one)=>a.length?`<div class="dkblk"><div class="dklbl"><b>${t} ${a.length}</b>${sub?'<span>'+sub+'</span>':''}</div>${one?`<div class="dkr dk15" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
   const deck=o.body||`<div class="dkfx">${blk('Main Deck',main,`${n(isMonR)} monsters · ${n(r=>r.k==='spell')} spells · ${n(r=>r.k==='trap')} traps`)}${blk(o.xl||'Extra Deck',extra,'',1)}${blk('Side Deck',side,'',1)}</div>`;
-  const right=`<div class="dkframe" aria-live="polite">${DK_EMPTY}</div>${o.side2||''}${o.credit||''}`;
-  app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp">${deck}</div>`,right,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div></div>`)+(o.src||`<p class="srcnote">Card text and images are © Konami.</p>`);
+  const right=`<div class="dkframe" aria-live="polite">${DK_EMPTY}</div>${o.side2||''}${o.credit||''}${(o.src||'<p class="srcnote">Card text and images are © Konami.</p>').replace('class="srcnote"','class="srcnote dksrc"')}`;
+  app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp">${deck}</div>`,right,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div></div>`);
   wkWire();
   const frame=app.querySelector('.dkframe'),wide=()=>frame&&frame.offsetParent!==null;
   // hovering previews a card; clicking locks it in the viewer until another card is clicked, and clicking it again unlocks
@@ -1786,10 +1786,14 @@ function dkFit(){
   const maxMid=three?inner-210-300-36:app.querySelector('.wk-main').clientWidth;
   const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px');wk.style.setProperty('--dw',(10*w+9*G)+'px')};
   let w=Math.max(20,Math.min(112,Math.floor((maxMid-9*G)/10)));set(w);
+  // three panes: the whole thing is one screen tall, locked in place (Zack, 2026-12-03: "all this needs to be locked in place")
+  wk.classList.toggle('wklock',three);
+  if(three){const top=wk.getBoundingClientRect().top+scrollY;wk.style.setProperty('--wkh',Math.max(420,innerHeight-top-12)+'px')}
   if(phone)return;
   // measured from the top of the page, so it fits the same whatever the scroll position
   const bottom=()=>fx.getBoundingClientRect().bottom+scrollY;
-  while(w>30&&bottom()>innerHeight-8){w--;set(w)}
+  const limit=three?wk.getBoundingClientRect().bottom+scrollY-2:innerHeight-8;
+  while(w>30&&bottom()>limit){w--;set(w)}
 }
 let DKFT=0;const dkRefit=()=>{clearTimeout(DKFT);DKFT=setTimeout(dkFit,80)};addEventListener('resize',dkRefit);addEventListener('load',dkRefit);
 // re-measure when anything above the deck changes height after it's drawn (the site banner, fonts, the header)
@@ -1977,7 +1981,7 @@ function renderTDeck(name){
       return `<section class="tdcol">${vline(x,i)}${sec('Monsters',part(isMonR))}${sec('Spells',part(r=>r.k==='spell'))}${sec('Traps',part(r=>r.k==='trap'))}${sec('Extra Deck',grouped(x.extra))}${sec('Side Deck',grouped(x.side))}</section>`};
     body=`<p class="tdnote">Every version side by side. <span class="tddiffkey">Orange</span> cards aren't in every version. Tap a card to see it.</p><div class="tdcols">${d.versions.map(col).join('')}</div>${credit}`;
   }
-  deckPage({groups:edGroups(),cur:'tdeck-'+encodeURIComponent(d.name),title:d.name,tag:tdTag(d.tier),bar,acts:dkActs(),main:v.main,extra:v.extra,side:v.side,side2:side2+credit,body,src:'<p class="srcnote">Deck list sourced from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a>. Card text and images are © Konami.</p>'});
+  deckPage({groups:edGroups(),cur:'tdeck-'+encodeURIComponent(d.name),title:d.name,tag:tdTag(d.tier),bar,acts:dkActs(),main:v.main,extra:v.extra,side:v.side,side2:credit,body,src:'<p class="srcnote">Deck list sourced from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a>. Card text and images are © Konami.</p>'});
   tdWire(app);
   const vs=app.querySelector('.dkver');if(vs)vs.onchange=()=>{tdSet(d,vs.value==='all'?'all':+vs.value);const y=scrollY;renderTDeck(name);scrollTo(0,y);app.querySelector('.dkver')?.focus({preventScroll:true})};
   dkWire(o);
