@@ -48,6 +48,7 @@ header{padding:16px 0 0;text-align:center}
 .hero{text-align:center;padding:24px 0 0}
 h1{font-size:clamp(30px,4.6vw,54px);line-height:1.03;margin:0 auto 8px;max-width:880px;letter-spacing:-.02em}
 /* The phrase shimmers in place (a soft glow that swells and settles), with no sweeping band (Zack, 2026-11-22). */
+h1 .nw{white-space:nowrap}
 h1 .glow{background:linear-gradient(100deg,#ffd7a8 0%,var(--accent) 45%,#ffb36b 70%,var(--accent) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 3.6s ease-in-out infinite}
 .lead{color:var(--muted);font-size:17px;line-height:1.5;max-width:640px;margin:0 auto}
@@ -200,7 +201,7 @@ html.lr-intro::before{content:"";position:fixed;inset:0;z-index:2147483646;backg
 </header>
 <main class="wrap">
   <section class="hero">
-    <h1>Learn retro Yu-Gi-Oh! formats, <span class="glow">one step at a time.</span></h1>
+    <h1>Learn and play retro <span class="nw">Yu-Gi-Oh!</span> formats, <span class="glow nw">one step at a time.</span></h1>
     <p class="lead">Free courses for retro Yu-Gi-Oh! formats: the rules, the cards, the decks and how to think, from your first duel to a tournament deck. Pick a format to start.</p>
   </section>
 
