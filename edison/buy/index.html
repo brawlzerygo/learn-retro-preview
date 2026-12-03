@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script>/* Apply the saved theme before the page paints, so it never flashes the wrong look. */
 (function(){var t='index';try{var v=JSON.parse(localStorage.getItem('edison:theme'));if(['index'].indexOf(v)>-1)t=v}catch(e){}document.documentElement.dataset.theme=t})();</script>
-<link rel="stylesheet" href="themes/base.css?v=fm">
+<link rel="stylesheet" href="themes/base.css?v=fn">
 <link rel="stylesheet" href="themes/index.css?v=f2">
 <script src="/consent.js" defer></script>
 <script src="/bg-monsters.js?v=1" defer></script>
@@ -71,7 +71,7 @@
 <main id="app"><div class="pagehead"><div><h1>Build &amp; buy</h1><p class="blead">Your deck, in your hands. Pick any deck from 2010 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send the whole list to TCGplayer in one tap. Every card lands in your cart, ready to check out.</p></div></div>
   <div class="buy">
    <div class="buymain">
-    <section class="bpanel bstart"><div class="bfield"><label id="dplab">Start from a deck</label><div class="dpick"><button type="button" class="dpbtn" id="dpbtn" aria-haspopup="listbox" aria-expanded="false"><span class="ph">Pick a deck…</span><i aria-hidden="true">▾</i></button>
+    <section class="bpanel bstart"><div class="bfield"><label id="dplab" class="bnumlab"><span class="bstepn">1</span>Start from a deck</label><div class="dpick"><button type="button" class="dpbtn" id="dpbtn" aria-haspopup="listbox" aria-expanded="false"><span class="ph">Pick a deck…</span><i aria-hidden="true">▾</i></button>
     <div class="dpop" id="dpop" role="listbox" aria-label="Decks" hidden="">
       
       <div class="dgrp">Top tier</div><button type="button" role="option" class="dopt" data-src="d:Blackwing" aria-selected="false">
@@ -132,12 +132,12 @@
     <span class="artcrop dart"><img loading="lazy" src="img/51808422.webp?v=2" alt=""></span><b>X-Saber</b><span class="dpr"></span></button>
     </div></div></div>
      </section>
-    <h2 class="bh">Pick your build</h2>
+    <h2 class="bh bnumh"><span class="bstepn">2</span>Pick your build</h2>
     <div class="btiers"><button type="button" class="btier" data-tier="budget" aria-pressed="false">
       <span class="bn">Budget</span><span class="bp"><i class="bpe">Pick a deck to see the price</i><em>Play it for less</em></span><ul><li>The cheapest copy of every card, usually commons and reprints, Lightly or Moderately Played</li><li>Staple Extra Deck monsters only</li></ul></button><button type="button" class="btier on" data-tier="tournament" aria-pressed="true">
       <span class="bn">Tournament</span><span class="bp"><i class="bpe">Pick a deck to see the price</i><em>Bling it out</em></span><ul><li>The flashiest modern print of every card, up to your price cap</li><li>Near Mint, ready to sleeve</li></ul></button><button type="button" class="btier" data-tier="collector" aria-pressed="false">
       <span class="bn">Collector</span><span class="bp"><i class="bpe">Pick a deck to see the price</i><em>The way it was in 2010</em></span><ul><li>The original 2010-era print of every card</li><li>1st Edition where it exists</li></ul></button></div>
-    <div class="bcapsel"><label for="buycap">Tournament: highest rarity up to</label><select id="buycap"><option value="5">$5 a card</option><option value="10" selected="">$10 a card</option><option value="20">$20 a card</option><option value="30">$30 a card</option><option value="0">No cap</option></select><small>Each card gets its flashiest modern print at or under this price.</small></div>
+    <section class="bpanel bft"><div class="bfthd"><span class="bstepn">3</span><div class="bftt"><h2>Fine-tune <small>Optional</small></h2><div class="bftsum"><b>Up to $10 a card</b> · Ultra and up · Near Mint</div></div><button type="button" class="btn small" id="ftopen" aria-expanded="false">Change ▾</button></div></section>
     <section class="bpanel"><div class="bfield bsearch"><label for="buyq">Add a card</label><input type="search" id="buyq" placeholder="Search a card name" autocomplete="off"><div class="bres2" id="buyres" role="listbox" aria-label="Matching cards"></div></div></section>
     <section class="bpanel"><div class="bhead"><h2>Your deck <span>0 cards</span></h2></div>
      <p class="note" style="margin:0">Your deck is empty. Pick a deck above or search for a card to add it.</p></section>
@@ -147,7 +147,7 @@
     
     <p class="bcapo"><em>Save on shipping</em>After Add to Cart, tap <b>Optimize my cart</b>. TCGplayer moves your cards to fewer sellers.</p>
     <button type="button" class="btn primary bgo" id="buygo" disabled="">1. Send to TCGplayer ↗</button>
-    <p class="bcap bcapgo">Tick the conditions you want (they apply to every card), then tap Add to Cart.</p>
+    <p class="bcap bcapgo">On TCGplayer, tick Near Mint, then tap Add to Cart.</p>
     
     <p class="note" style="margin:0;font-size:13px">Tip: Near Mint is the usual pick for tournament play.</p>
     <p class="note" style="margin:0;font-size:12.5px"><b>Estimate only.</b> Your cart may differ, even after Optimize.</p></aside>
@@ -190,6 +190,6 @@
 <script src="js/cards/batch-6.js"></script>
 <script src="js/cards/batch-7.js"></script>
 <script src="js/ai.js"></script>
-<script src="js/app.js?v=g3"></script>
+<script src="js/app.js?v=g4"></script>
 </body>
 </html>
