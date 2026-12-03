@@ -1580,6 +1580,10 @@ function renderBuy(){
     return out})();
   // Each tile's background monster: the first monster in its hand, or today's monsters from bg-monsters.js before a deck is
   // picked (three different ones, none of today's page backgrounds)
+  // Before a deck is picked each tile holds a starter deck's hand (Zack, 2026-12-02): Starter Deck Yugi for Budget, Kaiba for
+  // Tournament, Pegasus for Collector, with their aces in the middle
+  const STARTER={budget:[91152256,28279543,46986414,6368038,15025844],tournament:[5053103,17985575,89631139,66602787,76184692],collector:[65458948,38369349,64631466,15259703,41426869]};
+  if(!items.length)for(const t of BUYTIERS)hands[t.id]=STARTER[t.id].map(id=>BYID.get(id)).filter(Boolean);
   const tileArt=(()=>{const out={},used=new Set;for(const t of BUYTIERS){const m=(hands[t.id]||[]).find(r=>isMonR(r)&&!used.has(r.id));if(m){used.add(m.id);out[t.id]=artURL(m)}}
     const P=(window.LR_MON_POOLS||{})['goat']||[],today=(window.LR_MON_TODAY||[]).join(' '),d=Math.floor(Date.now()/864e5);let k=d*7;
     for(const t of BUYTIERS){if(out[t.id])continue;for(let i=0;i<P.length;i++){const id=P[(k+i)%P.length];if(!used.has(id)&&!today.includes(id)){used.add(id);out[t.id]='img/'+id+'.webp';k+=i+1;break}}}
@@ -1597,9 +1601,9 @@ function renderBuy(){
     <div class="bstep" role="group" aria-label="Copies of ${esc(r.n)}"><button type="button" data-bminus="${bkey(it)}" aria-label="One fewer">−</button><span>${it.n}</span><button type="button" data-bplus="${bkey(it)}" aria-label="One more">+</button></div></div>
     <span class="bpr bprd">${pt}</span><button type="button" class="bx" data-bdel="${bkey(it)}" aria-label="Remove ${esc(r.n)}">×</button></div>`};
   const from=BUY.src?(BUY.src[0]==='s'?BS.saved[BUY.src.slice(2)]:DECKS.find(d=>d.name===BUY.src.slice(2))):null;
-  app.innerHTML=`<div class="pagehead"><div><h1>Build &amp; buy</h1><p class="blead">Your deck, in your hands. Pick any deck from 2005 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send the whole list to TCGplayer in one tap. Every card lands in your cart, ready to check out.</p></div></div>
-  <div class="buy">
+  app.innerHTML=`<div class="buy bhastitle">
    <div class="buymain">
+    <div class="pagehead"><div><h1>Build &amp; buy</h1><p class="blead">Your deck, in your hands. Pick any deck from 2005 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send the whole list to TCGplayer in one tap. Every card lands in your cart, ready to check out.</p></div></div>
     <section class="bpanel bstart"><div class="bfield"><label id="dplab" class="bnumlab"><span class="bstepn">1</span>Start from a deck</label>${deckPickHTML()}</div>
      ${from&&from.side.length&&!BUY.items.some(x=>x.z==='s')?(()=>{const sd=from.side.map(i=>BYID.get(i)).filter(Boolean),u=sd.filter((r,i,x)=>x.findIndex(y=>y.id===r.id)===i),c=sd.reduce((t,r)=>t+(buyPrice(r.id,BUY.tier)||0),0);
        // The Side Deck offer (Zack, 2026-12-01: mock-up A): three of its cards, the count and the extra cost, one Add button.

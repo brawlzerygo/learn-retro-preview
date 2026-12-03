@@ -1052,3 +1052,5 @@ html.mnav-open{overflow:hidden}
 @media (min-width:601px){.bhand{height:152px}.bhand img{bottom:36px}}
 /* the build tiles go side by side below 861px: the small hand from there down, the big centred one above */
 @media (min-width:601px) and (max-width:860px){.btier .bhand{justify-self:center;align-self:center;width:112px;height:96px;margin:0 0 0 4px}.btier .bhand img{width:48px;height:70px;margin-left:-24px;bottom:10px;transform:translate(calc(var(--i) * 14px),calc(var(--a) * var(--a) * 3px)) rotate(calc(var(--i) * 7deg))}}
+/* the Summary starts level with the page title and stays pinned under the header (Zack, 2026-12-02) */
+.buy.bhastitle{margin-top:0}.buy.bhastitle .buymain>.pagehead{margin:0 0 4px}
