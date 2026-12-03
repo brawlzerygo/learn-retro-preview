@@ -1167,3 +1167,39 @@ html.mnav-open{overflow:hidden}
 .d10c .badge{position:absolute;left:3px;top:3px;font-size:10px;padding:1px 4px}
 @media(max-width:860px){.r10{grid-template-columns:20px repeat(10,minmax(0,1fr));gap:3px}.r10 .rn{font-size:10px;padding-right:1px}.d10c img{border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.35)}.d10c .badge{font-size:8px;padding:0 2px;left:1px;top:1px}.d10h h2{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.d10c img{transition:none}}
+/* All Decks: an All tab on the left; decks five wide as tiles on desktop, three on tablets, rows on phones
+   (Zack, 2026-12-03: "i said 3 width on this page" then "or lets do 5 actually") */
+.tdtag.m{display:inline-block}.tdtag.w{display:none}
+@media(min-width:701px){
+  .tdrows{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .tdrow,.tdrow.sd{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden}
+  .tdposter{width:100%;height:auto;aspect-ratio:1;border-radius:0;box-shadow:none;background-size:142% auto}
+  .tdmid{padding:10px 12px 12px}
+  .tdmid b{font-size:15px;line-height:1.2;margin-right:34px}
+  .tdsub{flex-wrap:wrap;gap:5px;margin-top:6px}
+  .tdtag.m{font-size:10px;padding:4px 6px;letter-spacing:.06em}
+  .tdrow .tdchip{padding:3px 7px;gap:4px;font-size:12.5px}
+  .tdrow .tdchip .ev,.tdrow .tdchip small,.tdrow .tdchip i{display:none}
+  .tdhow{margin:0;font-size:12.5px}
+  .tdrow .tdstar{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;background:rgba(255,250,241,.92);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .tdrow .tdib{position:absolute;right:8px;bottom:10px;width:34px;height:34px}
+  .tdrow .tdib svg{width:18px;height:18px}
+}
+@media(min-width:701px) and (max-width:1180px){.tdrows{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* All Decks filters */
+.tdfilt{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 0}
+.tdfilt input[type=search]{flex:1 1 280px;max-width:420px;min-height:44px}
+.tdsw{display:inline-flex;align-items:center;gap:10px;font-size:14.5px;cursor:pointer;min-height:44px;user-select:none}
+.tdsw input{position:absolute;opacity:0;width:1px;height:1px}
+.tdsw span{width:42px;height:24px;border-radius:12px;background:#d6cbb9;position:relative;transition:background .15s;flex:none}
+.tdsw span::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.tdsw input:checked+span{background:#e8561c}.tdsw input:checked+span::after{left:21px}
+.tdsw input:focus-visible+span{outline:3px solid #f59e0b;outline-offset:2px}
+.tdsort{display:inline-flex;align-items:center;gap:8px;font:700 11.5px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tdsort select{min-height:44px;font:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.tdempty{grid-column:1/-1;color:var(--muted);margin:8px 0}
+@media(max-width:700px){.tdfilt input[type=search]{flex-basis:100%;max-width:none;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.tdsw span,.tdsw span::after{transition:none}}
+.tdsub{flex-wrap:wrap}
+@media(min-width:701px){.tdrow .tdsub{margin-right:38px}}
+@media(max-width:700px){.tdfilt{gap:8px 16px}.tdsort{margin-left:auto}}

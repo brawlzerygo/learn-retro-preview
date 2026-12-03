@@ -1755,8 +1755,8 @@ function parseDeck(text){
    (data/tournament.js), Casual and Starter are our own 55 lists (data/decks.js; the lessons and Starter Staples use them).
    Each tournament deck has up to 3 versions; player names show only in the About this version panel. */
 const TDECKS=(TOUR&&TOUR.decks)||[];
-const DTABS=[['Top 5','The five most played decks this month.'],['Competitive','Strong decks with tournament wins, played less often than the Top 5.'],['Rogue','Less played decks that still made top finishes this month.'],['Casual','Fun decks from our Starter lists, for casual games.'],['Starter',`Our ${DECKS.length} Starter lists: a simple version of each Edison strategy, for trying something new.`]];
-let DECKTAB=store.get('decktab','Top 5');if(!DTABS.some(t=>t[0]===DECKTAB))DECKTAB='Top 5';
+const DTABS=[['All','Every deck: tournament decks first, by how many players use them, then our Starter lists.'],['Top 5','The five most played decks this month.'],['Competitive','Strong decks with tournament wins, played less often than the Top 5.'],['Rogue','Less played decks that still made top finishes this month.'],['Casual','Fun decks from our Starter lists, for casual games.'],['Starter',`Our ${DECKS.length} Starter lists: a simple version of each Edison strategy, for trying something new.`]];
+let DECKTAB=store.get('decktab2','All');if(!DTABS.some(t=>t[0]===DECKTAB))DECKTAB='All';
 const tdKey=d=>'tdeck-'+encodeURIComponent(d.name);
 const ordn=n=>n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
 const shortEv=e=>String(e).replace(/\s*-\s*Day \d+ Edison/i,'').replace(/, Edison World Championship Qualifier/,' (WCQ)');
@@ -1782,7 +1782,7 @@ function tdRow(d){const fav=tdFav().includes(d.name);
     <button type="button" class="tdib" data-tdinfo="${esc(d.name)}" aria-label="About this version of ${esc(d.name)}">${TD_INFO}</button>
     <button type="button" class="tdstar${fav?' on':''}" data-tdfav="${esc(d.name)}" aria-pressed="${fav}" aria-label="Favorite ${esc(d.name)}">${TD_STAR}</button></div>`}
 function sdRow(d){const cv=coverCard(d),fav=tdFav().includes('s:'+d.name);
-  return `<div class="tdrow sd"><a class="tdlink" href="#deck-${encodeURIComponent(d.name)}" aria-label="${esc(d.name)}"></a>${tdPoster(cv&&cv.id)}<span class="tdmid"><b>${esc(d.name)}</b><span class="tdhow">${d.main.length} Main · ${d.extra.length} Extra · ${d.side.length} Side</span></span>
+  return `<div class="tdrow sd"><a class="tdlink" href="#deck-${encodeURIComponent(d.name)}" aria-label="${esc(d.name)}"></a>${tdPoster(cv&&cv.id)}<span class="tdmid"><b>${esc(d.name)}</b><span class="tdsub">${tdTag(d.tier==='Casual'?'Casual':'Starter')}<span class="tdhow">${d.main.length} Main · ${d.extra.length} Extra</span></span></span>
     <button type="button" class="tdstar${fav?' on':''}" data-tdfav="${esc('s:'+d.name)}" aria-pressed="${fav}" aria-label="Favorite ${esc(d.name)}">${TD_STAR}</button></div>`}
 // Popover on web, bottom sheet with a scrim on phones (under 861 px)
 function tdPop(html,anchor){tdClose();const sheet=innerWidth<861;
@@ -1807,21 +1807,39 @@ function tdWire(root){
   root.querySelectorAll('[data-tdinfo]').forEach(b=>b.onclick=e=>{e.preventDefault();const d=TDECKS.find(x=>x.name===b.dataset.tdinfo);if(d)tdInfo(d,b,b.dataset.vi==null?null:+b.dataset.vi)});
   root.querySelectorAll('[data-tdfav]').forEach(b=>b.onclick=e=>{e.preventDefault();const f=tdFav(),k=b.dataset.tdfav,i=f.indexOf(k);if(i<0)f.push(k);else f.splice(i,1);store.set('deckfav',f);
     const on=i<0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+/* Filters on All Decks (Zack, 2026-12-03: "offer some filtering options"): search by deck or card name, Favorites only, and
+   sort by most played or A to Z. The search and switches stay while you change tabs. */
+let DECKQ='',DECKSORT=store.get('decksort','meta'),DECKFAVONLY=false;
 function renderDecks(){
   if(!DECKS.length&&!TDECKS.length){app.innerHTML=noData();return}
   const tabs=TDECKS.length?DTABS:DTABS.filter(t=>!['Top 5','Competitive','Rogue'].includes(t[0]));if(!tabs.some(t=>t[0]===DECKTAB))DECKTAB=tabs[0][0];
-  const note=tabs.find(t=>t[0]===DECKTAB)[1],tour=['Top 5','Competitive','Rogue'].includes(DECKTAB);
-  const favs=tdFav(),fsort=(a,b,ka,kb)=>(favs.includes(kb)?1:0)-(favs.includes(ka)?1:0);
-  const tRows=list=>list.sort((a,b)=>fsort(a,b,a.name,b.name)||(b.share||0)-(a.share||0)).map(tdRow);
-  const sRows=list=>list.sort((a,b)=>fsort(a,b,'s:'+a.name,'s:'+b.name)).map(sdRow);
-  const rows=tour?tRows(TDECKS.filter(d=>d.tier===DECKTAB)):sRows(DECKS.filter(d=>DECKTAB==='Starter'||d.tier==='Casual'));
+  const note=tabs.find(t=>t[0]===DECKTAB)[1];
   app.innerHTML=`<div class="tdk"><div class="crumbs">Decks</div><h1 class="tdh1">All Decks</h1>
     <p class="tdlead">Edison decks that are winning tournaments right now, sorted by how many players use them. Open one to see its best lists, then draw a test hand or copy it into the Deck Builder.</p>
     ${TDECKS.length?tdCredit(' · last 30 days'):''}
     <div class="tdtabs" role="tablist" aria-label="Deck tiers">${tabs.map(([t])=>`<button type="button" role="tab" class="tdtab${t===DECKTAB?' on':''}" aria-selected="${t===DECKTAB}" data-tab="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-    <p class="tdnote">${esc(note)}</p><div class="tdrows">${rows.join('')}</div></div>${srcNote()}`;
-  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{DECKTAB=b.dataset.tab;store.set('decktab',DECKTAB);renderDecks()});
-  tdWire(app);
+    <div class="tdfilt"><input type="search" id="dkq" placeholder="Find a deck or a card in it" aria-label="Find a deck or a card in it" value="${esc(DECKQ)}">
+      <label class="tdsw"><input type="checkbox" id="dkfav" ${DECKFAVONLY?'checked':''}><span></span>Favorites only</label>
+      <label class="tdsort">Sort <select id="dksort" aria-label="Sort decks"><option value="meta"${DECKSORT==='meta'?' selected':''}>Most played</option><option value="az"${DECKSORT==='az'?' selected':''}>A to Z</option></select></label></div>
+    <p class="tdnote" id="dknote">${esc(note)}</p><div class="tdrows" id="dkrows"></div></div>${srcNote()}`;
+  const draw=()=>{
+    const favs=tdFav(),q=DECKQ.trim().toLowerCase(),tour=['Top 5','Competitive','Rogue'].includes(DECKTAB);
+    const has=(name,lists)=>!q||name.toLowerCase().includes(q)||lists.some(l=>[...l.main,...l.extra,...l.side].some(id=>{const r=BYID.get(id);return r&&r.n.toLowerCase().includes(q)}));
+    const keep=(k,name,lists)=>(!DECKFAVONLY||favs.includes(k))&&has(name,lists);
+    const fav=k=>favs.includes(k)?0:1,az=(a,b)=>a.name.localeCompare(b.name);
+    const T=(DECKTAB==='All'?TDECKS:tour?TDECKS.filter(d=>d.tier===DECKTAB):[]).filter(d=>keep(d.name,d.name,d.versions))
+      .sort((a,b)=>fav(a.name)-fav(b.name)||(DECKSORT==='az'?az(a,b):(b.share||0)-(a.share||0)));
+    const S=(DECKTAB==='All'||DECKTAB==='Starter'?DECKS:DECKTAB==='Casual'?DECKS.filter(d=>d.tier==='Casual'):[]).filter(d=>keep('s:'+d.name,d.name,[d]))
+      .sort((a,b)=>fav('s:'+a.name)-fav('s:'+b.name)||(DECKSORT==='az'?az(a,b):0));
+    const n=T.length+S.length,el=document.getElementById('dkrows');
+    el.innerHTML=n?[...T.map(tdRow),...S.map(sdRow)].join(''):`<p class="tdempty">No decks match${q?` "${esc(DECKQ.trim())}"`:''}${DECKFAVONLY?' in your favorites':''}.</p>`;
+    document.getElementById('dknote').textContent=(q||DECKFAVONLY)?`${n} deck${n===1?'':'s'} found.`:note;
+    tdWire(el)};
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{DECKTAB=b.dataset.tab;store.set('decktab2',DECKTAB);renderDecks()});
+  document.getElementById('dkq').oninput=e=>{DECKQ=e.target.value;draw()};
+  document.getElementById('dkfav').onchange=e=>{DECKFAVONLY=e.target.checked;draw()};
+  document.getElementById('dksort').onchange=e=>{DECKSORT=e.target.value;store.set('decksort',DECKSORT);draw()};
+  draw();
 }
 /* A tournament deck's page. Its versions are tabs, with All on the far left showing every version side by side, three
    wide, as text lists; a card not in every version is marked (Zack, 2026-12-03). */
