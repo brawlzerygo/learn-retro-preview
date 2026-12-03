@@ -44,3 +44,9 @@
 .mz a.door:hover .card,.mz a.door:focus-visible .card{transform:translate(var(--x2),calc(var(--y) - 14px)) rotate(var(--r2))}
 .mz a.door:hover .card:nth-child(3),.mz a.door:focus-visible .card:nth-child(3){transform:translateY(-22px) scale(1.06)}
 @media (prefers-reduced-motion:reduce){.mz .door .card{transition:none}}
+/* Tile art: a blurred monster of the tile's era behind the fan, fading to cream before the text (Zack, 2026-12-02: option B, "art header") */
+.mz .door{isolation:isolate}.mz .door::before{z-index:2;opacity:1!important}.mz .door>*:not(.tbg){position:relative;z-index:1}
+.mz .door .tbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.mz .door .tbg::before{content:"";position:absolute;left:-20px;right:-20px;top:-20px;height:330px;background:var(--art,none) 50% 27%/165% auto no-repeat;filter:blur(4px) saturate(1.2)}
+.mz .door .tbg::after{content:"";position:absolute;left:0;right:0;top:0;height:330px;background:linear-gradient(180deg,rgba(255,250,240,.15) 0%,rgba(255,250,240,.35) 50%,rgb(255,250,240) 100%)}
+@media(max-width:860px){.mz .door .fan{transform:scale(.86);transform-origin:50% 70%}}

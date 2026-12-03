@@ -71,6 +71,8 @@
     98777036, // Tragoedia
     27315304, // Mist Wurm
   ]};
+  if (typeof window !== 'undefined') window.LR_MON_POOLS = POOLS; // the Buy page's tiles pick their daily monster from these too
+
   var format = location.pathname.split('/')[1];
   if (format !== 'goat' && format !== 'edison' && format !== 'buy') format = 'hub';
   var seen = {}, pool = [];
