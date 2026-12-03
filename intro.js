@@ -1,20 +1,31 @@
 /* Site intro, option B "Tape counter" (Zack, 2026-12-02: "i do like 1.6 for B"; spec in web-design's
-   SPEC-site-intro-2026-12-02.md). Hub home only, once per visit (sessionStorage lr:intro), never with reduced motion,
-   no sound. The inline script in index.html's <head> adds html.lr-intro before first paint, which draws a plain dark
+   SPEC-site-intro-2026-12-02.md, changed by SPEC-hub-hero-fixes-2026-12-02.md). Hub home only, on every arrival from
+   outside the site and every reload (decided in index.html's head), never with reduced motion. The tape sounds play
+   where the browser allows sound before a tap and stay silent everywhere else (Zack: "i also cant hear it"). The inline script in index.html's <head> adds html.lr-intro before first paint, which draws a plain dark
    cover; this file builds the pieces on it, runs the 1.6 s timeline and removes it. Any tap, click, key or scroll skips. */
 (function () {
   var root = document.documentElement;
   if (!root.classList.contains('lr-intro')) return;
-  var ov, done = false, skipped = false, t0;
+  var ov, done = false, skipped = false, t0, sounds = [];
+  function snd(f, at, vol, fadeBy) {
+    setTimeout(function () {
+      if (done || skipped) return;
+      var a = new Audio('/sfx/' + f + '.mp3'); a.volume = vol; sounds.push(a);
+      var p = a.play(); if (p && p.catch) p.catch(function () {});
+      if (fadeBy) setTimeout(function () { var v = vol, t = setInterval(function () { v -= vol / 6; if (v <= 0) { a.pause(); clearInterval(t); } else a.volume = v; }, 25); }, fadeBy - 150);
+    }, Math.max(0, at));
+  }
   var ease = function (t) { t = Math.min(1, Math.max(0, t)); return 1 - Math.pow(1 - t, 3); };
   function finish() {
     if (done) return; done = true;
     if (ov) ov.remove();
+    document.querySelectorAll('.lrin-pre').forEach(function (l) { l.remove(); });
     root.classList.remove('lr-intro');
     ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (e) { removeEventListener(e, skip, true); });
   }
   function skip() {
     if (skipped || done) return; skipped = true;
+    sounds.forEach(function (a) { a.pause(); });
     var from = ov ? (parseFloat((ov.style.clipPath.match(/inset\(0(?:px)? 0(?:px)? ([\d.]+)%/) || [])[1]) || 0) : 0, s0 = performance.now();
     (function f(n) {
       if (done) return;
@@ -33,6 +44,7 @@
     var n = ov.querySelector('.lrin-ctr span'), rw = ov.querySelector('.lrin-rew'), sc = ov.querySelector('.lrin-scan'),
       mk = ov.querySelector('.lrin-mk'), st = ov.querySelector('.lrin-st');
     t0 = performance.now();
+    snd('rewind', 0, .45, 1000); snd('key-1', 1050 - 139, .55);
     (function f(now) {
       if (done || skipped) return;
       var ms = now - t0;

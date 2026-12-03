@@ -7,7 +7,7 @@
 <meta name="impact-site-verification" value="2d32898d-3644-4d66-8b99-dc2546e4e4f2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn Retro Yu-Gi-Oh!</title>
-<meta name="description" content="Free courses for retro Yu-Gi-Oh! formats: Goat (2005) and Edison (2010), from your first summon to a tournament deck.">
+<meta name="description" content="Free courses for retro Yu-Gi-Oh! formats Goat (2005) and Edison (2010), and a duel simulator to play them against the computer.">
 <meta name="theme-color" content="#16110e">
 <link rel="icon" href="img/icon-d4-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/icon-d4-180.png">
@@ -167,12 +167,15 @@ header .wrap{position:relative}
 }
 </style>
 <script src="/consent.js" defer></script>
-<script src="/bg-monsters.js?v=1" defer></script>
+<script src="/bg-monsters.js?v=2" defer></script>
 <script src="/announce.js" defer></script>
-<link rel="stylesheet" href="/rewind.css?v=12">
+<link rel="stylesheet" href="/rewind.css?v=13">
 <script src="/rewind.js?v=7"></script>
-<!-- Site intro (option B, tape counter, 2026-12-02): hub home only, once per visit, never with reduced motion. -->
-<script>try{if(!sessionStorage.getItem('lr:intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('lr:intro','1');document.documentElement.classList.add('lr-intro')}}catch(e){}</script>
+<!-- Site intro (option B, tape counter, 2026-12-02): hub home only. Plays on every arrival from outside the site and on every
+     reload; skipped when coming from another learnretro.com page, on back/forward, and with reduced motion. -->
+<script>try{(function(){var n=performance.getEntriesByType('navigation')[0],t=n&&n.type,same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
+if(t==='back_forward'||(same&&t!=='reload')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+document.documentElement.classList.add('lr-intro');['rewind','key-1'].forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as='audio';l.href='/sfx/'+f+'.mp3';l.className='lrin-pre';document.head.appendChild(l)})})()}catch(e){}</script>
 <style>
 html.lr-intro::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#100c0a}
 .lrin{position:fixed;inset:0;z-index:2147483647;background:#100c0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vw,20px);overflow:hidden;will-change:clip-path}
@@ -183,7 +186,7 @@ html.lr-intro::before{content:"";position:fixed;inset:0;z-index:2147483646;backg
 .lrin-scan{position:absolute;left:0;right:0;top:0;height:5vh;background:linear-gradient(transparent,rgba(243,234,217,.12),transparent);pointer-events:none}
 .lrin-st{position:absolute;left:0;right:0;bottom:0;height:9px;background:linear-gradient(#ff5b1f 0 3px,transparent 3px 6px,#f59e0b 6px 9px);transform:scaleX(0);transform-origin:left}
 </style>
-<script src="/intro.js?v=2" defer></script>
+<script src="/intro.js?v=3" defer></script>
 </head>
 <body>
 <a href="https://learnretro.com/" title="This is the preview site. Open the live site." style="position:fixed;right:12px;bottom:12px;z-index:9999;background:#c2410c;color:#fff;font:700 12px/1 Verdana,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border-radius:6px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">Preview</a>
@@ -202,7 +205,7 @@ html.lr-intro::before{content:"";position:fixed;inset:0;z-index:2147483646;backg
 <main class="wrap">
   <section class="hero">
     <h1>Learn and play retro <span class="nw">Yu-Gi-Oh!</span> formats, <span class="glow nw">one step at a time.</span></h1>
-    <p class="lead">Free courses for retro Yu-Gi-Oh! formats: the rules, the cards, the decks and how to think, from your first duel to a tournament deck. Pick a format to start.</p>
+    <p class="lead">Free courses for Goat and Edison, and a duel simulator to play what you learn against the computer. From your first duel to a tournament deck. Pick a format to start.</p>
   </section>
 
   <section class="formats" aria-label="Formats">

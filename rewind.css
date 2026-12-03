@@ -124,7 +124,13 @@ html[data-rw=hub] header{position:relative;padding-top:26px}
 html[data-rw=hub] header::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(#ff5b1f 0 5px,transparent 5px 6px,#f59e0b 6px 10px,transparent 10px 11px,#f3ead9 11px 14px)}
 html[data-rw=hub] .brand{font-family:"Space Grotesk",Verdana,sans-serif;text-transform:uppercase;letter-spacing:.008em}
 html[data-rw=hub] .brand em{color:#ff5b1f}
-html[data-rw=hub] h1 .glow{background:none;color:#ff7a3d;animation:none}
+/* "one step at a time." (Zack, 2026-12-02: "animate/shine/nice fitting effect"): a VHS tracking settle on arrival, held under the
+   intro cover until it lifts, then a warm glow that breathes in place (no sweeping band, Zack 2026-11-22). */
+html[data-rw=hub] h1 .glow{display:inline-block;background:none;color:#ff7a3d;-webkit-text-fill-color:#ff7a3d;animation:lrSettle .6s ease-out both,lrBreathe 3.6s ease-in-out .6s infinite}
+html.lr-intro[data-rw=hub] h1 .glow{animation-play-state:paused}
+@keyframes lrSettle{0%{text-shadow:-3px 0 #ff5b1f,3px 0 #f59e0b;transform:translateY(1px)}25%{transform:translateY(-1px)}50%{text-shadow:-1.5px 0 #ff5b1f,1.5px 0 #f59e0b;transform:translateY(1px)}100%{text-shadow:0 0 0 rgba(255,91,31,0),0 0 0 rgba(255,91,31,0);transform:none}}
+@keyframes lrBreathe{0%,100%{text-shadow:0 0 0 rgba(255,91,31,0)}50%{text-shadow:0 0 22px rgba(255,91,31,.45)}}
+@media (prefers-reduced-motion:reduce){html[data-rw=hub] h1 .glow{animation:none;text-shadow:0 0 14px rgba(255,91,31,.3)}}
 .rw-eye{font:700 12px/1.4 "Space Mono",monospace;text-transform:uppercase;letter-spacing:.14em;color:#f59e0b;margin-bottom:12px}
 .rw-keys{display:none}
 @media (min-width:901px){
