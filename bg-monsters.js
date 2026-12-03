@@ -124,18 +124,9 @@
   css += '@media (orientation:portrait),(max-width:760px){div>.lrm{width:min(112%,52vh);height:auto;left:50%}' +
     'div>.lrm.lrm0{top:7%}div>.lrm.lrm1{top:auto;bottom:0}div>.lrm.lrm2{display:none}}' +
     '@media (orientation:portrait) and (min-width:601px){div>.lrm.lrm0{left:38%}div>.lrm.lrm1{left:62%}}';
-  // The hub's monsters start just under its header (Zack, 2026-12-02: "positioned under the nav bar so theyre not cut
-  // off"): --hdr is the header's bottom, set below and kept current as the header changes height (news bar closed...).
-  if (format === 'hub') css += '.stage>.lrm{top:var(--hdr,40px)}' +
-    '@media (orientation:portrait),(max-width:760px){.stage>.lrm.lrm0{top:var(--hdr,40px)}.stage>.lrm.lrm1{top:auto}}';
   var style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
-  if (format === 'hub') {
-    var hdr = function () { var h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdr', Math.round(h.getBoundingClientRect().bottom + scrollY) + 'px'); };
-    hdr(); addEventListener('resize', hdr); addEventListener('load', hdr);
-    var hEl = document.querySelector('header'); if (hEl && window.ResizeObserver) new ResizeObserver(hdr).observe(hEl);
-  }
   var box = format === 'hub' ? document.querySelector('.stage') : null;
   if (!box) {
     if (format === 'hub') return; // only the hub's home page has a stage

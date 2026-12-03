@@ -18,6 +18,46 @@
   'Tragoedia': 300, 'Elemental HERO Ocean': 300, 'Swap Frog': 200, 'Blackwing - Sirocco the Dawn': 200, 'Armory Arm': 300, 'Red Dragon Archfiend': 300 },
   // which Set cards to guess at when checking the best plays (none for Edison: an Edison list tested no better, 2026-11-27)
   trapGuess: null,
+  /* The Set Traps the new levels guess at (2026-12-02; only levels with setRisk read it, so the live levels are unchanged). Weight: the
+   share of the 55 Edison decks that run the Trap in the Main Deck (play/.audit/new-levels/trap-shares.mjs). Only Traps that answer my
+   plays are listed: Trap Dustshoot (49%), Call of the Haunted (36%), Dust Tornado (18%) and Return from the Different Dimension (16%)
+   are left out. q: these are 54% of the Trap copies in the decks, and some Set cards are Spells, so about half a Set card is one. */
+  setGuess: { q: 0.5, cards: [['Mirror Force', 0.71], ['Solemn Judgment', 0.71], ['Torrential Tribute', 0.6], ['Bottomless Trap Hole', 0.56],
+    ['Dimensional Prison', 0.51], ['Starlight Road', 0.33], ['Royal Oppression', 0.18]] },
+  /* Traps tied to one deck (run by 3 decks or fewer), in game-engine's readSets shape: sig = up to 3 non-Trap cards that mark the deck
+   (run by 3 decks or fewer, the ones it runs most), weight = copies / 3. Diva Hero has no marking card and is left out. */
+  deckTraps: [
+    {"deck": "Blackwing", "sig": ["Blackwing - Blizzard the Far North", "Blackwing - Bora the Spear", "Blackwing - Kalut the Moon Shadow"], "cards": [["Icarus Attack", 1]]},
+    {"deck": "Hybrid", "sig": ["Blackwing - Kalut the Moon Shadow", "Black Whirlwind", "Blackwing - Blizzard the Far North"], "cards": [["Icarus Attack", 1]]},
+    {"deck": "Hero Frog", "sig": ["Dupe Frog", "Evil HERO Malicious Edge", "Junk Synchron"], "cards": [["Raigeki Break", 1]]},
+    {"deck": "Junk Frog", "sig": ["Junk Synchron", "Dupe Frog", "Raiza the Storm Monarch"], "cards": [["Threatening Roar", 0.67]]},
+    {"deck": "Diva Hero Beat", "sig": ["Gemini Spark"], "cards": [["Hero Blast", 0.67]]},
+    {"deck": "Lightsworn", "sig": ["Solar Recharge", "Wulf, Lightsworn Beast", "Celestia, Lightsworn Angel"], "cards": [["Royal Decree", 0.67]]},
+    {"deck": "Gladiator Beast", "sig": ["Shrink", "Test Tiger", "Elemental HERO Prisma"], "cards": [["Trap Stun", 0.33], ["Gladiator Beast War Chariot", 0.67]]},
+    {"deck": "Hero Beat", "sig": ["Gemini Spark", "Elemental HERO Captain Gold", "Skyscraper"], "cards": [["Hero Blast", 0.67]]},
+    {"deck": "Norleras", "sig": ["Phantom of Chaos", "The Dark Creator", "Sky Scourge Norleras"], "cards": [["Treacherous Trap Hole", 0.33]]},
+    {"deck": "Ancient Gear", "sig": ["Ancient Gear Gadjiltron Dragon", "Geartown", "Machina Peacekeeper"], "cards": [["Raigeki Break", 1]]},
+    {"deck": "Gemini", "sig": ["Gemini Spark", "Supervise", "Blazewing Butterfly"], "cards": [["Reinforce Truth", 1], ["Ultimate Offering", 0.67], ["Imperial Iron Wall", 0.67], ["Scrap-Iron Scarecrow", 0.67]]},
+    {"deck": "Gravekeeper", "sig": ["Gravekeeper's Assailant", "Gravekeeper's Commandant", "Gravekeeper's Stele"], "cards": [["Rite of Spirit", 1]]},
+    {"deck": "Machina Roid", "sig": ["Armoroid", "Expressroid", "Drillroid"], "cards": [["Raigeki Break", 0.33]]},
+    {"deck": "Quickdraw Volcanic", "sig": ["Quickdraw Synchron", "Volcanic Rocket", "Volcanic Shell"], "cards": [["Royal Decree", 0.67]]},
+    {"deck": "Alien", "sig": ["Alien Ammonite", "Alien Shocktrooper", "Alien Warrior"], "cards": [["Imperial Iron Wall", 0.67], ["Offering to the Snake Deity", 0.67], ["Planet Pollutant Virus", 0.67]]},
+    {"deck": "Anti-Meta", "sig": ["Doomcaliber Knight", "King Tiger Wanghu", "Breaker the Magical Warrior"], "cards": [["Mind Crush", 0.33]]},
+    {"deck": "Assault Mode", "sig": ["Assault Beast", "Arcane Apprentice", "D.D. Crow"], "cards": [["Assault Mode Activate", 1]]},
+    {"deck": "Bushi", "sig": ["Kuraz the Light Monarch", "Magic Planter", "Solidarity"], "cards": [["Imperial Custom", 0.67], ["Scrubbed Raid", 1], ["Jar of Greed", 1]]},
+    {"deck": "Cloudian", "sig": ["Cloudian - Acid Cloud", "Cloudian - Altus", "Cloudian - Cirrostratus"], "cards": [["Begone, Knave!", 0.33], ["Ultimate Offering", 0.67]]},
+    {"deck": "Codarus", "sig": ["A Legendary Ocean", "Codarus", "Mother Grizzly"], "cards": [["Forgotten Temple of the Deep", 0.33]]},
+    {"deck": "Crystal Beast", "sig": ["Crystal Beacon", "Crystal Beast Sapphire Pegasus", "Crystal Beast Topaz Tiger"], "cards": [["Crystal Raigeki", 1], ["Trap Stun", 0.67]]},
+    {"deck": "Earthbound Immortal", "sig": ["Book of Life", "Earthbound Immortal Aslla piscu", "Geartown"], "cards": [["Revival of the Immortals", 0.67], ["Earthbound Wave", 1]]},
+    {"deck": "Insect", "sig": ["Aztekipede, the Worm Warrior", "Flying Kamakiri 1", "Howling Insect"], "cards": [["Lair Wire", 0.67]]},
+    {"deck": "Koa'ki Meiru", "sig": ["Core Transport Unit", "Iron Core of Koa'ki Meiru", "Koa'ki Meiru Boulder"], "cards": [["Core Reinforcement", 1], ["Iron Core Luster", 0.33]]},
+    {"deck": "Neo-Spacian", "sig": ["Convert Contact", "Cross Porter", "Neo-Spacian Aqua Dolphin"], "cards": [["Mind Crush", 0.33]]},
+    {"deck": "Morphtronic", "sig": ["Machine Duplication", "Morphtronic Boarden", "Morphtronic Celfon"], "cards": [["Morphtronic Bind", 1]]},
+    {"deck": "Ojama", "sig": ["Instant Fusion", "Junk Synchron", "Ojama Blue"], "cards": [["Treacherous Trap Hole", 0.67]]},
+    {"deck": "Psychic", "sig": ["Overdrive Teleporter", "Brain Research Lab", "Krebons"], "cards": [["Treacherous Trap Hole", 0.33]]},
+    {"deck": "Uria", "sig": ["Magic Planter", "Uria, Lord of Searing Flames", "Des Lacooda"], "cards": [["Gravity Bind", 0.33], ["Imperial Custom", 1], ["Mask of Restrict", 0.33], ["Metal Reflect Slime", 0.67], ["Nightmare Wheel", 1], ["Pole Position", 0.33], ["Wall of Revealing Light", 0.33], ["Zoma the Spirit", 1]]},
+    {"deck": "X-Saber", "sig": ["Giant Rat", "X-Saber Airbellum", "XX-Saber Emmersblade"], "cards": [["Gravity Bind", 0.33], ["Gottoms' Emergency Call", 1]]},
+  ],
   /* changes to a difficulty level for Edison. Advanced keeps its first settings (a full move of lookahead), which already sat
    well between Intermediate and Tournament here; Tournament re-checks its best 3 plays one move deeper, not 6 (2026-11-27) */
   levels: { advanced: { slip: 0.09, missResponse: 0.18, noise: 220, depth: 1, width: 10, beam: 0 }, tournament: { beam: 3 } },
