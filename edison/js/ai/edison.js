@@ -54,7 +54,10 @@
      each, 62% vs the new Intermediate, 79% vs old Intermediate, 56% vs old Advanced, 44% vs old Tournament; rubric 87 (band 85 to 90).
      work 40 (not 55) keeps it as fast as the old Advanced: p90 194 ms, p99 729 ms, slowest 1548 ms (old: 183, 653, 1565). Lock check
      2026-12-02 (play/.audit/new-levels/lock-adv/REPORT.md), 200 duels each: 63.5% vs new Intermediate, 79% vs old Intermediate, 61.5% vs
-     old Advanced, 46.5% vs old Tournament; rubric 84 on 3 runs; guards pass. Not locked: waiting on Zack's call on the misses. */
+     old Advanced, 46.5% vs old Tournament; rubric 84 on 3 runs; guards pass.
+     LOCKED 2026-12-02 on Zack's OK ("yes lock the edison advanced") with approved misses: 63.5% vs new Intermediate (rule 65 to 85),
+     79% vs old Intermediate (players 89), 61.5% vs old Advanced (players 72), rubric 84 to 87 by the dice (band 85 to 90). Passes:
+     46.5% vs old Tournament (players 50), speed within 15% of the old Advanced (slowest 1548 vs 1565 ms), guards. Goes live only with the set. */
     advanced: { slip: 0.01, slipStyle: 'human', slipPass: 0.86, slipAttack: 0.97, slipSummon: 0.6, missResponse: 0.02, noise: 50,
       depth: 1, width: 10, width2: 10, beam: 0, careful: 1, samples: 1, know: 1, trapRisk: 1, setRisk: 1, budget: 600, work: 40, quiesce: 1, expose: 1, sanity: 1 },
   },

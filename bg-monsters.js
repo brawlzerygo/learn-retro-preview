@@ -72,9 +72,9 @@
     27315304, // Mist Wurm
   ]};
   var format = location.pathname.split('/')[1];
-  if (format !== 'goat' && format !== 'edison') format = 'hub';
+  if (format !== 'goat' && format !== 'edison' && format !== 'buy') format = 'hub';
   var seen = {}, pool = [];
-  (format === 'hub' ? ['edison', 'goat'] : [format]).forEach(function (f) {
+  (format === 'hub' || format === 'buy' ? ['edison', 'goat'] : [format]).forEach(function (f) {
     POOLS[f].forEach(function (id) { if (!seen[id]) { seen[id] = 1; pool.push('/' + f + '/img/' + id + '.webp'); } });
   });
 

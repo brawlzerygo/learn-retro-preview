@@ -385,6 +385,7 @@ html[data-rw] .lrsoon{display:inline-block;margin-left:6px;padding:2px 6px;borde
 html[data-rw] .lrdc{opacity:.6;cursor:default}
 html[data-rw] .lri{width:18px;height:18px;flex:none}
 html[data-rw] .lrfoot .lrf-cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:28px;padding-top:30px;padding-bottom:24px}
+html[data-rw] .lrfoot .lrf-cols:has(.lrf-buy){grid-template-columns:1.4fr 1fr 1fr 1fr 1.2fr}
 html[data-rw] .lrfoot .lrf-logo{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 html[data-rw] .lrfoot .lrpill{display:inline-flex;align-items:center;font:700 11px/1 "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:5px;border:1px solid}
 html[data-rw] .lrfoot .lrpill-edison{color:#ff7a3d;border-color:#ff7a3d}

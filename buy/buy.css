@@ -1,0 +1,35 @@
+/* The Buy page and the card marketplace (learnretro.com/buy/, 2026-12-02; web-design's mock-ups A in
+   design/mockups/buy-2026-12-02/). Rides on Edison's Build & buy classes (pagehead, blead, btier, bpanel, buy, buymain,
+   buysum, bline, bcapo, buybar) from /edison/themes/base.css. Handwritten; build/build_market.mjs writes the pages. */
+.mz .nw{white-space:nowrap}
+.mz>section,.mz>.doors{margin-top:16px}
+.mz .bh{margin:0}
+.mz .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mz .door{text-decoration:none;cursor:pointer;padding-top:0;color:inherit}.mz .door::before{opacity:1!important}
+.mz .door .fan{display:flex;justify-content:center;gap:0;height:150px;align-items:flex-end;margin:16px 0 4px}
+.mz .door .fan img{width:78px;border-radius:5px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45);margin:0 -16px;transform:rotate(var(--r))}
+.mz .door .fan img:nth-child(1){--r:-14deg;margin-bottom:-6px}.mz .door .fan img:nth-child(2){--r:-6deg}.mz .door .fan img:nth-child(3){--r:0deg;z-index:2;width:90px}.mz .door .fan img:nth-child(4){--r:7deg}.mz .door .fan img:nth-child(5){--r:14deg;margin-bottom:-6px}
+.mz .door .from{font:700 15px "Space Mono",monospace;color:var(--ink)}
+.mz .door .btn{justify-content:center;margin-top:6px}
+.mz .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mz .steps div{display:grid;gap:4px}.mz .steps b{font-size:16px}.mz .steps p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+.mz .num{font:700 12px "Space Mono",monospace;color:#fff;background:var(--accent);border-radius:5px;padding:2px 7px;justify-self:start}
+.mz .faq{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}.mz .faq b{display:block;font-size:15.5px;margin-bottom:3px}.mz .faq p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+.mz .disc{color:var(--muted);font-size:12.5px;margin:0}
+.mz .chips{display:flex;gap:8px;flex-wrap:wrap}
+.mz .k2{font:700 12px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 12px;min-height:40px;cursor:pointer}
+.mz .k2.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.mz .grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.mz .it{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:5px;background:var(--surface);align-content:start}
+.mz .it img{width:100%;aspect-ratio:421/614;border-radius:5px}.mz .it small{font:700 10.5px "Space Mono",monospace;letter-spacing:.08em;color:var(--muted)}.mz .it b{font-size:13.5px;line-height:1.25;min-height:2.5em}
+.mz .it .pr{display:flex;align-items:center;justify-content:space-between;gap:6px}.mz .it .pr span{font:700 14px "Space Mono",monospace}
+.mz .add{white-space:nowrap;font:700 11.5px "Space Mono",monospace;letter-spacing:.06em;padding:7px 10px;min-height:34px}
+.mz .add.in{background:transparent!important;color:var(--accent)!important;border:1.5px solid var(--accent)!important;box-shadow:none!important}
+.mz .cl{display:flex;align-items:center;gap:10px;font-size:14px;border-bottom:1px solid var(--line);padding:6px 0}.mz .cl img{width:30px;border-radius:3px}.mz .cl .p{margin-left:auto;font:700 13px "Space Mono",monospace;white-space:nowrap}
+.mz .cl .qty{display:flex;align-items:center;gap:4px}.mz .cl .qty button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+.mz .cl .cn{flex:1;min-width:0}.mz .cl .cn small{display:block;color:var(--muted);font:700 10px "Space Mono",monospace;letter-spacing:.08em}
+.mz .more{display:flex;justify-content:center;margin-top:12px}
+@media(max-width:860px){
+  .mz .door{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important}.mz .door>*{grid-column:1!important;grid-row:auto!important}
+  .mz .door .fan{height:130px}.mz .doors,.mz .steps,.mz .faq{grid-template-columns:1fr}.mz .grid5{grid-template-columns:repeat(2,1fr)}
+}
