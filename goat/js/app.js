@@ -1410,34 +1410,45 @@ function ftLadders(tier){
   if(ftLadders.k===key)return ftLadders.v;
   const ok=new Set(rarOf(tier)),allow=pr=>ok.has(rgroup(pr[3])),out=[];
   for(const {it} of act){
-    if(it.pr||!buyOK(it.id)){const p=it.pr?prPrice(it.pr,tier):null;out.push({it,steps:[{pr:it.pr||null,p:p==null?0:p}]});continue}
+    if(it.pr||!buyOK(it.id)){const p=it.pr?condPrice(it.pr,tier):null;out.push({it,steps:[{pr:it.pr||null,p:p==null?0:p}]});continue}
     const top=defPrint(it.id,tier),b=PRINTSD[it.id%64],rows=(b&&b[it.id])||[];
     if(!top){const p=buyPrice(it.id,tier);out.push({it,steps:[{pr:null,p:p==null?0:p}]});continue}
     const tp=prPrice(top,tier),cand=rows.filter(pr=>pr[1]&&prPrice(pr,tier)!=null&&allow(pr)&&prPrice(pr,tier)<=tp);
-    let floor=cand.slice().sort((a,b)=>prPrice(a,tier)-prPrice(b,tier))[0]||top;const steps=[{pr:floor,p:prPrice(floor,tier)}];
-    if(tier==='collector'&&BUY.cmode!=='rare'){if(floor!==top)steps.push({pr:top,p:tp})}
-    else{let r=lrank(floor[3]);for(let k=r-1;k>=lrank(top[3]);k--){const at=cand.filter(pr=>lrank(pr[3])===k).sort((a,b)=>prPrice(a,tier)-prPrice(b,tier))[0];if(at){steps.push({pr:at,p:prPrice(at,tier)})}}
-      if(steps[steps.length-1].pr!==top)steps.push({pr:top,p:tp})}
+    let floor=cand.slice().sort((a,b)=>prPrice(a,tier)-prPrice(b,tier))[0]||top;const steps=[{pr:floor,p:condPrice(floor,tier)}];
+    if(tier==='collector'&&BUY.cmode!=='rare'){if(floor!==top)steps.push({pr:top,p:condPrice(top,tier)})}
+    else{let r=lrank(floor[3]);for(let k=r-1;k>=lrank(top[3]);k--){const at=cand.filter(pr=>lrank(pr[3])===k).sort((a,b)=>prPrice(a,tier)-prPrice(b,tier))[0];if(at){steps.push({pr:at,p:condPrice(at,tier)})}}
+      if(steps[steps.length-1].pr!==top)steps.push({pr:top,p:condPrice(top,tier)})}
     out.push({it,steps})}
-  const ship=buyShip(act.map(x=>x.it)),sum=f=>out.reduce((t,l)=>t+f(l)*l.it.n,0)+ship;
-  const v={lines:out,ship,floor:sum(l=>l.steps[0].p),top:sum(l=>l.steps[l.steps.length-1].p)};
+  const its=act.map(x=>x.it),shipOf=c=>buyShip(its,c),cards=f=>out.reduce((t,l)=>t+f(l)*l.it.n,0),fc=cards(l=>l.steps[0].p),tc=cards(l=>l.steps[l.steps.length-1].p);
+  const v={lines:out,shipOf,floorCards:fc,floor:fc+shipOf(fc),top:tc+shipOf(tc)};
   ftLadders.k=key;ftLadders.v=v;return v}
 function ftPlan(tier){
   if(!BUY.max||tier==='budget'||!BUY.items.length)return null;
   const L=ftLadders(tier);const key=ftLadders.k+'|'+BUY.max;if(ftPlan.k===key)return ftPlan.v;
-  const cur=L.lines.map(()=>0);let total=L.floor;
-  for(;;){let best=-1,bd=Infinity;L.lines.forEach((l,i)=>{if(cur[i]>=l.steps.length-1)return;const d=(l.steps[cur[i]+1].p-l.steps[cur[i]].p)*l.it.n;if(total+d<=BUY.max+1e-9&&d<bd){bd=d;best=i}});
-    if(best<0)break;cur[best]++;total+=bd}
+  const cur=L.lines.map(()=>0);let cards=L.floorCards;
+  for(;;){let best=-1,bd=Infinity;L.lines.forEach((l,i)=>{if(cur[i]>=l.steps.length-1)return;const d=(l.steps[cur[i]+1].p-l.steps[cur[i]].p)*l.it.n;if(cards+d+L.shipOf(cards+d)<=BUY.max+1e-9&&d<bd){bd=d;best=i}});
+    if(best<0)break;cur[best]++;cards+=bd}
+  const total=cards+L.shipOf(cards);
   const m=new Map;let atTop=0,n=0;L.lines.forEach((l,i)=>{const st=l.steps[cur[i]];if(st.pr)m.set(l.it.id,st.pr);n+=l.it.n;if(cur[i]===l.steps.length-1)atTop+=l.it.n});
   const v={m,total,atTop,n,floor:L.floor,top:L.top,under:BUY.max<L.floor-1e-9};ftPlan.k=key;ftPlan.v=v;return v}
 // The print a deck row uses: the buyer's own pick, else the deck max's, else the build's
 const pickPrint=(it,tier)=>{if(it.pr)return it.pr;const pl=ftPlan(tier);if(pl&&pl.m.has(it.id))return pl.m.get(it.id);return defPrint(it.id,tier)};
-const itemPrice=(it,tier)=>{if(it.pr)return prPrice(it.pr,tier);const d=pickPrint(it,tier);return d?prPrice(d,tier):buyPrice(it.id,tier)};
+// The price we show follows the condition boxes (Zack, 2026-12-02: a Tournament cart with NM, LP and MP ticked came to $192 of
+// cards against our $235): with played copies allowed, Tournament is priced at the print's cheapest copy for sale, which is
+// what Optimize finds (that cart: $192 of cards and $7.45 shipping; this now gives $198 and $6). Budget already is; Collector stays on Near Mint.
+const playedOK=tier=>tier==='tournament'&&condOf('tournament').some(c=>c!=='NM');
+const condPrice=(pr,tier)=>playedOK(tier)?(pr[6]!=null?pr[6]:prPrice(pr,'budget')):prPrice(pr,tier);
+const itemPrice=(it,tier)=>{if(it.pr)return condPrice(it.pr,tier);const d=pickPrint(it,tier);return d?condPrice(d,tier):buyPrice(it.id,tier)};
 const buyTotal=(items,tier)=>{let t=0,miss=0;for(const it of items){const p=itemPrice(it,tier);if(p==null)miss+=it.n;else t+=p*it.n}return {t,miss}};
 // Estimated shipping (Zack, 2026-12-01: "add an estimated shipping cost to our total"): TCGplayer sellers charge about $0.99 a
 // package, and in a real optimized cart (Blackwing, Any Seller, 2026-12-01) 34 different cards came from 21 sellers ($20.88).
 // About 0.65 sellers per different card at $1.02 each, from two optimized Blackwing carts (21 and 23 packages for 34 cards)
-const buyShip=items=>{const k=new Set(items.map(it=>it.id)).size;return k?Math.max(1,Math.round(k*0.65))*1.02:0};
+// Shipping by order size (Zack, 2026-12-02): about 0.65 seller packages per different card, and what a package costs depends on
+// what's in it. Sellers charge about $1 on small orders but often ship bigger ones free: two Blackwing carts of ~$4.80 a
+// package paid about $1 each (21 for $20.88); a Goat Control cart of ~$8.70 a package paid $0.34 each (22 for $7.45).
+// Pass the card total, or a build to price the cards with.
+const buyShip=(items,v)=>{const k=new Set(items.map(it=>it.id)).size;if(!k)return 0;const pk=Math.max(1,Math.round(k*0.65));
+  const val=typeof v==='number'?v:buyTotal(items,v||BUY.tier).t,avg=val/pk;return pk*(avg<5?1.02:avg<8?0.6:0.34)};
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const money=n=>'$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const PRINTS={};
@@ -1486,7 +1497,7 @@ function buyURL(){
 // The deck picker (Zack, 2026-12-01: mock-up A): our own list, so the price sits in its own column on phones and desktops
 // alike (a native dropdown crams it into the name). Your saved decks first, then each tier.
 // The cheapest build of a deck with estimated shipping, the same total as the Budget tile (Zack, 2026-12-02)
-function deckLow(d){if(!window.GOAT_PRICES||!d)return null;let t=0;const ids=[...d.main,...(BUDGETX?d.extra.filter(id=>{const r=BYID.get(id);return r&&BUDGETX.has(r.n)}):d.extra)];for(const id of ids){const p=buyPrice(id,'budget');if(p!=null)t+=p}return t?t+buyShip(ids.map(id=>({id}))):null}
+function deckLow(d){if(!window.GOAT_PRICES||!d)return null;let t=0;const ids=[...d.main,...(BUDGETX?d.extra.filter(id=>{const r=BYID.get(id);return r&&BUDGETX.has(r.n)}):d.extra)];for(const id of ids){const p=buyPrice(id,'budget');if(p!=null)t+=p}return t?t+buyShip(ids.map(id=>({id})),t):null}
 function deckPickHTML(){
   const savedNames=Object.keys(BS.saved).sort((a,b)=>a.localeCompare(b));
   const opt=(src,d,name)=>{const c=coverCard(d),lo=deckLow(d);return `<button type="button" role="option" class="dopt${BUY.src===src?' on':''}" data-src="${esc(src)}" aria-selected="${BUY.src===src}">
@@ -1573,8 +1584,10 @@ function renderBuy(){
     const P=(window.LR_MON_POOLS||{})['goat']||[],today=(window.LR_MON_TODAY||[]).join(' '),d=Math.floor(Date.now()/864e5);let k=d*7;
     for(const t of BUYTIERS){if(out[t.id])continue;for(let i=0;i<P.length;i++){const id=P[(k+i)%P.length];if(!used.has(id)&&!today.includes(id)){used.add(id);out[t.id]='img/'+id+'.webp';k+=i+1;break}}}
     return out})();
+  // a redraw during the deal-in (the print lists arriving) picks the animation up where it was
+  const dealMs=BUY.dealAt?performance.now()-BUY.dealAt:1e9;
   const fan=t=>{const a=hands[t.id]||[];
-    return a.length?`<span class="bfan bhand">${a.map((r,i)=>`<img src="${artURL(r)}" alt="" style="--i:${i-(a.length-1)/2};--a:${Math.abs(i-(a.length-1)/2)};z-index:${5-Math.abs(i-(a.length-1)/2)}">`).join('')}</span>`:''};
+    return a.length?`<span class="bfan bhand">${a.map((r,i)=>`<img src="${artURL(r)}" alt="" style="--k:${i};--i:${i-(a.length-1)/2};--a:${Math.abs(i-(a.length-1)/2)};z-index:${5-Math.abs(i-(a.length-1)/2)}">`).join('')}</span>`:''};
   const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];if(col&&BUY.cmode!=='rare')return s&&defPrint(r.id,'collector')?`${esc(s[1])} · Original`:'Any print (original not listed)';const dp=pickPrint(it,BUY.tier);return dp?`${esc(dp[2])} · ${esc(dp[3])}`:'Best price, any print'};
   // Your deck rows (Zack, 2026-12-01: mock-up B with the print on one line): art-only thumbnail, name, the print picker left
   // of the quantity, then the price; on phones the price sits beside the name.
@@ -1592,8 +1605,8 @@ function renderBuy(){
        // The Side Deck offer (Zack, 2026-12-01: mock-up A): three of its cards, the count and the extra cost, one Add button.
        return `<div class="bsda"><span class="bsdfan">${u.slice(0,3).map(r=>`<span class="artcrop"><img src="${artURL(r)}" alt=""></span>`).join('')}</span><span><b>Side Deck</b><small>${sd.length} cards${havePrices&&c?` · +${money(c)}`:''}</small></span><button type="button" class="bsdadd" id="buyside">+ Add</button></div>`})():''}</section>
     <h2 class="bh bnumh"><span class="bstepn">2</span>Pick your build</h2>
-    <div class="btiers">${BUYTIERS.map(t=>`<button type="button" class="btier${t.id===BUY.tier?' on':''}" data-tier="${t.id}" aria-pressed="${t.id===BUY.tier}">
-      <span class="tbg" aria-hidden="true"${tileArt[t.id]?` style="--art:url(${new URL(tileArt[t.id],document.baseURI).href})"`:''}></span><span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(itsT(t.id),t.id).t+buyShip(itsT(t.id)))}</b><small>est. with shipping</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
+    <div class="btiers${dealMs<1600?' bdeal':''}" style="--dt:${Math.round(dealMs)}ms">${BUYTIERS.map((t,ti)=>`<button type="button" style="--t:${ti}" class="btier${t.id===BUY.tier?' on':''}" data-tier="${t.id}" aria-pressed="${t.id===BUY.tier}">
+      <span class="tbg" aria-hidden="true"${tileArt[t.id]?` style="--art:url(${new URL(tileArt[t.id],document.baseURI).href})"`:''}></span><span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(itsT(t.id),t.id).t+buyShip(itsT(t.id),t.id))}</b><small>est. with shipping</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
     ${ftHTML()}
     <section class="bpanel"><div class="bfield bsearch"><label for="buyq">Add a card</label><input type="search" id="buyq" placeholder="Search a card name" autocomplete="off"><div class="bres2" id="buyres" role="listbox" aria-label="Matching cards"></div></div></section>
     <section class="bpanel"><div class="bhead"><h2>Your deck <span>${nAll} ${nAll===1?'card':'cards'}</span></h2>${nAll?'<button type="button" class="linkish" id="buyclr">Clear deck</button>':''}</div>
@@ -1607,7 +1620,7 @@ function renderBuy(){
    </div>
    <aside class="bpanel buysum"><h2>Summary</h2>
     <div class="bline"><span>Cards</span><b>${n}</b></div><div class="bline"><span>Build</span><b>${T.name}</b></div>
-    ${havePrices&&n?`<div class="bline"><span>Card prices</span><b>${money(tot.t)}</b></div><div class="bline"><span>Shipping (est.)</span><b>${money(buyShip(its))}</b></div><div class="btot"><span>Estimated total</span><b>${money(tot.t+buyShip(its))}</b></div>${tot.miss?`<p class="note" style="margin:0;font-size:13px">${tot.miss} ${tot.miss===1?'card isn\'t':'cards aren\'t'} sold on TCGplayer, so ${tot.miss===1?'it stays':'they stay'} off your cart.</p>`:''}`:''}
+    ${havePrices&&n?`<div class="bline"><span>Card prices</span><b>${money(tot.t)}</b></div><div class="bline"><span>Shipping (est.)</span><b>${money(buyShip(its,BUY.tier))}</b></div><div class="btot"><span>Estimated total</span><b>${money(tot.t+buyShip(its,BUY.tier))}</b></div>${tot.miss?`<p class="note" style="margin:0;font-size:13px">${tot.miss} ${tot.miss===1?'card isn\'t':'cards aren\'t'} sold on TCGplayer, so ${tot.miss===1?'it stays':'they stay'} off your cart.</p>`:''}`:''}
     <p class="bcapo"><em>Save on shipping</em>After Add to Cart, tap <b>Optimize my cart</b>. TCGplayer moves your cards to fewer sellers.</p>
     <button type="button" class="btn primary bgo" id="buygo"${n?'':' disabled'}>1. Send to TCGplayer ↗</button>
     <p class="bcap bcapgo">On TCGplayer, tick ${esc(condText())}, then tap Add to Cart.</p>
@@ -1615,7 +1628,7 @@ function renderBuy(){
     <p class="note" style="margin:0;font-size:13px">${col&&BUY.cmode==='rare'?'Tip: Near Mint is the usual pick for rare prints.':T.tip}</p>
     <p class="note" style="margin:0;font-size:12.5px"><b>Estimate only.</b> ${havePrices?`TCGplayer prices from ${fmtDate(window.GOAT_PRICES.date)}. `:''}Your cart may differ, even after Optimize.</p></aside>
   </div>
-  <div class="buybar"><div><b>${havePrices&&n?money(tot.t+buyShip(its)):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>1. Send to TCGplayer ↗</button></div>`;
+  <div class="buybar"><div><b>${havePrices&&n?money(tot.t+buyShip(its,BUY.tier)):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>1. Send to TCGplayer ↗</button></div>`;
   const $=id=>document.getElementById(id);
   // deck picker: open, choose, close on a tap elsewhere or Esc
   const pbtn=$('dpbtn'),pop=$('dpop');
@@ -1623,7 +1636,9 @@ function renderBuy(){
   pbtn.onclick=e=>{e.stopPropagation();setOpen(pop.hidden)};
   pop.onclick=e=>{const b=e.target.closest('[data-src]');if(!b)return;const v=b.dataset.src,nm=v.slice(2);
     const d=v[0]==='s'?BS.saved[nm]:DECKS.find(x=>x.name===nm);if(!d)return;setOpen(false);
-    if(BUY.items.length&&BUY.edited&&!confirmReplace())return;buyLoad([...d.main,...d.extra],v[0]==='d'?nm:'',v);renderBuy()};
+    if(BUY.items.length&&BUY.edited&&!confirmReplace())return;buyLoad([...d.main,...d.extra],v[0]==='d'?nm:'',v);
+    // the first deck picked deals its hands in (Zack, 2026-12-02: "a little pop"); later picks update at once
+    if(!BUY.dealAt)BUY.dealAt=performance.now();renderBuy()};
   if(!window.__dpClose){window.__dpClose=1;const shut=()=>{const p=document.getElementById('dpop'),b=document.getElementById('dpbtn');if(p&&!p.hidden){p.hidden=true;b&&b.setAttribute('aria-expanded','false')}};
     document.addEventListener('click',e=>{if(!e.target.closest('.dpick'))shut()});document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()})}
   function confirmReplace(){return window.confirm?confirm('Replace your deck with this one?'):true}

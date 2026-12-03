@@ -1029,3 +1029,17 @@ html.mnav-open{overflow:hidden}
 .bhand{height:112px}@media (max-width:600px){.btier .bhand{height:90px}}
 /* softer tile art so the labels and prices read cleanly */
 .btier>.tbg::after{background:linear-gradient(180deg,rgba(255,250,240,.62) 0%,rgba(255,250,240,.72) 45%,var(--surface,#fffaf0) 100%)}
+/* Build tiles, cleaned up (Zack, 2026-12-02: bigger cards, centred, clear of the price; labels that read on the art; no top bar) */
+.btiers .btier::before{display:none}
+.btier>.bn{justify-self:start;background:rgba(255,250,240,.9);padding:3px 9px;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bhand{justify-self:center;width:220px;height:138px;margin:2px auto 0}
+.bhand img{width:74px;height:108px;margin-left:-37px;bottom:14px;transform:translate(calc(var(--i) * 30px),calc(var(--a) * var(--a) * 4px)) rotate(calc(var(--i) * 8deg))}
+@media (max-width:600px){.btier .bhand{justify-self:center;align-self:center;width:124px;height:100px;margin:0}
+  .btier .bhand img{width:52px;height:76px;margin-left:-26px;bottom:10px;transform:translate(calc(var(--i) * 17px),calc(var(--a) * var(--a) * 3px)) rotate(calc(var(--i) * 7deg))}}
+/* the first deck picked deals the hands in, then the prices pop */
+@keyframes bdealin{from{opacity:0;transform:translate(0,46px) rotate(0) scale(.7)}}
+@keyframes bpricepop{from{opacity:0;transform:translateY(8px) scale(.94)}}
+.btiers.bdeal .bhand img{animation:bdealin .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--t) * 110ms + var(--k) * 70ms - var(--dt, 0ms))}
+.btiers.bdeal .bp b{display:inline-block;animation:bpricepop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--t) * 110ms + 420ms - var(--dt, 0ms))}
+@media (prefers-reduced-motion:reduce){.btiers.bdeal .bhand img,.btiers.bdeal .bp b{animation:none}}
+@media (max-width:600px){.btier .bhand{width:112px;height:96px;margin-left:4px}.btier .bhand img{width:48px;height:70px;margin-left:-24px;transform:translate(calc(var(--i) * 14px),calc(var(--a) * var(--a) * 3px)) rotate(calc(var(--i) * 7deg))}}

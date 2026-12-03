@@ -35,13 +35,14 @@
   var fmtDate = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
   var img = function (f, id) { return '/' + f + '/img/' + id + '.webp'; };
   // Same estimate as Build & buy: about 0.65 sellers per different card at $1.02 a package
-  var ship = function (its) { var k = its.length; return k ? Math.max(1, Math.round(k * 0.65)) * 1.02 : 0; };
+  // same as buyShip in Build & buy: about $1 a package on small orders, less on bigger ones
+  var ship = function (its, v) { var k = its.length; if (!k) return 0; var pk = Math.max(1, Math.round(k * 0.65)), avg = v / pk; return pk * (avg < 5 ? 1.02 : avg < 8 ? 0.6 : 0.34); };
   var lines = function () { return S.items.map(function (x) { return { x: x, c: BY[x.f][x.i] }; }).filter(function (o) { return o.c; }); };
   var inCart = function (f, id) { return S.items.find(function (x) { return x.f === f && x.i === id; }); };
   function totals() {
     var t = 0, n = 0, miss = 0, k = ti(), its = lines();
     its.forEach(function (o) { var p = pr(o.c, k); n += o.x.q; if (p == null) miss += o.x.q; else t += p * o.x.q; });
-    return { t: t, n: n, miss: miss, ship: ship(its), its: its };
+    return { t: t, n: n, miss: miss, ship: ship(its, t), its: its };
   }
   function url() {
     var k = ti(), m = new Map();
