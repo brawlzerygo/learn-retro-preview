@@ -1032,7 +1032,7 @@ function deckPage(o){
     const show=()=>{if(wide()&&r)frame.innerHTML=dkViewer(r)};
     b.addEventListener('mouseenter',show);b.addEventListener('focus',show);
     b.addEventListener('click',()=>{if(wide())show();else showReal(b.dataset.dk)})});
-  dkFit();requestAnimationFrame(dkFit);document.fonts&&document.fonts.ready.then(dkFit);
+  dkFit();requestAnimationFrame(dkFit);document.fonts&&document.fonts.ready.then(dkFit);setTimeout(dkFit,400);setTimeout(dkFit,1200);
 }
 // size the cards so the whole deck fits beside the list and the viewer: Main Deck 10 across, Extra and Side 15 across at the same width
 // Main Deck, Extra Deck and Side Deck all on one screen (Zack, 2026-12-03: "all of the cards need to be visible on one screen"):
@@ -1046,10 +1046,13 @@ function dkFit(){
   const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px');wk.style.setProperty('--dw',(10*w+9*G)+'px')};
   let w=Math.max(20,Math.min(86,Math.floor((maxMid-9*G)/10)));set(w);
   if(phone)return;
-  const bottom=()=>fx.getBoundingClientRect().bottom;
-  while(w>40&&bottom()>innerHeight-10){w--;set(w)}
+  // measured from the top of the page, so it fits the same whatever the scroll position
+  const bottom=()=>fx.getBoundingClientRect().bottom+scrollY;
+  while(w>30&&bottom()>innerHeight-8){w--;set(w)}
 }
-let DKFT=0;addEventListener('resize',()=>{clearTimeout(DKFT);DKFT=setTimeout(dkFit,120)});
+let DKFT=0;const dkRefit=()=>{clearTimeout(DKFT);DKFT=setTimeout(dkFit,80)};addEventListener('resize',dkRefit);addEventListener('load',dkRefit);
+// re-measure when anything above the deck changes height after it's drawn (the site banner, fonts, the header)
+if(window.ResizeObserver){const ro=new ResizeObserver(dkRefit);addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('header');if(h)ro.observe(h);document.querySelectorAll('.lrhead,#lr-announce').forEach(e=>ro.observe(e));new MutationObserver(dkRefit).observe(document.body,{childList:true})});}
 const dkActs=()=>`<button class="btn small primary" id="dopen">Open in Deck Builder</button><button class="btn small" id="dhand">Test hand</button><button class="btn small" id="dydk">.ydk</button>${DECK_BUY?'<button class="btn small" id="dbuy">Build &amp; buy</button>':''}`;
 function dkWire(o){document.getElementById('dopen').onclick=()=>{loadIntoBuilder(o);go('builder')};document.getElementById('dhand').onclick=()=>testHand(o.main);
   document.getElementById('dydk').onclick=()=>downloadText(o.name+'.ydk',toYDK(o));if(DECK_BUY)document.getElementById('dbuy').onclick=()=>{buyLoad([...o.main,...o.extra],o.name);go('buy')}}

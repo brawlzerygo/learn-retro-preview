@@ -1422,3 +1422,12 @@ html #app.dkwide{max-width:none!important;margin:10px 10px 14px!important;paddin
 @media(max-width:860px){.wk3 .wk-top{margin-bottom:8px}}
 @media(max-width:1340px){.wk.wk3{grid-template-columns:200px minmax(0,1fr)}.wk3 .wk-main{width:auto}}
 @media(max-width:860px){.wk.wk3{display:block}.wk3 .wk-main{width:auto}}
+/* deck page top bar, smaller (Zack, 2026-12-03: "make the top nav bar text smaller so the WHOLE DECK FITS") */
+.wk3 .dkbar{gap:8px;padding:2px 0 6px}
+.wk3 .dkbar h1{font-size:18px}
+.wk3 .dkbar .tdtag{font-size:9px;padding:3px 5px}
+.wk3 .dkver{min-height:28px;font-size:12px}
+.wk3 .dkbar .tdib{width:28px;height:28px}.wk3 .dkbar .tdib svg{width:15px;height:15px}
+.wk3 .dkacts{gap:5px}.wk3 .dkacts .btn{min-height:28px;padding:0 9px;font-size:10px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.wk3 .dklbl{margin-bottom:2px}.wk3 .dkblk{margin-top:4px}
+.wk3 .wk-home{padding:2px 4px}
