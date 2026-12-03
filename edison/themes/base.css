@@ -1382,3 +1382,7 @@ html #app.dkwide{max-width:none!important;margin:10px 10px 14px!important;paddin
 @media(max-width:700px){.wk .tdrow .tdstar,.wk .tdrow .tdib{position:static;width:40px;height:40px}.wk .tdmid{padding:0}.wk .tdmid b{font-size:15px}}
 .wk .tdcredit{font-size:10px;margin-top:6px}.dkview .dkcred{margin:2px 0 0;font-size:9.5px;line-height:1.5}
 .dkview .dkcred,.tdk~.dkcred,.dkp .dkcred{display:block!important}
+/* the viewer never grows past its column */
+.dkview{min-width:0}.dkframe{overflow:hidden;min-width:0}.dkframe .dkcv{min-width:0}.dkframe .dkcv p{overflow-wrap:anywhere;white-space:normal}.dkframe .dkcv img{max-width:100%}
+.dkfit>*{min-width:0}.dkview{width:100%;max-width:320px}.dkframe .dkcv{grid-template-columns:minmax(0,1fr)}.dkframe .dkcv img{width:170px;max-width:62%}
+.dkview{grid-template-columns:minmax(0,1fr)}.dkview .dkcred{white-space:normal}

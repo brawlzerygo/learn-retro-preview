@@ -1244,3 +1244,7 @@ html #app.dkwide{max-width:none!important;margin:10px 10px 14px!important;paddin
 .dkcvl .lim svg{width:10px;height:10px}.dkcvl .lim.F svg{width:14px;height:14px}
 @media(max-width:860px){.wk .dkbar h1{font-size:20px}.wk .tdrows{grid-template-columns:1fr}.wk .tdmid b{margin-right:0}}
 @media(max-width:700px){.wk .tdrow .tdstar,.wk .tdrow .tdib{position:static;width:40px;height:40px}.wk .tdmid{padding:0}.wk .tdmid b{font-size:15px}}
+/* the viewer never grows past its column */
+.dkview{min-width:0}.dkframe{overflow:hidden;min-width:0}.dkframe .dkcv{min-width:0}.dkframe .dkcv p{overflow-wrap:anywhere;white-space:normal}.dkframe .dkcv img{max-width:100%}
+.dkfit>*{min-width:0}.dkview{width:100%;max-width:320px}.dkframe .dkcv{grid-template-columns:minmax(0,1fr)}.dkframe .dkcv img{width:170px;max-width:62%}
+.dkview{grid-template-columns:minmax(0,1fr)}.dkview .dkcred{white-space:normal}
