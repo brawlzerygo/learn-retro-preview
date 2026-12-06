@@ -9,9 +9,16 @@
   var root = document.documentElement;
   if (!root.classList.contains('lr-intro')) return;
   var ov, done = false, skipped = false, t0, sounds = [];
+  // Retro HQ shows the site in a frame with ?hqmute=1, so it starts silent, and its Sound switch sends { lrhq: 'sound', on }
+  // to turn sound on or off without a reload (retro-hq, 2026-12-06; the game does the same in play/js/sfx.js).
+  var hqMuted = /[?&]hqmute=1(&|$)/.test(location.search);
+  try { if (window.parent !== window) addEventListener('message', function (e) {
+    if (e.source !== window.parent || !e.data || e.data.lrhq !== 'sound') return;
+    hqMuted = !e.data.on; if (hqMuted) sounds.forEach(function (a) { a.pause(); });
+  }); } catch (e) {}
   function snd(f, at, vol, fadeBy) {
     setTimeout(function () {
-      if (done || skipped) return;
+      if (done || skipped || hqMuted) return;
       var a = new Audio('/sfx/' + f + '.mp3'); a.volume = vol; sounds.push(a);
       var p = a.play(); if (p && p.catch) p.catch(function () {});
       if (fadeBy) setTimeout(function () { var v = vol, t = setInterval(function () { v -= vol / 6; if (v <= 0) { a.pause(); clearInterval(t); } else a.volume = v; }, 25); }, fadeBy - 150);
