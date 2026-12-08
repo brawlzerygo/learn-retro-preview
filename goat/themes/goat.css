@@ -1,3 +1,6 @@
 /* Goat's accent color (Zack, 2026-11-23: each format has its own accent; Edison rust, Goat green). Loads after
  index.css. The Learn Retro wordmark keeps the brand orange (--brand-2). */
 :root[data-theme=index]{--accent:#15803d;--accent-soft:#e8f5ec}
+
+/* Build & buy: Tournament tag in the Goat accent (Zack, 2026-12-08) */
+.btiers .btier[data-tier=tournament]>.bn{background:#15803d;color:#fff}

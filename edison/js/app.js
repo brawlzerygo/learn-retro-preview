@@ -1091,7 +1091,7 @@ function pathToKey(p){
 function curKey(){return window.__KEY||pathToKey(location.pathname)||'home'}
 function go(k,replace){const p=keyToPath(k);if(location.pathname!==p||location.hash)history[replace?'replaceState':'pushState'](null,'',p);route()}
 /* Links in the pages still say href="#key"; linkify turns them into real addresses (what search engines follow). */
-const OWN_LINK=/^https?:\/\/(?:[a-z0-9-]+\.)*learnretro\.com(?:[\/?#]|$)|^https?:\/\/(?:www\.)?(?:youtube\.com\/@learnretro|instagram\.com\/learnretroygo|tiktok\.com\/@learnretro|facebook\.com\/learnretro|x\.com\/learnretro)/i;
+const OWN_LINK=/^https?:\/\/(?:[a-z0-9-]+\.)*learnretro\.com(?:[\/?#]|$)|^https?:\/\/(?:www\.)?(?:youtube\.com\/@learnretro|instagram\.com\/learnretroygo|tiktok\.com\/@learnretro|facebook\.com\/learnretro|x\.com\/learnretro|discord\.gg\/tftPbNRSFX)/i;
 // No links off the site (Zack, 2026-12-01: "why should we link to outside websites anyway... it drives traffic away from our site"):
 // after every render, a link to another site becomes plain text, so sources stay credited by name. Our own sites and
 // social profiles keep their links.
