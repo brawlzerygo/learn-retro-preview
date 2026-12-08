@@ -1723,9 +1723,9 @@ function renderBuy(){
   // a redraw during the deal-in (the print lists arriving) picks the animation up where it was
   const dealMs=BUY.dealAt?performance.now()-BUY.dealAt:1e9;
   // Before a deck is picked each tile shows three real prints in the rarities that build buys (Zack, 2026-12-08: "replace them
-  // with cards from the designated rarities"): Budget commons to Super Rares, Tournament Ultra, Secret and Quarter Century,
+  // with cards from the designated rarities"): Budget commons only, Tournament the most expensive staples at that build (Zack, same day),
   // Collector the original 1st Edition prints and Starlight Rares. Product photos from TCGplayer, saved in img/rar-<product id>.webp.
-  const RAR={budget:[[69369,'Scapegoat','Common'],[78118,'Heavy Storm','Rare'],[78106,'Sangan','Super Rare']],tournament:[[129622,'Mirror Force','Ultra Rare'],[592831,'Black Luster Soldier - Envoy of the Beginning','Quarter Century Secret Rare'],[71723,'Mystical Space Typhoon','Secret Rare']],collector:[[21804,'Breaker the Magical Warrior','1st Edition original'],[651450,'Pot of Greed','Starlight Rare'],[651419,'Chaos Sorcerer','Starlight Rare']]};
+  const RAR={budget:[[122977,'Sangan','Common'],[69369,'Scapegoat','Common'],[77827,'Mirror Force','Common']],tournament:[[22336,'Reaper on the Nightmare','Super Rare'],[25950,'Gatling Dragon','Ultra Rare'],[129626,'Tsukuyomi','Ultra Rare']],collector:[[21804,'Breaker the Magical Warrior','1st Edition original'],[651450,'Pot of Greed','Starlight Rare'],[651419,'Chaos Sorcerer','Starlight Rare']]};
   const fan=t=>{if(!items.length){const a=RAR[t.id];return `<span class="bfan bhand" role="img" aria-label="${a.map(x=>esc(x[1])+', '+x[2]).join('; ')}">${a.map((x,i)=>`<img src="img/rar-${x[0]}.webp" alt="" title="${esc(x[1])}, ${x[2]}" style="--k:${i};--i:${i-1};--a:${Math.abs(i-1)};z-index:${5-Math.abs(i-1)}">`).join('')}</span>`}
     const a=hands[t.id]||[];
     return a.length?`<span class="bfan bhand">${a.map((r,i)=>`<img src="${artURL(r)}" alt="" style="--k:${i};--i:${i-(a.length-1)/2};--a:${Math.abs(i-(a.length-1)/2)};z-index:${5-Math.abs(i-(a.length-1)/2)}">`).join('')}</span>`:''};

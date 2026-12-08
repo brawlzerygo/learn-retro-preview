@@ -2606,9 +2606,9 @@ function renderBuy(){
   // a redraw during the deal-in (the print lists arriving) picks the animation up where it was
   const dealMs=BUY.dealAt?performance.now()-BUY.dealAt:1e9;
   // Before a deck is picked each tile shows three real prints in the rarities that build buys (Zack, 2026-12-08: "replace them
-  // with cards from the designated rarities"): Budget commons to Super Rares, Tournament Ultra, Secret and Quarter Century,
+  // with cards from the designated rarities"): Budget commons only, Tournament the most expensive staples at that build (Zack, same day),
   // Collector the original 1st Edition prints and Starlight Rares. Product photos from TCGplayer, saved in img/rar-<product id>.webp.
-  const RAR={budget:[[93934,'Black Rose Dragon','Common'],[66738,'Stardust Dragon','Rare'],[38524,'Dark Armed Dragon','Super Rare']],tournament:[[93865,'Stardust Dragon','Ultra Rare'],[514629,'Black Rose Dragon','Quarter Century Secret Rare'],[161994,'Dark Armed Dragon','Secret Rare']],collector:[[27538,'Stardust Dragon','1st Edition original'],[239543,'Black Rose Dragon','Starlight Rare'],[26620,'Dark Armed Dragon','1st Edition original']]};
+  const RAR={budget:[[661291,'Stardust Dragon','Common'],[93934,'Black Rose Dragon','Common'],[57912,'Dark Armed Dragon','Common']],tournament:[[593001,'Dark End Dragon','Platinum Secret Rare'],[627311,'Royal Oppression','Platinum Secret Rare'],[264842,'Armory Arm','Secret Rare']],collector:[[27538,'Stardust Dragon','1st Edition original'],[239543,'Black Rose Dragon','Starlight Rare'],[26620,'Dark Armed Dragon','1st Edition original']]};
   const fan=t=>{if(!items.length){const a=RAR[t.id];return `<span class="bfan bhand" role="img" aria-label="${a.map(x=>esc(x[1])+', '+x[2]).join('; ')}">${a.map((x,i)=>`<img src="img/rar-${x[0]}.webp" alt="" title="${esc(x[1])}, ${x[2]}" style="--k:${i};--i:${i-1};--a:${Math.abs(i-1)};z-index:${5-Math.abs(i-1)}">`).join('')}</span>`}
     const a=hands[t.id]||[];
     return a.length?`<span class="bfan bhand">${a.map((r,i)=>`<img src="${artURL(r)}" alt="" style="--k:${i};--i:${i-(a.length-1)/2};--a:${Math.abs(i-(a.length-1)/2)};z-index:${5-Math.abs(i-(a.length-1)/2)}">`).join('')}</span>`:''};
