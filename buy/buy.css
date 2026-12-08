@@ -105,7 +105,7 @@ main.mz:has(#mkt),#app.mz:has(#mkt){max-width:none;padding:18px 18px 60px;margin
 .mz .mopt:hover{background:rgba(0,0,0,.05)}.mz .mopt.on{background:#fde9dc}
 .mz .it .pr .mcond{font:700 11px "Space Grotesk",sans-serif;color:#1c7a46;background:#e3f3e8;border-radius:5px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mz .mcart{padding:14px;gap:10px}.mz .mch{display:flex;justify-content:space-between;align-items:baseline}.mz .mch h2{font-size:18px}.mz .mch small{font:700 10.5px "Space Mono",monospace;letter-spacing:.1em;color:var(--muted)}
-.mz .mcl{display:grid;max-height:42vh;overflow-y:auto}
+.mz .mcl{display:grid;grid-template-columns:minmax(0,1fr);overflow-x:hidden;max-height:42vh;overflow-y:auto}
 .mz .mcart .cl{gap:8px;font-size:13.5px}.mz .mcart .cl .cn small{font-size:9.5px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:1280px){.mz .mkt{grid-template-columns:210px minmax(0,1fr) 260px}.mz .mcards{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}}
 @media(max-width:1060px){.mz .mkt{grid-template-columns:minmax(0,1fr) 260px}.mz .mside{display:none;position:static;max-height:none;grid-column:1/-1}.mz .mside.open{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.mz .mfbtn{display:inline-flex}.mz .mkt>.mgrid{grid-column:1}}
