@@ -2605,10 +2605,11 @@ function renderBuy(){
     return out})();
   // a redraw during the deal-in (the print lists arriving) picks the animation up where it was
   const dealMs=BUY.dealAt?performance.now()-BUY.dealAt:1e9;
-  // Before a deck is picked each tile shows its starter deck's box (Zack, 2026-12-02: "the picture of the deck box"; photos
-  // from TCGplayer's product pages, saved in img/): Yugi for Budget, Kaiba for Tournament, Pegasus for Collector
-  const BOX={budget:['sdy','Starter Deck Yugi'],tournament:['sdk','Starter Deck Kaiba'],collector:['sdp','Starter Deck Pegasus']};
-  const fan=t=>{if(!items.length){const b=BOX[t.id];return `<span class="bbox"><img src="img/box-${b[0]}-2.webp" alt="${b[1]} box"></span>`}
+  // Before a deck is picked each tile shows three real prints in the rarities that build buys (Zack, 2026-12-08: "replace them
+  // with cards from the designated rarities"): Budget commons to Super Rares, Tournament Ultra, Secret and Quarter Century,
+  // Collector the original 1st Edition prints and Starlight Rares. Product photos from TCGplayer, saved in img/rar-<product id>.webp.
+  const RAR={budget:[[93934,'Black Rose Dragon','Common'],[66738,'Stardust Dragon','Rare'],[38524,'Dark Armed Dragon','Super Rare']],tournament:[[93865,'Stardust Dragon','Ultra Rare'],[514629,'Black Rose Dragon','Quarter Century Secret Rare'],[161994,'Dark Armed Dragon','Secret Rare']],collector:[[27538,'Stardust Dragon','1st Edition original'],[239543,'Black Rose Dragon','Starlight Rare'],[26620,'Dark Armed Dragon','1st Edition original']]};
+  const fan=t=>{if(!items.length){const a=RAR[t.id];return `<span class="bfan bhand" role="img" aria-label="${a.map(x=>esc(x[1])+', '+x[2]).join('; ')}">${a.map((x,i)=>`<img src="img/rar-${x[0]}.webp" alt="" title="${esc(x[1])}, ${x[2]}" style="--k:${i};--i:${i-1};--a:${Math.abs(i-1)};z-index:${5-Math.abs(i-1)}">`).join('')}</span>`}
     const a=hands[t.id]||[];
     return a.length?`<span class="bfan bhand">${a.map((r,i)=>`<img src="${artURL(r)}" alt="" style="--k:${i};--i:${i-(a.length-1)/2};--a:${Math.abs(i-(a.length-1)/2)};z-index:${5-Math.abs(i-(a.length-1)/2)}">`).join('')}</span>`:''};
   const printLabel=(it,r)=>{if(it.pr)return `${esc(it.pr[2])} · ${esc(it.pr[3])}`;const s=buySets()[r.id];if(col&&BUY.cmode!=='rare')return s&&defPrint(r.id,'collector')?`${esc(s[1])} · Original`:'Any print (original not listed)';const dp=pickPrint(it,BUY.tier);return dp?`${esc(dp[2])} · ${esc(dp[3])}`:'Best price, any print'};
