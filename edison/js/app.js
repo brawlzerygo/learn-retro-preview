@@ -1542,7 +1542,12 @@ function bigCard(cd){
 /* Real card view: art, Edison text, rulings, banlist. lessonCard adds the course's plain-English summary. */
 // TCGplayer's search for a card, every print with its price (Zack, 2026-12-01). An outside link on purpose: data-out keeps
 // linkify() from turning it into text. A few names are spelled differently there (TCGNAME, Edison's Build & buy).
-const tcgSearchURL=n=>'https://www.tcgplayer.com/search/yugioh/product?productLineName=yugioh&view=grid&q='+encodeURIComponent((typeof TCGNAME!=='undefined'&&TCGNAME[n])||n.replace(/\s*\([^)]*\)$/,''));
+// TCGplayer affiliate link (Impact, approved 2026-12-08). Only the live site (learnretro.com) sends buyers through it;
+// the preview and local copies open TCGplayer directly, so our own tests never click the affiliate link (TCGplayer's affiliate terms).
+const TCG_AFF='https://partner.tcgplayer.com/c/8365168/1780961/21018';
+const tcgOut=u=>/^(www\.)?learnretro\.com$/.test(location.hostname)?TCG_AFF+'?u='+encodeURIComponent(u):u;
+const AFF_NOTE='Affiliate link: Learn Retro may earn a commission on TCGplayer orders, at no extra cost to you.';
+const tcgSearchURL=n=>tcgOut('https://www.tcgplayer.com/search/yugioh/product?productLineName=yugioh&view=grid&q='+encodeURIComponent((typeof TCGNAME!=='undefined'&&TCGNAME[n])||n.replace(/\s*\([^)]*\)$/,'')));
 function cardViewHTML(r,lessonCard,page){
   const ban=r.b?{F:'Forbidden',L:'Limited (1 copy)',S:'Semi-Limited (2 copies)'}[r.b]:'Unlimited (3 copies)';
   const edison=r.ps||r.tx;const differs=r.ps&&r.tx&&r.ps.replace(/\s/g,'')!==r.tx.replace(/\s/g,'');
@@ -1563,7 +1568,7 @@ function cardViewHTML(r,lessonCard,page){
       ${r.rb?`<details><summary>General rulings</summary><div class="rul">${esc(r.rb)}</div></details>`:''}
       <div class="links">
         ${r.k==='token'?'':`<button class="btn small primary" id="cv-add">+ Add to my deck${inDeck?` (${inDeck} in it)`:''}</button>`}
-        ${r.k==='token'?'':`<a class="btn small" href="${tcgSearchURL(r.n)}" target="_blank" rel="noopener" data-out>View on TCGplayer ↗</a>`}
+        ${r.k==='token'?'':`<a class="btn small" href="${tcgSearchURL(r.n)}" target="_blank" rel="noopener sponsored" data-out title="${AFF_NOTE}">View on TCGplayer ↗</a><small class="affnote" style="font-size:12px;opacity:.7;align-self:center">Affiliate link</small>`}
         ${page||r.k==='token'?'':`<a class="btn small" href="#card-${r.id}" data-close>Card page</a>`}
       </div>
       <p class="note" id="cv-msg" style="margin:6px 0 0"></p>
@@ -2502,7 +2507,7 @@ function buyURL(){
   // A picked print goes in by TCGplayer's own product name and set code ("1 Black Rose Dragon (Ghost Rare) [CSOC]", tested).
   // The same card in the Main and Side Deck goes in as one line.
   const m=new Map;for(const {it,r} of buyActive()){if(!buyOK(r.id))continue;const dp=pickPrint(it,BUY.tier);const t=dp?`${dp[0]} [${dp[1]}]`:tcgName(r);m.set(t,(m.get(t)||0)+it.n)}
-  return 'https://www.tcgplayer.com/massentry?productline=YuGiOh&c='+[...m].map(([t,n])=>encodeURIComponent(`${n} ${t}`)).join('||');
+  return tcgOut('https://www.tcgplayer.com/massentry?productline=YuGiOh&c='+[...m].map(([t,n])=>encodeURIComponent(`${n} ${t}`)).join('||'));
 }
 // The deck picker (Zack, 2026-12-01: mock-up A): our own list, so the price sits in its own column on phones and desktops
 // alike (a native dropdown crams it into the name). Your saved decks first, then each tier.
@@ -2617,7 +2622,7 @@ function renderBuy(){
   const from=BUY.src?(BUY.src[0]==='s'?BS.saved[BUY.src.slice(2)]:DECKS.find(d=>d.name===BUY.src.slice(2))):null;
   app.innerHTML=`<div class="buy bhastitle">
    <div class="buymain">
-    <div class="pagehead"><div><h1>Build &amp; buy</h1><p class="blead">Your deck, in your hands. Pick any deck from 2010 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send the whole list to TCGplayer in one tap. Every card lands in your cart, ready to check out.</p></div></div>
+    <div class="pagehead"><div><h1>Build &amp; buy</h1><p class="blead">Your deck, in your hands. Pick any deck from 2010 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send the whole list to TCGplayer in one tap. TCGplayer opens with your whole list filled in.</p></div></div>
     <section class="bpanel bstart"><div class="bfield"><label id="dplab" class="bnumlab"><span class="bstepn">1</span>Start from a deck</label>${deckPickHTML()}</div>
      ${from&&from.side.length&&!BUY.items.some(x=>x.z==='s')?(()=>{const sd=from.side.map(i=>BYID.get(i)).filter(Boolean),u=sd.filter((r,i,x)=>x.findIndex(y=>y.id===r.id)===i),c=sd.reduce((t,r)=>t+(buyPrice(r.id,BUY.tier)||0),0);
        // The Side Deck offer (Zack, 2026-12-01: mock-up A): three of its cards, the count and the extra cost, one Add button.
@@ -2642,8 +2647,9 @@ function renderBuy(){
     <p class="bcapo"><em>Save on shipping</em>After Add to Cart, tap <b>Optimize my cart</b>. TCGplayer moves your cards to fewer sellers.</p>
     <button type="button" class="btn primary bgo" id="buygo"${n?'':' disabled'}>1. Send to TCGplayer ↗</button>
     <p class="bcap bcapgo">On TCGplayer, tick ${esc(condText())}, then tap Add to Cart.</p>
-    ${n?`<a class="btn bopt" data-out href="https://www.tcgplayer.com/cart/optimizer" target="_blank" rel="noopener">2. Optimize my cart ↗</a>`:''}
+    ${n?`<a class="btn bopt" data-out href="${tcgOut('https://www.tcgplayer.com/cart/optimizer')}" target="_blank" rel="noopener">2. Optimize my cart ↗</a>`:''}
     <p class="note" style="margin:0;font-size:13px">${col&&BUY.cmode==='rare'?'Tip: Near Mint is the usual pick for rare prints.':T.tip}</p>
+    <p class="note affsum" style="margin:0;font-size:12.5px">${AFF_NOTE}</p>
     <p class="note" style="margin:0;font-size:12.5px"><b>Estimate only.</b> ${havePrices?`TCGplayer prices from ${fmtDate(window.EDISON_PRICES.date)}. `:''}Your cart may differ, even after Optimize.</p></aside>
   </div>
   <div class="buybar"><div><b>${havePrices&&n?money(tot.t+buyShip(its,BUY.tier)):`${n} ${n===1?'card':'cards'}`}</b><small>${havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n?'':' disabled'}>1. Send to TCGplayer ↗</button></div>`;
@@ -2707,7 +2713,7 @@ function buyNudge(){
 function buyBanner(){
   if(!BUY.sent||document.getElementById('bkban'))return;const host=document.querySelector('.buy');if(!host)return;
   const b=document.createElement('div');b.id='bkban';b.className='bkban';b.setAttribute('role','status');
-  b.innerHTML=`<div><b>Step 2: Optimize your cart</b><span>Back from TCGplayer? Tap Optimize${BUY.sent.trim()?` to get close to our ${esc(BUY.sent)} estimate`:''}. Skipping it can double what you pay.</span></div><a data-out href="https://www.tcgplayer.com/cart/optimizer" target="_blank" rel="noopener">Optimize my cart ↗</a><button type="button" aria-label="Close">×</button>`;
+  b.innerHTML=`<div><b>Step 2: Optimize your cart</b><span>Back from TCGplayer? Tap Optimize${BUY.sent.trim()?` to get close to our ${esc(BUY.sent)} estimate`:''}. Skipping it can double what you pay.</span></div><a data-out href="${tcgOut('https://www.tcgplayer.com/cart/optimizer')}" target="_blank" rel="noopener">Optimize my cart ↗</a><button type="button" aria-label="Close">×</button>`;
   host.before(b);b.querySelector('button').onclick=()=>{BUY.sent=null;b.remove()};
 }
 async function buyPrintMenu(k){
