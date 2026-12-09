@@ -43,11 +43,12 @@
   var get = function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   var saved = get();
   var S = { fmt: 'all', staples: saved.staples !== false, kinds: [], rar: [], q: '', sort: 'played',
-    tier: TIERS.some(function (t) { return t.id === saved.tier; }) ? saved.tier : 'tournament',
-    cond: CONDS.some(function (c) { return c[0] === saved.cond; }) ? saved.cond : null,
+    // Defaults (Zack, 2026-12-08): Budget build, Any condition. Saves from before that (no v: 2) keep only the cart
+    tier: saved.v === 2 && TIERS.some(function (t) { return t.id === saved.tier; }) ? saved.tier : 'budget',
+    cond: saved.v === 2 && CONDS.some(function (c) { return c[0] === saved.cond; }) ? saved.cond : 'any',
     items: Array.isArray(saved.items) ? saved.items.filter(function (x) { return x && M[x.f] && x.q > 0; }) : [], pg: 0, sent: null, bar: !/[?&]side=1/.test(location.search), pop: null,
     cap: CAPS.indexOf(saved.cap) > -1 ? saved.cap : 10, pick: {}, menu: null, side: false };
-  var save = function () { try { localStorage.setItem(KEY, JSON.stringify({ fmt: S.fmt, tier: S.tier, cap: S.cap, cond: S.cond, staples: S.staples, items: S.items })); } catch (e) {} };
+  var save = function () { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, fmt: S.fmt, tier: S.tier, cap: S.cap, cond: S.cond, staples: S.staples, items: S.items })); } catch (e) {} };
   var BY = { edison: {}, goat: {} };
   ['edison', 'goat'].forEach(function (f) { M[f].cards.forEach(function (c) { c.f = f; BY[f][c.i] = c; }); });
   var ALL = M.edison.cards.map(function (c) { var g = BY.goat[c.i]; return g && g.s > c.s ? Object.assign({}, c, { s: g.s }) : c; })
@@ -132,7 +133,7 @@
     };
     var tile = function (c) {
       var row = pk(c.f, c.i), p = price(c.f, c, row), on = !!inCart(c.f, c.i), open = S.menu === c.f + ':' + c.i;
-      return '<div class="it"><img loading="lazy" src="' + img(c.f, c.i) + '" alt=""><small>IN ' + c.s + '% OF DECKS</small><b>' + esc(c.n) + '</b>'
+      return '<div class="it"><img loading="lazy" src="' + img(c.f, c.i) + '" alt=""><small>IN ' + c.s + '% OF DECKS</small><b title="' + esc(c.n) + '">' + esc(c.n) + '</b>'
         + '<div class="mprint"><button type="button" class="msel" data-menu="' + c.f + ':' + c.i + '" aria-haspopup="listbox" aria-expanded="' + open + '">' + esc(label(c, row)) + '</button>' + (open ? menu(c) : '') + '</div>'
         + '<div class="pr"><span class="mcond" title="Condition, set once for the whole cart">' + esc(condName()) + '</span><span>' + (p == null ? '–' : money(p)) + '</span></div>'
         + '<button type="button" class="btn primary add' + (on ? ' in' : '') + '" data-add="' + c.f + ':' + c.i + '">' + (on ? '&#10003; In cart' : '+ Add') + '</button></div>';
@@ -157,11 +158,10 @@
     var cartIn = '<div class="mch"><h2>Your cart</h2><small>' + tot.n + ' ' + (tot.n === 1 ? 'CARD' : 'CARDS') + '</small></div>'
       + (tot.its.length ? '<div class="mcl">' + tot.its.map(cl).join('') + '</div><button type="button" class="linkish" id="mclr" style="justify-self:start">Clear cart</button>' : '<p class="note" style="margin:0">Your cart is empty. Tap + Add on any card.</p>')
       + (tot.n ? '<div class="bline"><span>Card prices</span><b>' + money(tot.t) + '</b></div><div class="bline"><span>Shipping (est.)</span><b>' + money(tot.ship) + '</b></div><div class="btot"><span>Estimated total</span><b>' + money(tot.t + tot.ship) + '</b></div>' : '')
-      + '<button type="button" class="btn primary bgo" id="mgo"' + (tot.n ? '' : ' disabled') + '>1. Send to TCGplayer &#8599;</button>'
-      + (tot.n ? '<a class="btn bopt" data-out href="' + tcgOut('https://www.tcgplayer.com/cart/optimizer') + '" target="_blank" rel="noopener sponsored">2. Optimize my cart &#8599;</a>' : '')
-      + '<p class="note" style="margin:0;font-size:12.5px">On TCGplayer, tick ' + esc(condName()) + ', then Add to Cart. Optimize moves your cards to fewer sellers.</p>'
+      + '<button type="button" class="btn primary bgo" id="mgo"' + (tot.n ? '' : ' disabled') + '>Send to TCGplayer &#8599;</button>'
+      + '<p class="note" style="margin:0;font-size:12.5px">On TCGplayer, tick ' + esc(condName()) + ', then Add to Cart.</p>'
       + '<p class="note" style="margin:0;font-size:12.5px">' + AFF_NOTE + '</p>'
-      + '<p class="note" style="margin:0;font-size:12.5px"><b>Estimate only.</b> TCGplayer prices from ' + fmtDate(M.date) + '. Your cart may differ, even after Optimize.</p>';
+      + '<p class="note" style="margin:0;font-size:12.5px"><b>Estimate only.</b> TCGplayer prices from ' + fmtDate(M.date) + '. Your cart may differ.</p>';
     // Top-bar layout (Zack picked it 2026-12-08: the default; ?side=1 shows the old side filters): filters as dropdown buttons across the
     // top like TCGplayer's search page, the cart at the right end of the same bar, cards full width underneath.
     if (S.bar) {
@@ -199,7 +199,7 @@
         : '<p class="note">No ' + fname + ' card matches. Try clearing a filter.</p>')
       + '</section>'
       + '<aside class="bpanel buysum mcart">' + cartIn + '</aside></div>'
-      + '<div class="buybar"><div><b>' + (tot.n ? money(tot.t + tot.ship) : tot.n + ' cards') + '</b><small>' + (tot.n ? 'est. · ' + tot.n + ' cards · ' + T.name : T.name) + '</small></div><button type="button" class="btn primary" id="mgo2"' + (tot.n ? '' : ' disabled') + '>1. Send to TCGplayer &#8599;</button></div>';
+      + '<div class="buybar"><div><b>' + (tot.n ? money(tot.t + tot.ship) : tot.n + ' cards') + '</b><small>' + (tot.n ? 'est. · ' + tot.n + ' cards · ' + T.name : T.name) + '</small></div><button type="button" class="btn primary" id="mgo2"' + (tot.n ? '' : ' disabled') + '>Send to TCGplayer &#8599;</button></div>';
     if (focus === 'mq') { var q = document.getElementById('mq'); if (q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (er) {} } }
     banner(); fit();
   }
@@ -239,7 +239,7 @@
   host.addEventListener('change', function (e) {
     var t = e.target;
     if (t.id === 'mcap') { S.cap = +t.value; save(); render(); }
-    if (t.id === 'mcond') { S.cond = t.value === TIERS[ti()].cond ? null : t.value; save(); render(); }
+    if (t.id === 'mcond') { S.cond = t.value; save(); render(); }
     if (t.id === 'msort') { S.sort = t.value; render(); }
   });
   var qt;
