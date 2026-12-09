@@ -159,3 +159,12 @@ main.mz:has(#mkt),#app.mz:has(#mkt){max-width:none;padding:18px 18px 60px;margin
 @media(max-width:860px){.mz .mside .mrad{min-height:44px;font-size:15px}.mz .mside .mchips .mchk{min-height:40px;padding:6px 12px;font-size:14px}}
 .mz .mside .mf .note{display:none}.mz .mside{gap:9px}.mz .mside .mf>label{margin-bottom:1px}
 .mz .mcart .btn{white-space:nowrap;letter-spacing:.06em;font-size:11.5px}
+/* No scrollbars in the cart (Zack, 2026-12-08); the list still scrolls with the wheel or a swipe */
+.mz .mcart,.mz .mcl{scrollbar-width:none}.mz .mcart::-webkit-scrollbar,.mz .mcl::-webkit-scrollbar{display:none}
+/* Cart lines: the name on one line, set under it, then quantity and price (Zack, 2026-12-08) */
+.mz .mcart .cl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;padding:7px 0}
+.mz .mcart .cl .cn{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.mz .mcart .cl .qty button{width:22px;height:22px;font-size:12px;padding:0}.mz .mcart .cl .qty b{min-width:14px;text-align:center;font-size:12.5px}
+.mz .mcart .cl .p{justify-self:end;font-size:12.5px}
+.mz .mcl{max-height:max(150px,calc(100vh - 480px));-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:14px}
+@media(max-width:860px){.mz .mcl{max-height:none;-webkit-mask-image:none;mask-image:none;padding-bottom:0}.mz .mcart .cl .qty button{width:40px;height:40px}}
