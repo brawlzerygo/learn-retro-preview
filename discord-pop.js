@@ -1,5 +1,5 @@
-/* "Discord is live" pop-up for the learnretro.com home page (Zack, 2026-12-03: "push discord popup live"). Shows once per visitor, after
-   the intro has finished: on their first visit, or their next one if they've been before. Join or close, and it never
+/* "Discord is live" pop-up for the learnretro.com home page (Zack, 2026-12-03: "push discord popup live"). Shows once per visitor: on a
+   first visit only after they scroll down to the footer; on a later visit, after the intro. Join or close, and it never
    shows again in that browser (lr:dcpop). */
 (function () {
   var KEY = 'lr:dcpop', URL = 'https://discord.gg/tftPbNRSFX';
@@ -34,7 +34,26 @@
     s.addEventListener('click', function (e) { if (e.target === s) close(); });
     document.addEventListener('keydown', esc); s.querySelector('.lrdp-go').focus({ preventScroll: true });
   }
+  // First visit: no pop-up on arrival (Zack, 2026-12-08, home page critique: a new visitor was asked to join before seeing
+  // what the site is). It waits until they scroll past the tiles to the footer. From the second visit on (a new browser
+  // session), it shows after the intro as before. lr:visits counts sessions; lr:visit-s marks this one as counted.
+  var visits = 1;
+  try {
+    visits = +localStorage.getItem('lr:visits') || 0;
+    if (!sessionStorage.getItem('lr:visit-s')) { visits++; localStorage.setItem('lr:visits', String(visits)); sessionStorage.setItem('lr:visit-s', '1'); }
+  } catch (e) {}
+  var shown = false;
+  function once() { if (shown) return; shown = true; show(); }
   // wait for the intro (html.lr-intro) to finish so the two never overlap
-  function ready() { if (document.documentElement.classList.contains('lr-intro')) return setTimeout(ready, 200); setTimeout(show, 600); }
+  function afterIntro(fn) { (function w() { if (document.documentElement.classList.contains('lr-intro')) return setTimeout(w, 200); fn(); })(); }
+  function ready() {
+    if (visits >= 2) return afterIntro(function () { setTimeout(once, 600); });
+    var foot = document.querySelector('footer');
+    if (!foot || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); afterIntro(function () { setTimeout(once, 400); }); }
+    }, { threshold: 0.15 });
+    io.observe(foot);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();

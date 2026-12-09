@@ -186,8 +186,39 @@ html.lr-intro::before{content:"";position:fixed;inset:0;z-index:2147483646;backg
 .lrin-scan{position:absolute;left:0;right:0;top:0;height:5vh;background:linear-gradient(transparent,rgba(243,234,217,.12),transparent);pointer-events:none}
 .lrin-st{position:absolute;left:0;right:0;bottom:0;height:9px;background:linear-gradient(#ff5b1f 0 3px,transparent 3px 6px,#f59e0b 6px 9px);transform:scaleX(0);transform-origin:left}
 </style>
+<style>
+/* Start buttons on the first screen (Zack, 2026-12-08, from the home page critique: "run them all"; picked Play first on phones).
+   Desktop: tighter hero, smaller fans and wider tiles so the three tile buttons show at 1440x900.
+   Phones: Play is the first tile, and each fan shows 3 smaller cards so the first button sits near the first screen. */
+html[data-rw=hub] .hero{padding-top:12px}
+html[data-rw=hub] .rw-eye{margin-bottom:8px}
+html[data-rw=hub] h1{font-size:clamp(30px,4.2vw,48px);margin-bottom:6px}
+html[data-rw=hub] .fmt .meta{padding-bottom:16px;margin-bottom:8px}
+html[data-rw=hub] .fmt .go{padding-top:14px}
+@media (min-width:821px){
+  html[data-rw=hub] main.wrap{max-width:1240px}
+  html[data-rw=hub] .fmt .fan{height:146px;margin-top:0}
+  html[data-rw=hub] .formats .fan{transform:none}
+  html[data-rw=hub] .card{width:80px;margin-left:-40px;bottom:26px}
+  html[data-rw=hub] .card:nth-child(1){--x:-60px;--x2:-78px;--y:8px;--r:-16deg;--r2:-20deg}
+  html[data-rw=hub] .card:nth-child(2){--x:-30px;--x2:-40px;--y:2px;--r:-8deg;--r2:-10deg}
+  html[data-rw=hub] .card:nth-child(4){--x:30px;--x2:40px;--y:2px;--r:8deg;--r2:10deg}
+  html[data-rw=hub] .card:nth-child(5){--x:60px;--x2:78px;--y:8px;--r:16deg;--r2:20deg}
+}
+@media (max-width:820px){
+  html[data-rw=hub] .hero{padding:8px 0 4px}
+  html[data-rw=hub] .formats{padding-top:12px}
+  html[data-rw=hub] .fmt.play{order:-1}
+  html[data-rw=hub] .fmt .fan{height:146px}
+  html[data-rw=hub] .card{width:84px;margin-left:-42px;bottom:16px}
+  html[data-rw=hub] .card:nth-child(1),html[data-rw=hub] .card:nth-child(5){display:none}
+  html[data-rw=hub] .card:nth-child(2){--x:-54px;--x2:-64px;--y:8px;--r:-12deg;--r2:-14deg}
+  html[data-rw=hub] .card:nth-child(4){--x:54px;--x2:64px;--y:8px;--r:12deg;--r2:14deg}
+  html[data-rw=hub] .fmt ul{margin-top:8px}
+}
+</style>
 <script src="/intro.js?v=5" defer></script>
-<script src="/discord-pop.js?v=1" defer></script>
+<script src="/discord-pop.js?v=2" defer></script>
 </head>
 <body>
 <a href="https://learnretro.com/" title="This is the preview site. Open the live site." style="position:fixed;right:12px;bottom:12px;z-index:9999;background:#c2410c;color:#fff;font:700 12px/1 Verdana,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border-radius:6px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">Preview</a>
