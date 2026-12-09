@@ -493,3 +493,6 @@ html:is([data-rw=edison],[data-rw=goat]):has(header.lrhead) .top{background:#211
 html:is([data-rw=edison],[data-rw=goat]):has(header.lrhead) .top .top-in{min-height:56px;padding-top:6px;padding-bottom:6px}
 html:is([data-rw=edison],[data-rw=goat]):has(header.lrhead) .top .brand{gap:0}
 html:is([data-rw=edison],[data-rw=goat]):has(header.lrhead) .top .fmtsw{margin-left:0;padding-left:0;border-left:0}
+/* One phone menu on Edison and Goat (Zack, 2026-12-08): the format bar's button is the only one; the main header shows the logo and Play */
+@media (max-width:760px){html:is([data-rw=edison],[data-rw=goat]):has(#mburger) .lrhead .lrdd-phone{display:none}}
+html:is([data-rw=edison],[data-rw=goat]) .mnav .mlr h5{color:#c2410c}

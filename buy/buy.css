@@ -126,3 +126,27 @@ main.mz:has(#mkt),#app.mz:has(#mkt){max-width:none;padding:18px 18px 60px;margin
 .mz .fdgo{display:grid;gap:10px}.mz .fdgo .btn{justify-content:center;white-space:nowrap;min-width:170px}.mz .fdgo .fdg{--c:#1c8f47;--cd:#0f5c2c;background:#1c8f47;border-color:#1c8f47;box-shadow:0 4px 0 #0f5c2c}
 @media(prefers-reduced-motion:reduce){.mz .fdbadge{animation:none}}
 @media(max-width:860px){.mz .fastdeck{grid-template-columns:auto minmax(0,1fr);gap:14px 16px;padding:22px 16px 18px}.mz .fdbadge{width:64px;height:64px}.mz .fdbadge b{font-size:30px}.mz .fdbadge small{font-size:9px;margin-top:-10px}.mz .fdgo{grid-column:1/-1;grid-template-columns:1fr 1fr}.mz .fdgo .btn{min-width:0}.mz .fdsteps{flex-direction:column;gap:6px}.mz .fdsteps li+li::before{display:none}}
+/* Marketplace scale (Zack, 2026-12-08): filters fit the screen, 6+ cards a row, cart to scale */
+.mz .mkt{grid-template-columns:clamp(188px,13vw,228px) minmax(0,1fr) clamp(228px,16vw,280px);gap:14px}
+.mz .mside{gap:12px;padding:12px;top:76px;max-height:calc(100vh - 88px)}
+.mz .mf>label{font-size:10px;margin-bottom:2px}
+.mz .mseg button{padding:7px 4px;font-size:11px}
+.mz .mrad{font-size:13.5px;padding:3px 2px}.mz .mrad small{font-size:11px}
+.mz .mf select{margin-top:4px;min-height:34px;font-size:13px}.mz .mf .note{font-size:11.5px;margin-top:4px}
+.mz .mchips{display:flex;flex-wrap:wrap;gap:5px}.mz .mchips>label{flex-basis:100%}
+.mz .mchips .mchk{width:auto;gap:5px;padding:4px 9px;font-size:12.5px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface)}
+.mz .mchips .mchk i{display:none}.mz .mchips .mchk small{margin-left:0;font-size:10.5px}
+.mz .mchips .mchk.on{background:var(--accent);border-color:var(--accent);color:#fff}.mz .mchips .mchk.on small{color:rgba(255,255,255,.85)}
+.mz .mchips .mchk:hover{border-color:var(--accent)}
+.mz .mcards{grid-template-columns:repeat(auto-fill,minmax(clamp(118px,8.4vw,168px),1fr));gap:10px}
+.mz .mcards .it{padding:6px;gap:4px;border-radius:10px}
+.mz .mcards .it small{font-size:9px;letter-spacing:.05em}.mz .mcards .it b{font-size:12.5px;min-height:2.5em}
+.mz .mcards .msel{font-size:11.5px;min-height:28px;padding:4px 20px 4px 7px}
+.mz .mcards .it .pr span{font-size:12.5px}.mz .mcards .it .pr .mcond{font-size:10px;padding:2px 5px}
+.mz .mcards .it .add{min-height:32px;padding:5px 6px;font-size:11.5px}
+.mz .mcart{padding:12px;gap:8px;top:76px}.mz .mch h2{font-size:16px}
+.mz .mcart .note{font-size:12.5px;line-height:1.45}.mz .mcart .bline,.mz .mcart .btot{font-size:13.5px}
+.mz .mcart .btn{font-size:12px;min-height:38px;padding:8px 10px}
+.mz .mcart .cl{font-size:12.5px}
+@media(max-width:1060px){.mz .mkt{grid-template-columns:minmax(0,1fr) 250px}.mz .mside.open{display:flex;flex-direction:column}}
+@media(max-width:860px){.mz .mkt{grid-template-columns:minmax(0,1fr)}.mz .mcards{grid-template-columns:repeat(2,minmax(0,1fr))}.mz .mcards .it .add{min-height:44px;font-size:12.5px}.mz .mcards .msel{min-height:40px;font-size:13px}.mz .mchips .mchk{min-height:40px;padding:6px 12px;font-size:14px}.mz .mrad{min-height:44px;font-size:15px}.mz .mf select{min-height:44px;font-size:16px}}
