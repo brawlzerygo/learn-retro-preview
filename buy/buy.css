@@ -150,3 +150,12 @@ main.mz:has(#mkt),#app.mz:has(#mkt){max-width:none;padding:18px 18px 60px;margin
 .mz .mcart .cl{font-size:12.5px}
 @media(max-width:1060px){.mz .mkt{grid-template-columns:minmax(0,1fr) 250px}.mz .mside.open{display:flex;flex-direction:column}}
 @media(max-width:860px){.mz .mkt{grid-template-columns:minmax(0,1fr)}.mz .mcards{grid-template-columns:repeat(2,minmax(0,1fr))}.mz .mcards .it .add{min-height:44px;font-size:12.5px}.mz .mcards .msel{min-height:40px;font-size:13px}.mz .mchips .mchk{min-height:40px;padding:6px 12px;font-size:14px}.mz .mrad{min-height:44px;font-size:15px}.mz .mf select{min-height:44px;font-size:16px}}
+.mz .mside{gap:10px;scrollbar-width:thin;scrollbar-color:#4a3c31 transparent}
+.mz .mside .mrad{min-height:0;padding:2px 2px}.mz .mside .mrad small{font-size:10.5px;white-space:nowrap}
+.mz .mside .mrad[data-tier=collector] small,.mz .mside .mrad[data-tier=tournament] small{display:none}
+.mz .mchips{gap:4px}
+.mz .mchips .mchk{padding:2px 8px;font-size:12px;min-height:24px;border-width:1px}
+.mz .mchips .mchk small{font-size:10px}
+@media(max-width:860px){.mz .mside .mrad{min-height:44px;font-size:15px}.mz .mside .mchips .mchk{min-height:40px;padding:6px 12px;font-size:14px}}
+.mz .mside .mf .note{display:none}.mz .mside{gap:9px}.mz .mside .mf>label{margin-bottom:1px}
+.mz .mcart .btn{white-space:nowrap;letter-spacing:.06em;font-size:11.5px}
