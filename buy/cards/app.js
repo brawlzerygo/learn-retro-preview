@@ -35,7 +35,7 @@
   var S = { fmt: saved.fmt === 'goat' ? 'goat' : 'edison', staples: saved.staples !== false, kinds: [], rar: [], q: '', sort: 'played',
     tier: TIERS.some(function (t) { return t.id === saved.tier; }) ? saved.tier : 'tournament',
     cond: CONDS.some(function (c) { return c[0] === saved.cond; }) ? saved.cond : null,
-    items: Array.isArray(saved.items) ? saved.items.filter(function (x) { return x && M[x.f] && x.q > 0; }) : [], pg: 0, sent: null, bar: /[?&]bar=1/.test(location.search), pop: null,
+    items: Array.isArray(saved.items) ? saved.items.filter(function (x) { return x && M[x.f] && x.q > 0; }) : [], pg: 0, sent: null, bar: !/[?&]side=1/.test(location.search), pop: null,
     cap: CAPS.indexOf(saved.cap) > -1 ? saved.cap : 10, pick: {}, menu: null, side: false };
   var save = function () { try { localStorage.setItem(KEY, JSON.stringify({ fmt: S.fmt, tier: S.tier, cap: S.cap, cond: S.cond, staples: S.staples, items: S.items })); } catch (e) {} };
   var BY = { edison: {}, goat: {} };
@@ -148,7 +148,7 @@
       + '<p class="note" style="margin:0;font-size:12.5px">On TCGplayer, tick ' + esc(condName()) + ', then Add to Cart. Optimize moves your cards to fewer sellers.</p>'
       + '<p class="note" style="margin:0;font-size:12.5px">' + AFF_NOTE + '</p>'
       + '<p class="note" style="margin:0;font-size:12.5px"><b>Estimate only.</b> TCGplayer prices from ' + fmtDate(M.date) + '. Your cart may differ, even after Optimize.</p>';
-    // Top-bar layout (mock-up for Zack, 2026-12-08, preview only with ?bar=1): filters as dropdown buttons across the
+    // Top-bar layout (Zack picked it 2026-12-08: the default; ?side=1 shows the old side filters): filters as dropdown buttons across the
     // top like TCGplayer's search page, the cart at the right end of the same bar, cards full width underneath.
     if (S.bar) {
       var nf = S.kinds.length + S.rar.length + (S.staples ? 1 : 0);
