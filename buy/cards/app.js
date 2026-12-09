@@ -27,14 +27,22 @@
   // Condition: TCGplayer's Mass Entry takes one set of conditions for the whole cart (ticked on its page), so the
   // condition is picked once here and shown on every card
   var CONDS = [['nm', 'Near Mint'], ['lp', 'Lightly Played'], ['mp', 'Moderately Played'], ['any', 'Any condition']];
-  // Sort and format defaults (Zack, 2026-12-08: "default should be alphabetical order, format dropdown with 'all' as default")
-  var SORTS = [['name', 'Name: A to Z'], ['played', 'Most played'], ['plo', 'Price: low to high'], ['phi', 'Price: high to low']];
+  // Sort and format defaults (Zack, 2026-12-08: format dropdown with All as default; sort defaults to Most played)
+  var SORTS = [['played', 'Most played'], ['name', 'Name: A to Z'], ['plo', 'Price: low to high'], ['phi', 'Price: high to low']];
   var FMTS = [['all', 'All formats'], ['goat', 'Goat'], ['edison', 'Edison']];
-  var PAGE = 48; // cards a page (Zack, 2026-12-08: pages instead of Show more)
+  // Cards a page (Zack, 2026-12-08: pages instead of Show more): about 48, rounded to whole rows of the grid so a page's
+  // last row is always full ("fill the last row"); fit() measures the columns after each render and on resize
+  var PAGE = 48;
+  function fit() {
+    var g = host.querySelector('.mcards'); if (!g) return;
+    var n = getComputedStyle(g).gridTemplateColumns.split(' ').length || 1, p = n * Math.ceil(48 / n);
+    if (p !== PAGE) { var first = S.pg * PAGE; PAGE = p; S.pg = Math.floor(first / PAGE); render(); }
+  }
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(fit, 150); });
   var CAPS = [5, 10, 15, 20, 25, 30, 0];
   var get = function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   var saved = get();
-  var S = { fmt: 'all', staples: saved.staples !== false, kinds: [], rar: [], q: '', sort: 'name',
+  var S = { fmt: 'all', staples: saved.staples !== false, kinds: [], rar: [], q: '', sort: 'played',
     tier: TIERS.some(function (t) { return t.id === saved.tier; }) ? saved.tier : 'tournament',
     cond: CONDS.some(function (c) { return c[0] === saved.cond; }) ? saved.cond : null,
     items: Array.isArray(saved.items) ? saved.items.filter(function (x) { return x && M[x.f] && x.q > 0; }) : [], pg: 0, sent: null, bar: !/[?&]side=1/.test(location.search), pop: null,
@@ -170,7 +178,7 @@
         + pop('show', '<small>Show</small>' + esc(showLab), S.staples || S.kinds.length, sec(3))
         + pop('rar', esc(rarLab), S.rar.length, sec(4))
         + pop('cond', '<small>Condition</small>' + esc(condName()), true, sec(5).replace(/<small class="note">[^<]*<\/small>/, '').replace(/<button[^>]*id="mreset"[^>]*>[^<]*<\/button>/, ''))
-        + pop('sort', '<small>Sort</small>' + SORTS.find(function (x) { return x[0] === S.sort; })[1].replace('Name: ', '').replace('Price: ', 'Price '), S.sort !== 'name', opts(SORTS, S.sort, 'data-sort'))
+        + pop('sort', '<small>Sort</small>' + SORTS.find(function (x) { return x[0] === S.sort; })[1].replace('Name: ', '').replace('Price: ', 'Price '), S.sort !== 'played', opts(SORTS, S.sort, 'data-sort'))
         + (S.kinds.length || S.rar.length || S.staples ? '<button type="button" class="linkish mbclr" id="mreset">Clear filters</button>' : '')
         + pop('cart', '<span class="mbcart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Cart <b>' + tot.n + '</b>' + (tot.n ? ' · ' + money(tot.t + tot.ship) : '') + '</span>', tot.n, '<div class="bpanel buysum mcart">' + cartIn + '</div>', true)
         + '</div></div>';
@@ -179,7 +187,7 @@
         + '<div class="mrow2"><p class="mcount">' + esc(head2) + '</p><input type="search" id="mq" placeholder="Search a card name" autocomplete="off" value="' + esc(S.q) + '"></div>'
         + '<section class="mgrid">' + (list.length ? '<div class="mcards">' + list.slice(S.pg * PAGE, S.pg * PAGE + PAGE).map(tile).join('') + '</div>' + pager(pages) : '<p class="note">No ' + fname + ' card matches. Try clearing a filter.</p>') + '</section></div>';
       if (focus === 'mq') { var q0 = document.getElementById('mq'); if (q0) { q0.focus(); try { q0.setSelectionRange(q0.value.length, q0.value.length); } catch (er) {} } }
-      banner(); return;
+      banner(); fit(); return;
     }
     var heading = searching() ? list.length + ' matching ' + fname + ' cards' : list.length + ' ' + fname + (S.staples ? ' staples' : ' cards') + (pages > 1 ? ' · page ' + (S.pg + 1) + ' of ' + pages : '');
     host.innerHTML = '<div class="mkt">' + side
@@ -193,7 +201,7 @@
       + '<aside class="bpanel buysum mcart">' + cartIn + '</aside></div>'
       + '<div class="buybar"><div><b>' + (tot.n ? money(tot.t + tot.ship) : tot.n + ' cards') + '</b><small>' + (tot.n ? 'est. · ' + tot.n + ' cards · ' + T.name : T.name) + '</small></div><button type="button" class="btn primary" id="mgo2"' + (tot.n ? '' : ' disabled') + '>1. Send to TCGplayer &#8599;</button></div>';
     if (focus === 'mq') { var q = document.getElementById('mq'); if (q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (er) {} } }
-    banner();
+    banner(); fit();
   }
   var toggle = function (a, v) { var i = a.indexOf(v); if (i > -1) a.splice(i, 1); else a.push(v); };
   host.addEventListener('click', function (e) {
