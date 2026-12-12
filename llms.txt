@@ -1,0 +1,41 @@
+# Learn Retro
+
+> Learn Retro (learnretro.com) teaches retro Yu-Gi-Oh! formats from zero to tournament play, for free: Goat format (the April 2005 card pool and banlist) and Edison format (the April 2010 card pool and banlist, the first Synchro era). It has a course for each format, every legal card with its period text, rulings and banlist status, 100+ tournament and starter deck lists, a free duel simulator against the computer, and Build & buy, which prices any retro deck and sends the whole list to a TCGplayer cart.
+
+Prices on Learn Retro come from TCGplayer's daily price data and are dated on every page. Card text and images are Konami's.
+
+## Formats
+- [Goat format home](https://learnretro.com/goat/): course, card search, banlist, deck lists and rulings for Goat format (2005)
+- [Edison format home](https://learnretro.com/edison/): course, card search, banlist, deck lists and rulings for Edison format (April 2010)
+- [What is Goat format?](https://learnretro.com/blog/what-is-goat-format/)
+- [What is Edison format?](https://learnretro.com/blog/what-is-edison-format/)
+- [Goat vs Edison](https://learnretro.com/blog/goat-vs-edison/)
+- [Yu-Gi-Oh! formats explained](https://learnretro.com/blog/yugioh-formats-explained/)
+
+## Learn
+- [Goat course](https://learnretro.com/goat/course/)
+- [Edison course](https://learnretro.com/edison/course/)
+- [Goat banlist](https://learnretro.com/goat/banlist/)
+- [Edison banlist](https://learnretro.com/edison/banlist/)
+- [Goat tier list](https://learnretro.com/blog/goat-format-tier-list/)
+- [Edison tier list](https://learnretro.com/blog/edison-format-tier-list/)
+- [Blog](https://learnretro.com/blog/): guides, deck breakdowns and rules explainers
+
+## Decks and cards
+- [Goat deck lists](https://learnretro.com/goat/decks/)
+- [Edison deck lists](https://learnretro.com/edison/decks/)
+- [Goat card search](https://learnretro.com/goat/cards/): every card page shows its Goat-era text, banlist status and TCGplayer price
+- [Edison card search](https://learnretro.com/edison/cards/): every card page shows its 2010 text, rulings, banlist status and TCGplayer price
+
+## Buy
+- [Build & buy](https://learnretro.com/buy/): what every Goat and Edison deck costs, in Budget, Tournament and Collector builds, sent to TCGplayer in one tap
+- [Build & buy an Edison deck](https://learnretro.com/edison/buy/)
+- [Build & buy a Goat deck](https://learnretro.com/goat/buy/)
+- [Card marketplace](https://learnretro.com/buy/cards/): prices of every Goat and Edison staple and single card
+
+## Play
+- [Learn Retro Play](https://play.learnretro.com/): free browser duel simulator for Goat and Edison against the computer at four levels, plus online play
+
+## Optional
+- [Roadmap](https://learnretro.com/roadmap/)
+- [Privacy](https://learnretro.com/privacy/)
