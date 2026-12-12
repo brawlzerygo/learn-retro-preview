@@ -408,8 +408,8 @@ function pageMeta(h){
   const T=' | Learn Retro';
   if(h.startsWith('lesson-')){const l=ALL.find(x=>String(x.n)===h.slice(7));if(l)return setMeta(`${lessonLabel(l)}: ${l.title}${T}`,l.sub||PAGEMETA.course[1],h)}
   if(h.startsWith('card-')){const r=BYID.get(+h.slice(5));if(r){const ban=r.b?{F:'Forbidden',L:'Limited',S:'Semi-Limited'}[r.b]:'Unlimited';const tx=(r.ps||r.tx||'').replace(/[①②③④⑤ⓈⒸ©●]/g,'').replace(/\s+/g,' ').trim();
-    return setMeta(`${r.n}: Goat Format Card Text and Banlist${T}`,`${r.n} in Goat format (2005): ${ban}. ${tx}`.slice(0,155),h)}}
-  if(h.startsWith('deck-')){const n=decodeURIComponent(h.slice(5));return setMeta(`${n} Deck List: Goat Format${T}`,`The ${n} deck list for Goat format Yu-Gi-Oh! (2005): Main, Fusion and Side Deck.`,h)}
+    const cp=COST()&&(COST().p[r.id]||[])[0];return setMeta(`${r.n}: Goat Format Card Text${cp!=null?', Banlist and Price':' and Banlist'}${T}`,`${r.n} in Goat format (2005): ${ban}.${cp!=null?` From ${money(cp)} on TCGplayer.`:''} ${tx}`.slice(0,155),h)}}
+  if(h.startsWith('deck-')){const n=decodeURIComponent(h.slice(5));const dd=DECKS.find(x=>x.name===n),dc=dd&&deckCost(dd.main,dd.extra||[]);return setMeta(`${n} Deck List${dc&&dc[0]!=null?' and Price':''}: Goat Format${T}`,`The ${n} deck list for Goat format Yu-Gi-Oh! (2005): Main, Fusion and Side Deck.${dc&&dc[0]!=null?` Build it from ${money(dc[0])} with shipping.`:''}`,h)}
   if(h.startsWith('opponents-')){const d=(OPP.decks||[]).find(x=>x.id===h.slice(10));if(d)return setMeta(`How to Beat ${d.name} in Goat Format${T}`,`${d.name} at a glance: how to spot it, what it wants, its strengths and weaknesses, and how to beat it.`,h)}
   if(h.startsWith('rules-')){const R=window.GOAT_RULES;const x=R&&R.sections.find(y=>y.id===h.slice(6));if(x)return setMeta(`${x.title}: Goat Format Rules${T}`,PAGEMETA.rules[1],h)}
   const m=PAGEMETA[h]||PAGEMETA.home;setMeta(h==='home'?m[0]+T:m[0]+T,m[1],PAGEMETA[h]?h:'home');
@@ -830,6 +830,7 @@ function cardViewHTML(r,lessonCard,page){
       ${lessonCard?`<h4>In plain English</h4><p class="rul">${esc(lessonCard.text)}</p>`:''}
       ${r.ru?`<h4>Goat rulings</h4><p class="rul">${esc(r.ru)}</p>`:''}
       ${r.rb?`<details><summary>General rulings</summary><div class="rul">${esc(r.rb)}</div></details>`:''}
+      ${page&&r.k!=='token'?cardCostBox(r.id):''}
       <div class="links">
         ${r.k==='token'?'':`<button class="btn small primary" id="cv-add">+ Add to my deck${inDeck?` (${inDeck} in it)`:''}</button>`}
         ${r.k==='token'?'':`<a class="btn small" href="${tcgSearchURL(r.n)}" target="_blank" rel="noopener sponsored" data-out title="${AFF_NOTE}">View on TCGplayer ↗</a><small class="affnote" style="font-size:12px;opacity:.7;align-self:center">Affiliate link</small>`}
@@ -1046,9 +1047,9 @@ function deckPage(o){
   const rows=a=>{let h='';for(let i=0;i<a.length;i+=10)h+=`<div class="dkr dk10">${a.slice(i,i+10).map(dkCard).join('')}</div>`;return h};
   const blk=(t,a,sub,one)=>a.length||one?`<div class="dkblk"><div class="dklbl"><b>${t} ${a.length}</b>${sub?'<span>'+sub+'</span>':''}</div>${one?`<div class="dkr dk15${a.length?'':' dkempty1'}" style="--n:${Math.max(15,a.length)}">${a.map(dkCard).join('')}</div>`:rows(a)}</div>`:'';
   const deck=o.body||`<div class="dkfx">${blk('Main Deck',main,`${n(isMonR)} monsters · ${n(r=>r.k==='spell')} spells · ${n(r=>r.k==='trap')} traps`)}${blk(o.xl||'Extra Deck',extra,'',1)}${blk('Side Deck',side,'',1)}</div>`;
-  const right=`<div class="dkframe" aria-live="polite">${DK_EMPTY}</div>${o.side2||''}${o.credit||''}${(o.src||'<p class="srcnote">Card text and images are © Konami.</p>').replace('class="srcnote"','class="srcnote dksrc"')}`;
+  const right=`<div class="dkframe" aria-live="polite">${DK_EMPTY}</div>${deckCostBox(o)}${o.side2||''}${o.credit||''}${(o.src||'<p class="srcnote">Card text and images are © Konami.</p>').replace('class="srcnote"','class="srcnote dksrc"')}`;
   app.innerHTML=wkShell(o.groups,o.cur,`<div class="dkp">${deck}</div>`,right,`<div class="dkp"><div class="dkbar"><h1>${esc(o.title)}</h1>${o.tag||''}${o.bar||''}<div class="dkacts">${o.acts}</div></div></div>`);
-  wkWire();
+  wkWire();wirePbx();
   const frame=app.querySelector('.dkframe'),wide=()=>frame&&frame.offsetParent!==null;
   // hovering previews a card; clicking locks it in the viewer until another card is clicked, and clicking it again unlocks
   // (Zack, 2026-12-03: "clicking a card... needs to lock it into the frame on the right")
@@ -1667,13 +1668,31 @@ function buyURL(){
 // The deck picker (Zack, 2026-12-01: mock-up A): our own list, so the price sits in its own column on phones and desktops
 // alike (a native dropdown crams it into the name). Your saved decks first, then each tier.
 // The cheapest build of a deck with estimated shipping, the same total as the Budget tile (Zack, 2026-12-02)
+// Price box on every deck and card page (website-dev, 2026-12-11, Zack: "Yes, both", on the mock-up in
+// design/mockups/buy-tour-2026-12-11/shots/price-mock-*). Prices come from data/cost.js (build/build_market.mjs, refreshed with
+// the daily prices): each card's Budget, Tournament and Collector price, the marketplace's and Build & buy's default prints.
+// A deck adds up its Main and Extra Deck the way Build & buy's tiles do, with the same shipping estimate.
+const COST=()=>window.GOAT_COST;
+function loadCost(){if(COST()||window.__costLoading)return;window.__costLoading=1;const s=document.createElement('script');s.src='data/cost.js?v='+new Date().toISOString().slice(0,10);
+  s.onload=()=>{const b=document.getElementById('pbx');if(b&&b.dataset.k===curKey()){const h=b.dataset.kind==='deck'?deckCostBox(window.__pbxDeck):cardCostBox(+b.dataset.id);if(h)b.outerHTML=h;wirePbx()}if(curKey()==='buy')renderBuy()};document.head.appendChild(s)}
+function deckCost(main,extra){const C=COST();if(!C)return null;const tot=(ids,t)=>{let v=0,n=0;for(const id of ids){const p=(C.p[id]||[])[t];if(p!=null){v+=p;n++}}return n?v+buyShip(ids.map(id=>({id})),v):null};
+  const all=[...main,...extra],bud=[...main,...extra.filter(id=>{if(!BUDGETX)return true;const r=BYID.get(id);return r&&BUDGETX.has(r.n)})];
+  return [tot(bud,0),tot(all,1),tot(all,2)]}
+const pbxDate=()=>fmtDate(COST().date);
+function deckCostBox(o){window.__pbxDeck=o;const c=deckCost(o.main||[],o.extra||[]);if(!c||c[0]==null){loadCost();return `<div class="pbx" id="pbx" data-kind="deck" data-k="${esc(curKey())}" hidden></div>`}
+  const row=(n,v,w,sub)=>v==null?'':`<div class="pbr"><span>${n}</span><b>${w} ${money(v)}</b><small>${sub}</small></div>`;
+  return `<div class="pbx" id="pbx" data-kind="deck" data-k="${esc(curKey())}"><h4>What this deck costs<span>${pbxDate()}</span></h4>${row('Budget',c[0],'from','Cheapest copy of every card, with shipping')}${row('Tournament',c[1],'about','Near Mint modern prints')}${row('Collector',c[2],'about','Original 2005 prints')}<a class="btn small primary" id="pbxbuy" href="${keyToPath('buy')}">Build &amp; buy this deck</a></div>`}
+function cardCostBox(id){const C=COST();if(!C){loadCost();return `<div class="pbx" id="pbx" data-kind="card" data-id="${id}" data-k="${esc(curKey())}" hidden></div>`}const p=C.p[id];if(!p||p[0]==null)return '';
+  const row=(n,v,sub)=>v==null?'':`<div class="pbr"><span>${n}</span><b>${money(v)}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  return `<div class="pbx pbxc" id="pbx" data-kind="card" data-id="${id}" data-k="${esc(curKey())}"><h4>Price on TCGplayer<span>${pbxDate()}</span></h4>${row('Cheapest copy',p[0],'Lightly or Moderately Played')}${row('Near Mint modern print',p[1])}${row('Original 2005 print',p[2])}</div>`}
+function wirePbx(){const b=document.getElementById('pbxbuy');if(b&&window.__pbxDeck)b.onclick=e=>{e.preventDefault();const o=window.__pbxDeck;buyLoad([...o.main,...(o.extra||[])],o.title||o.name||'');BUY.dealAt=performance.now();go('buy')}}
 function deckLow(d){if(!window.GOAT_PRICES||!d)return null;let t=0;const ids=[...d.main,...(BUDGETX?d.extra.filter(id=>{const r=BYID.get(id);return r&&BUDGETX.has(r.n)}):d.extra)];for(const id of ids){const p=buyPrice(id,'budget');if(p!=null)t+=p}return t?t+buyShip(ids.map(id=>({id})),t):null}
 // Every deck and what it costs (website-dev, 2026-12-11, Zack: "lets get these pages crushing on seo and search"): a plain,
 // crawlable list under the builder, each deck's cheapest shipped build with a link to its deck page and a Build & buy key.
 // The same list goes to search engines as an ItemList (window.__PAGELD, read by build/prerender.mjs).
 function buySeoHTML(){
-  if(!window.GOAT_PRICES)return '';
-  const rows=TIERS.map(([tag,title])=>{const ds=DECKS.filter(d=>d.tier===tag).map(d=>({d,lo:deckLow(d)})).filter(x=>x.lo);if(!ds.length)return '';
+  loadCost();if(!window.GOAT_PRICES)return '';
+  const rows=TIERS.map(([tag,title])=>{const ds=DECKS.filter(d=>d.tier===tag).map(d=>({d,lo:(deckCost(d.main,d.extra||[])||[])[0]||deckLow(d)})).filter(x=>x.lo);if(!ds.length)return '';
     return `<h3>${title}</h3><ul class="bseol">${ds.map(({d,lo})=>{const c=coverCard(d);return `<li>${c?`<span class="artcrop"><img loading="lazy" src="${artURL(c)}" alt=""></span>`:'<span></span>'}<a href="${keyToPath('deck-'+encodeURIComponent(d.name))}">${esc(d.name)}</a><span class="bseop">from <b>${money(lo)}</b></span><button type="button" class="bimpbtn" data-bseo="${esc(d.name)}" aria-label="Build and buy ${esc(d.name)}">Build &amp; buy</button></li>`}).join('')}</ul>`}).join('');
   window.__PAGELD=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',name:'Goat Yu-Gi-Oh! decks and what they cost',itemListElement:DECKS.filter(d=>deckLow(d)).map((d,i)=>({'@type':'ListItem',position:i+1,name:d.name+' deck',url:SITE+keyToPath('deck-'+encodeURIComponent(d.name))}))});
   return `<section class="bpanel bseo"><h2 style="margin-bottom:4px">Every Goat deck and what it costs</h2><p class="note" style="margin:0">The cheapest Budget build of each deck, with shipping, at TCGplayer prices of ${fmtDate(window.GOAT_PRICES.date)}. Tap Build &amp; buy to load a deck above and see every build.</p>${rows}</section>`}
