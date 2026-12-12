@@ -46,7 +46,9 @@
   var saved = get();
   var S = { fmt: 'all', staples: saved.staples !== false, kinds: [], rar: [], q: '', sort: 'played',
     // Defaults (Zack, 2026-12-08): All builds, Any condition. Saves from before that (no v: 3) keep only the cart
-    tier: saved.v === 3 && TIERS.some(function (t) { return t.id === saved.tier; }) ? saved.tier : 'all',
+    // Every visit starts on All builds (Zack, 2026-12-11: "marketplace default build should be all builds"); the build
+    // picked on an earlier visit is not restored
+    tier: 'all',
     cond: saved.v === 3 && CONDS.some(function (c) { return c[0] === saved.cond; }) ? saved.cond : 'any',
     items: Array.isArray(saved.items) ? saved.items.filter(function (x) { return x && M[x.f] && x.q > 0; }) : [], pg: 0, sent: null, bar: !/[?&]side=1/.test(location.search), pop: null,
     cap: CAPS.indexOf(saved.cap) > -1 ? saved.cap : 10, pick: {}, menu: null, side: false, deck: null, dq: '', view: null, copied: false };

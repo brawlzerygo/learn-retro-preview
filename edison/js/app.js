@@ -2642,7 +2642,7 @@ function renderBuy(){
        +(()=>{const a=items.filter(x=>x.it.z==='s');return a.length?`<div class="bsidehd"><h3>Side Deck (${a.reduce((s,x)=>s+x.it.n,0)})</h3><button type="button" class="linkish" id="buysidex">Remove Side Deck</button></div>${a.map(row).join('')}`:''})()
        :`<p class="note" style="margin:0">Your deck is empty. Pick a deck above or search for a card to add it.</p>`}</section>
    </div>
-   <aside class="bpanel buysum"><h2>Summary</h2>
+   <aside class="bpanel buysum"><div class="bsumhd"><h2>Summary</h2>${havePrices?`<span class="bpdate" title="TCGplayer prices, refreshed every day">Prices updated<b>${fmtDate(window.EDISON_PRICES.date)}</b></span>`:''}</div>
     <div class="bline"><span>Cards</span><b>${n}</b></div><div class="bline"><span>Build</span><b>${BUY.picked?T.name:'Not picked yet'}</b></div>
     ${n&&!BUY.picked?'<p class="note" style="margin:0;font-size:13.5px">Pick your build in step 2 to see your total.</p>':''}${havePrices&&n&&BUY.picked?`<div class="bline"><span>Card prices</span><b>${money(tot.t)}</b></div><div class="bline"><span>Shipping (est.)</span><b>${money(buyShip(its,BUY.tier))}</b></div><div class="btot"><span>Estimated total</span><b>${money(tot.t+buyShip(its,BUY.tier))}</b></div>${tot.miss?`<p class="note" style="margin:0;font-size:13px">${tot.miss} ${tot.miss===1?'card isn\'t':'cards aren\'t'} sold on TCGplayer, so ${tot.miss===1?'it stays':'they stay'} off your cart.</p>`:''}`:''}
     <p class="bcapo"><em>Save on shipping</em>After Add to Cart, tap <b>Optimize my cart</b>. TCGplayer moves your cards to fewer sellers.</p>

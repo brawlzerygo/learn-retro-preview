@@ -807,6 +807,7 @@ html.mnav-open{overflow:hidden}
 .buymain{display:grid;gap:16px;min-width:0}
 .buysum{position:sticky;top:84px;gap:12px;max-height:calc(100vh - 96px);overflow-y:auto}
 .buysum h2,.bhead h2{margin:0;font-size:20px}
+.bsumhd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.bpdate{display:grid;text-align:right;font:700 9.5px/1.3 "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}.bpdate b{font:600 13px "Space Grotesk",sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
 .bline{display:flex;justify-content:space-between;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .bgo{width:100%;min-height:52px;font-size:14px}
 .bstart{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
