@@ -1668,6 +1668,15 @@ function buyURL(){
 // alike (a native dropdown crams it into the name). Your saved decks first, then each tier.
 // The cheapest build of a deck with estimated shipping, the same total as the Budget tile (Zack, 2026-12-02)
 function deckLow(d){if(!window.GOAT_PRICES||!d)return null;let t=0;const ids=[...d.main,...(BUDGETX?d.extra.filter(id=>{const r=BYID.get(id);return r&&BUDGETX.has(r.n)}):d.extra)];for(const id of ids){const p=buyPrice(id,'budget');if(p!=null)t+=p}return t?t+buyShip(ids.map(id=>({id})),t):null}
+// Every deck and what it costs (website-dev, 2026-12-11, Zack: "lets get these pages crushing on seo and search"): a plain,
+// crawlable list under the builder, each deck's cheapest shipped build with a link to its deck page and a Build & buy key.
+// The same list goes to search engines as an ItemList (window.__PAGELD, read by build/prerender.mjs).
+function buySeoHTML(){
+  if(!window.GOAT_PRICES)return '';
+  const rows=TIERS.map(([tag,title])=>{const ds=DECKS.filter(d=>d.tier===tag).map(d=>({d,lo:deckLow(d)})).filter(x=>x.lo);if(!ds.length)return '';
+    return `<h3>${title}</h3><ul class="bseol">${ds.map(({d,lo})=>{const c=coverCard(d);return `<li>${c?`<span class="artcrop"><img loading="lazy" src="${artURL(c)}" alt=""></span>`:'<span></span>'}<a href="${keyToPath('deck-'+encodeURIComponent(d.name))}">${esc(d.name)}</a><span class="bseop">from <b>${money(lo)}</b></span><button type="button" class="bimpbtn" data-bseo="${esc(d.name)}" aria-label="Build and buy ${esc(d.name)}">Build &amp; buy</button></li>`}).join('')}</ul>`}).join('');
+  window.__PAGELD=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',name:'Goat Yu-Gi-Oh! decks and what they cost',itemListElement:DECKS.filter(d=>deckLow(d)).map((d,i)=>({'@type':'ListItem',position:i+1,name:d.name+' deck',url:SITE+keyToPath('deck-'+encodeURIComponent(d.name))}))});
+  return `<section class="bpanel bseo"><h2>Every Goat deck and what it costs</h2><p class="note">The cheapest Budget build of each deck, with shipping, at TCGplayer prices of ${fmtDate(window.GOAT_PRICES.date)}. Tap Build &amp; buy to load a deck above and see every build.</p>${rows}</section>`}
 function deckPickHTML(){
   const savedNames=Object.keys(BS.saved).sort((a,b)=>a.localeCompare(b));
   const opt=(src,d,name)=>{const c=coverCard(d),lo=deckLow(d);return `<button type="button" role="option" class="dopt${BUY.src===src?' on':''}" data-src="${esc(src)}" aria-selected="${BUY.src===src}">
@@ -1778,14 +1787,14 @@ function renderBuy(){
   const from=BUY.src?(BUY.src[0]==='s'?BS.saved[BUY.src.slice(2)]:DECKS.find(d=>d.name===BUY.src.slice(2))):null;
   app.innerHTML=`<div class="buy bhastitle">
    <div class="buymain">
-    <div class="pagehead"><div><h1>Build &amp; buy${window.LRTour?' <button type="button" class="lrtour-btn" id="buytour" aria-label="Take the Build and buy tour">Tour</button>':''}</h1><p class="blead">Your deck, in your hands. Pick any deck from 2005 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send it to TCGplayer in one tap, with your whole list filled in.</p></div></div>
+    <div class="pagehead"><div><h1>Build &amp; buy <span class="bh1f">a Goat deck</span>${window.LRTour?' <button type="button" class="lrtour-btn" id="buytour" aria-label="Take the Build and buy tour">Tour</button>':''}</h1><p class="blead">Your deck, in your hands. Pick any deck from 2005 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send it to TCGplayer in one tap, with your whole list filled in.</p></div></div>
     <section class="bpanel bstart"><div class="bfield"><label id="dplab" class="bnumlab"><span class="bstepn">1</span>Start from a deck</label>${deckPickHTML()}${buyImpHTML()}</div>
      ${from&&from.side.length&&!BUY.items.some(x=>x.z==='s')?(()=>{const sd=from.side.map(i=>BYID.get(i)).filter(Boolean),u=sd.filter((r,i,x)=>x.findIndex(y=>y.id===r.id)===i),c=sd.reduce((t,r)=>t+(buyPrice(r.id,BUY.tier)||0),0);
        // The Side Deck offer (Zack, 2026-12-01: mock-up A): three of its cards, the count and the extra cost, one Add button.
        return `<div class="bsda"><span class="bsdfan">${u.slice(0,3).map(r=>`<span class="artcrop"><img src="${artURL(r)}" alt=""></span>`).join('')}</span><span><b>Side Deck</b><small>${sd.length} cards${havePrices&&c?` · +${money(c)}`:''}</small></span><button type="button" class="bsdadd" id="buyside">+ Add</button></div>`})():''}</section>
     <h2 class="bh bnumh"><span class="bstepn">2</span>Pick your build</h2>
     <div class="btiers${dealMs<1600?' bdeal':''}" style="--dt:${Math.round(dealMs)}ms">${BUYTIERS.map((t,ti)=>`<button type="button" style="--t:${ti}" class="btier${BUY.picked&&t.id===BUY.tier?' on':''}" data-tier="${t.id}" aria-pressed="${!!BUY.picked&&t.id===BUY.tier}">
-      <span class="tbg" aria-hidden="true"${tileArt[t.id]?` style="--art:url(${new URL(tileArt[t.id],document.baseURI).href})"`:''}></span><span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(itsT(t.id),t.id).t+buyShip(itsT(t.id),t.id))}</b><small>est. with shipping</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
+      <span class="tbg" aria-hidden="true"${tileArt[t.id]?` style="--art:url(${new URL(tileArt[t.id],document.baseURI).pathname})"`:''}></span><span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(itsT(t.id),t.id).t+buyShip(itsT(t.id),t.id))}</b><small>est. with shipping</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
     ${BUY.picked?ftHTML():''}
     <section class="bpanel"><div class="bfield bsearch"><label for="buyq">Add a card</label><input type="search" id="buyq" placeholder="Search a card name" autocomplete="off"><div class="bres2" id="buyres" role="listbox" aria-label="Matching cards"></div></div></section>
     <section class="bpanel"><div class="bhead"><h2>Your deck <span>${nAll} ${nAll===1?'card':'cards'}</span></h2>${nAll?'<button type="button" class="linkish" id="buyclr">Clear deck</button>':''}</div>
@@ -1796,6 +1805,7 @@ function renderBuy(){
            +(BUY.tier==='budget'&&sk.length?`<p class="note bxnote">Budget buys only the staple Extra Deck monsters. The ${sk.reduce((s,x)=>s+x.it.n,0)} greyed out are skipped.</p>`:'')+a.map(row).join('')})()
        +(()=>{const a=items.filter(x=>x.it.z==='s');return a.length?`<div class="bsidehd"><h3>Side Deck (${a.reduce((s,x)=>s+x.it.n,0)})</h3><button type="button" class="linkish" id="buysidex">Remove Side Deck</button></div>${a.map(row).join('')}`:''})()
        :`<p class="note" style="margin:0">Your deck is empty. Pick a deck above or search for a card to add it.</p>`}</section>
+    ${buySeoHTML()}
    </div>
    <aside class="bpanel buysum"><div class="bsumhd"><h2>Summary</h2>${havePrices?`<span class="bpdate" title="TCGplayer prices, refreshed every day">Prices updated<b>${fmtDate(window.GOAT_PRICES.date)}</b></span>`:''}</div>
     <div class="bline"><span>Cards</span><b>${n}</b></div><div class="bline"><span>Build</span><b>${BUY.picked?T.name:'Not picked yet'}</b></div>
@@ -1828,6 +1838,7 @@ function renderBuy(){
     if(BUY.items.length&&BUY.edited&&!confirmReplace())return;buyLoad([...d.main,...d.extra],v[0]==='d'?nm:'',v);
     // every deck picked deals its hands in (Zack, 2026-12-02: "do the card fanning animation for every time a deck gets changed")
     BUY.dealAt=performance.now();renderBuy()};
+  document.querySelectorAll('[data-bseo]').forEach(b=>b.onclick=()=>{const d=DECKS.find(x=>x.name===b.dataset.bseo);if(!d)return;if(BUY.items.length&&BUY.edited&&!confirmReplace())return;buyLoad([...d.main,...d.extra],d.name);BUY.dealAt=performance.now();renderBuy();scrollTo({top:0,behavior:'smooth'})});
   // Import a deck (see buyImport)
   if($('bimpfile'))$('bimpfile').onclick=()=>$('bimpin').click();
   if($('bimpin'))$('bimpin').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>200000){BUY.imp={err:true,miss:[],more:0};renderBuy();return}
