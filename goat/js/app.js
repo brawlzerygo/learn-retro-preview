@@ -1602,7 +1602,45 @@ function buyCount(){return BUY.items.reduce((s,x)=>s+x.n,0)}
 // z: 'm' for the Main and Extra Deck, 's' for the Side Deck (Zack, 2026-12-01: "separate the side deck from the main deck").
 function buyAdd(id,n=1,z='m'){const r=BYID.get(+id);if(!r)return;const it=BUY.items.find(x=>x.id===r.id&&x.z===z);if(it)it.n=Math.min(9,it.n+n);else BUY.items.push({id:r.id,n:Math.min(9,n),pr:null,z});buysave()}
 const bkey=it=>it.z+it.id,bfind=k=>BUY.items.find(x=>bkey(x)===k);
-function buyLoad(ids,from,src){BUY.items=[];for(const id of ids)buyAdd(id);BUY.from=from;BUY.src=src||(from?'d:'+from:'');BUY.edited=false;BUY.max=null;BUY.picked=false;buysave()}
+function buyLoad(ids,from,src){BUY.items=[];for(const id of ids)buyAdd(id);BUY.from=from;BUY.src=src||(from?'d:'+from:'');BUY.edited=false;BUY.max=null;BUY.picked=false;BUY.imp=null;buysave()}
+// Import a deck (Zack, 2026-12-11: "is it possible to allow someone to import a deck file to their cart?"; TCGplayer has no
+// deck-file import, its Mass Entry only takes typed names). Reads a .ydk file (YGOPro, EDOPro, DuelingBook and our game:
+// passcodes under #main, #extra, !side), a ydke:// code, or a plain list ("3 Pot of Greed", "Pot of Greed x3", "Side Deck"
+// headings), all on this page, nothing uploaded. Cards not in Goat's card list are named under the picker and left out.
+function buyParseDeck(txt){
+  const out=[],miss=[];txt=String(txt||'').replace(/^﻿/,'');
+  const add=(id,n,z)=>{const r=BYID.get(id);if(r&&r.k!=='token'){const o=out.find(x=>x.id===r.id&&x.z===z);if(o)o.n+=n;else out.push({id:r.id,n,z})}else miss.push('card number '+id)};
+  const yk=txt.match(/ydke:\/\/([A-Za-z0-9+/=]*)!([A-Za-z0-9+/=]*)!([A-Za-z0-9+/=]*)!?/);
+  if(yk){[1,2,3].forEach(i=>{let b;try{b=atob(yk[i])}catch(e){return}for(let j=0;j+3<b.length;j+=4)add((b.charCodeAt(j)|b.charCodeAt(j+1)<<8|b.charCodeAt(j+2)<<16|b.charCodeAt(j+3)<<24)>>>0,1,i===3?'s':'m')});return {out,miss,kind:'code'}}
+  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const nums=lines.filter(l=>!/^[#!]/.test(l));
+  if(nums.length&&nums.every(l=>/^\d{3,9}$/.test(l))){let z='m';for(const l of lines){if(/^!side/i.test(l))z='s';else if(/^#(main|extra)/i.test(l))z='m';else if(/^\d+$/.test(l))add(+l,1,z)}return {out,miss,kind:'ydk'}}
+  if(!window.__byLow){window.__byLow=new Map();for(const r of DB)__byLow.set(r.n.toLowerCase().replace(/[^a-z0-9]/g,''),r)}
+  let z='m';
+  for(let l of lines){
+    const h=l.replace(/[:\-=*#]+/g,' ').trim().toLowerCase();
+    if(/^side( deck)?( \(?\d+\)?)?$/.test(h)){z='s';continue}
+    if(/^(main|extra)( deck)?( \(?\d+\)?)?$/.test(h)||/^(monsters?|spells?|traps?)( cards?)?( \(?\d+\)?)?$/.test(h)){z='m';continue}
+    let n=1,m=l.match(/^(\d{1,2})\s*[xX×]?\s+(.+)$/)||l.match(/^(\d{1,2})[xX×](.+)$/);
+    if(m){n=+m[1];l=m[2]}else if((m=l.match(/^(.+?)\s*[xX×]\s*(\d{1,2})$/))){n=+m[2];l=m[1]}
+    if(/^\d{3,9}$/.test(l)){add(+l,n,z);continue}
+    const r=__byLow.get(l.toLowerCase().replace(/\s*\([^)]*\)\s*$/,'').replace(/[^a-z0-9]/g,''))||__byLow.get(l.toLowerCase().replace(/[^a-z0-9]/g,''));
+    if(r)add(r.id,n,z);else miss.push(l)}
+  return {out,miss,kind:'list'}}
+function buyImport(txt,label){
+  const p=buyParseDeck(txt);
+  if(!p.out.length){BUY.imp={err:true,miss:p.miss.slice(0,12),more:Math.max(0,p.miss.length-12)};renderBuy();return}
+  if(BUY.items.length&&BUY.edited&&!confirmReplace())return;
+  BUY.items=[];for(const x of p.out)buyAdd(x.id,x.n,x.z);
+  BUY.from='';BUY.src='i:'+(label||'Imported deck');BUY.edited=false;BUY.max=null;BUY.picked=false;buysave();
+  BUY.imp={n:p.out.reduce((s,x)=>s+x.n,0),miss:p.miss.slice(0,12),more:Math.max(0,p.miss.length-12)};BUY.impOpen=false;
+  BUY.dealAt=performance.now();renderBuy()}
+function buyImpHTML(){
+  const m=BUY.imp,cnt=m&&!m.err?`<p class="bimpok">Imported ${m.n} ${m.n===1?'card':'cards'}${BUY.src[0]==='i'?' from '+esc(BUY.src.slice(2)):''}.</p>`:'';
+  const miss=m&&m.miss.length?`<p class="bimpmiss">${m.err?'No Goat cards found in that deck.':`Left out ${m.miss.length+m.more===1?"1 card that isn't":(m.miss.length+m.more)+" cards that aren't"} in Goat's card list:`}${m.miss.length?' <span>'+m.miss.map(esc).join(', ')+(m.more?`, and ${m.more} more`:'')+'</span>':''}</p>`:m&&m.err?'<p class="bimpmiss">No cards found. Try a .ydk file, a ydke:// code, or one card per line like "3 Pot of Greed".</p>':'';
+  return `<div class="bimp"><span class="bimpor">or</span><button type="button" class="bimpbtn" id="bimpfile">Import a deck file</button><button type="button" class="linkish" id="bimppaste" aria-expanded="${!!BUY.impOpen}">Paste a list</button><input type="file" id="bimpin" accept=".ydk,.txt,text/plain" hidden></div>
+   ${BUY.impOpen?`<div class="bimpbox"><label for="bimpta">Paste a deck list, a .ydk file's text, or a ydke:// code</label><textarea id="bimpta" rows="6" placeholder="1 Sangan&#10;1 Scapegoat&#10;2 Sakuretsu Armor&#10;Side Deck&#10;2 Kycoo the Ghost Destroyer"></textarea><div class="bimpacts"><button type="button" class="bimpbtn pri" id="bimpgo">Import</button><button type="button" class="linkish" id="bimpx">Cancel</button></div></div>`:''}
+   ${cnt}${miss}`}
 // TCGplayer spells a few names differently; one unknown line stops its whole Add to Cart. Every card in the 55 decks was
 // checked against Mass Entry on 2026-12-01 (plain and Collector); these were the only names it didn't know.
 // TCGplayer's name for a card: build_prices.py matches names TCGplayer writes differently ("A" Cell, no "(Archfiend)") and ships them in prices.js as n
@@ -1741,7 +1779,7 @@ function renderBuy(){
   app.innerHTML=`<div class="buy bhastitle">
    <div class="buymain">
     <div class="pagehead"><div><h1>Build &amp; buy${window.LRTour?' <button type="button" class="lrtour-btn" id="buytour" aria-label="Take the Build and buy tour">Tour</button>':''}</h1><p class="blead">Your deck, in your hands. Pick any deck from 2005 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send it to TCGplayer in one tap, with your whole list filled in.</p></div></div>
-    <section class="bpanel bstart"><div class="bfield"><label id="dplab" class="bnumlab"><span class="bstepn">1</span>Start from a deck</label>${deckPickHTML()}</div>
+    <section class="bpanel bstart"><div class="bfield"><label id="dplab" class="bnumlab"><span class="bstepn">1</span>Start from a deck</label>${deckPickHTML()}${buyImpHTML()}</div>
      ${from&&from.side.length&&!BUY.items.some(x=>x.z==='s')?(()=>{const sd=from.side.map(i=>BYID.get(i)).filter(Boolean),u=sd.filter((r,i,x)=>x.findIndex(y=>y.id===r.id)===i),c=sd.reduce((t,r)=>t+(buyPrice(r.id,BUY.tier)||0),0);
        // The Side Deck offer (Zack, 2026-12-01: mock-up A): three of its cards, the count and the extra cost, one Add button.
        return `<div class="bsda"><span class="bsdfan">${u.slice(0,3).map(r=>`<span class="artcrop"><img src="${artURL(r)}" alt=""></span>`).join('')}</span><span><b>Side Deck</b><small>${sd.length} cards${havePrices&&c?` · +${money(c)}`:''}</small></span><button type="button" class="bsdadd" id="buyside">+ Add</button></div>`})():''}</section>
@@ -1790,6 +1828,13 @@ function renderBuy(){
     if(BUY.items.length&&BUY.edited&&!confirmReplace())return;buyLoad([...d.main,...d.extra],v[0]==='d'?nm:'',v);
     // every deck picked deals its hands in (Zack, 2026-12-02: "do the card fanning animation for every time a deck gets changed")
     BUY.dealAt=performance.now();renderBuy()};
+  // Import a deck (see buyImport)
+  if($('bimpfile'))$('bimpfile').onclick=()=>$('bimpin').click();
+  if($('bimpin'))$('bimpin').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>200000){BUY.imp={err:true,miss:[],more:0};renderBuy();return}
+    f.text().then(t=>buyImport(t,f.name.replace(/\.(ydk|txt)$/i,'')))};
+  if($('bimppaste'))$('bimppaste').onclick=()=>{BUY.impOpen=!BUY.impOpen;renderBuy();const t=$('bimpta');if(t)t.focus()};
+  if($('bimpx'))$('bimpx').onclick=()=>{BUY.impOpen=false;renderBuy()};
+  if($('bimpgo'))$('bimpgo').onclick=()=>buyImport($('bimpta').value,'Pasted list');
   if(!window.__dpClose){window.__dpClose=1;const shut=()=>{const p=document.getElementById('dpop'),b=document.getElementById('dpbtn');if(p&&!p.hidden){p.hidden=true;b&&b.setAttribute('aria-expanded','false')}};
     document.addEventListener('click',e=>{if(!e.target.closest('.dpick'))shut()});document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()})}
   function confirmReplace(){return window.confirm?confirm('Replace your deck with this one?'):true}
@@ -1811,7 +1856,7 @@ function renderBuy(){
     const it=bfind(t.dataset.bplus||t.dataset.bminus||t.dataset.bdel);if(!it)return;
     if(t.dataset.bplus)it.n=Math.min(9,it.n+1);else if(t.dataset.bminus)it.n-=1;else it.n=0;
     BUY.items=BUY.items.filter(x=>x.n>0);BUY.edited=true;if(!BUY.items.length){BUY.src='';BUY.from=''}buysave();renderBuy()};
-  if($('buyclr'))$('buyclr').onclick=()=>{BUY.items=[];BUY.from='';BUY.src='';BUY.edited=false;buysave();renderBuy()};
+  if($('buyclr'))$('buyclr').onclick=()=>{BUY.imp=null;BUY.items=[];BUY.from='';BUY.src='';BUY.edited=false;buysave();renderBuy()};
   if($('buyfullx'))$('buyfullx').onclick=()=>{BUY.fullx=!BUY.fullx;renderBuy()};
   if($('buyside'))$('buyside').onclick=()=>{for(const id of from.side)buyAdd(id,1,'s');BUY.edited=true;buysave();renderBuy()};
   if($('buysidex'))$('buysidex').onclick=()=>{BUY.items=BUY.items.filter(x=>x.z!=='s');buysave();renderBuy()};
