@@ -1740,7 +1740,7 @@ function renderBuy(){
   const from=BUY.src?(BUY.src[0]==='s'?BS.saved[BUY.src.slice(2)]:DECKS.find(d=>d.name===BUY.src.slice(2))):null;
   app.innerHTML=`<div class="buy bhastitle">
    <div class="buymain">
-    <div class="pagehead"><div><h1>Build &amp; buy</h1><p class="blead">Your deck, in your hands. Pick any deck from 2005 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send it to TCGplayer in one tap, with your whole list filled in.</p></div></div>
+    <div class="pagehead"><div><h1>Build &amp; buy${window.LRTour?' <button type="button" class="lrtour-btn" id="buytour" aria-label="Take the Build and buy tour">Tour</button>':''}</h1><p class="blead">Your deck, in your hands. Pick any deck from 2005 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send it to TCGplayer in one tap, with your whole list filled in.</p></div></div>
     <section class="bpanel bstart"><div class="bfield"><label id="dplab" class="bnumlab"><span class="bstepn">1</span>Start from a deck</label>${deckPickHTML()}</div>
      ${from&&from.side.length&&!BUY.items.some(x=>x.z==='s')?(()=>{const sd=from.side.map(i=>BYID.get(i)).filter(Boolean),u=sd.filter((r,i,x)=>x.findIndex(y=>y.id===r.id)===i),c=sd.reduce((t,r)=>t+(buyPrice(r.id,BUY.tier)||0),0);
        // The Side Deck offer (Zack, 2026-12-01: mock-up A): three of its cards, the count and the extra cost, one Add button.
@@ -1772,6 +1772,15 @@ function renderBuy(){
   </div>
   <div class="buybar"><div><b>${havePrices&&n&&BUY.picked?money(tot.t+buyShip(its,BUY.tier)):`${n} ${n===1?'card':'cards'}`}</b><small>${!BUY.picked?'Pick your build':havePrices&&n?`est. · ${n} cards · ${T.name}`:T.name}</small></div><button type="button" class="btn primary" id="buygo2"${n&&BUY.picked?'':' disabled'}>1. Send to TCGplayer ↗</button></div>`;
   const $=id=>document.getElementById(id);
+  // Guided tour (Zack, 2026-12-11: "we should do a guided tour of both marketplace and deck pages"): runs once per browser
+  // (hub/tour.js, lr:tour:deck), and the Tour button by the heading runs it again
+  if(window.LRTour){const K='Build &amp; buy tour',steps=[
+    {el:'.bstart',kicker:K,title:'Pick a deck',text:'Start from any Goat deck: a top tournament list, a starter, or one you saved in the Deck Builder.'},
+    {el:'.btiers',kicker:K,title:'Pick your build',text:'Budget is the cheapest copy of every card. Tournament is the flashiest modern print. Collector is the original 2005 prints. The price shows on each one.'},
+    {el:()=>{const p=[...document.querySelectorAll('.bpanel')].find(e=>/^\s*Your deck/.test(e.textContent));if(!p)return null;return [...p.querySelectorAll('*')].find(e=>/\$\d/.test(e.textContent)&&e.getBoundingClientRect().height<110&&e.getBoundingClientRect().width>p.getBoundingClientRect().width*.8)||p.querySelector('.bhead')||p},kicker:K,title:'Check your list',text:'Every card and its price. Change a card&#39;s print, add or remove copies, or drop the Side Deck.'},
+    {el:()=>innerWidth<861?document.querySelector('.buybar'):document.querySelector('.buysum'),kicker:K,title:'Send it to TCGplayer',text:'One tap fills your TCGplayer cart. Tap Add to Cart there, then Optimize my cart to get fewer sellers and cheaper shipping.'}];
+    if($('buytour'))$('buytour').onclick=()=>LRTour.start('deck',steps);
+    if(!window.__buyTourAuto){window.__buyTourAuto=1;LRTour.auto('deck',steps)}}
   // deck picker: open, choose, close on a tap elsewhere or Esc
   const pbtn=$('dpbtn'),pop=$('dpop');
   const setOpen=o=>{pop.hidden=!o;pbtn.setAttribute('aria-expanded',o);if(o){const on=pop.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}};

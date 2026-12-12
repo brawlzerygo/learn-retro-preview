@@ -326,4 +326,15 @@
     h.before(b); b.querySelector('button').onclick = function () { S.sent = null; b.remove(); };
   }
   render();
+  // Guided tour (Zack, 2026-12-11: "we should do a guided tour of both marketplace and deck pages"): once per browser
+  // (/tour.js, lr:tour:mkt); the Tour button by the heading runs it again
+  if (window.LRTour) {
+    var K = 'Marketplace tour', steps = [
+      { el: '.mbar', kicker: K, title: 'Find your cards', text: 'Pick a format, a build and the rarity you want. Staples is on by default; turn it off to see every legal card.' },
+      { el: '.mcards > .it', kicker: K, title: 'Pick a print and add it', text: 'Each card shows its cheapest print for the build. Open the menu to pick another print, then tap Add to cart.' },
+      { el: '.mbcart', kicker: K, title: 'Send your cart', text: 'Your cart stays here while you shop. When you&#39;re done, send it to TCGplayer in one tap.' }];
+    var h1 = document.querySelector('.pagehead h1');
+    if (h1 && !document.getElementById('mktour')) { var tb = document.createElement('button'); tb.type = 'button'; tb.id = 'mktour'; tb.className = 'lrtour-btn'; tb.textContent = 'Tour'; tb.setAttribute('aria-label', 'Take the marketplace tour'); tb.style.marginLeft = '12px'; tb.onclick = function () { LRTour.start('mkt', steps); }; h1.appendChild(tb); }
+    LRTour.auto('mkt', steps);
+  }
 })();
