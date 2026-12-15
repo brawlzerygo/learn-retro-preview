@@ -1,6 +1,5 @@
 ---
 title: How to Import a .ydk Yu-Gi-Oh! Deck Into Your TCGplayer Cart
-draft: true
 date: 2026-12-11
 description: Turn a .ydk file, a ydke:// code or a pasted Yu-Gi-Oh! deck list into a filled TCGplayer cart with Learn Retro's Build & buy, for Goat and Edison decks.
 cards: edison/Black Rose Dragon | goat/Scapegoat

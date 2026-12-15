@@ -1,6 +1,5 @@
 ---
 title: 1st Edition vs Reprints: What a Collector Yu-Gi-Oh! Deck Costs
-draft: true
 date: 2026-12-11
 description: What original prints of Goat and Edison Yu-Gi-Oh! cards cost next to their cheapest reprints, and what a full Collector deck runs, at TCGplayer prices of December 11, 2026.
 cards: goat/Jinzo | edison/Brionac, Dragon of the Ice Barrier | goat/Black Luster Soldier - Envoy of the Beginning

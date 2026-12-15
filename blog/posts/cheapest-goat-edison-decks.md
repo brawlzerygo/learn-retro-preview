@@ -1,6 +1,5 @@
 ---
 title: Cheapest Competitive Goat and Edison Yu-Gi-Oh! Decks to Build
-draft: true
 date: 2026-12-11
 description: The cheapest Goat and Edison Yu-Gi-Oh! decks in each tier on Learn Retro, priced as Budget builds at TCGplayer prices of December 11, 2026.
 cards: goat/Chaos Sorcerer | edison/Treeborn Frog | edison/Dark End Dragon

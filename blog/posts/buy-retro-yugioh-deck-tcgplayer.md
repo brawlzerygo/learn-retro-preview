@@ -1,6 +1,5 @@
 ---
 title: How to Buy a Retro Yu-Gi-Oh! Deck on TCGplayer Without Overpaying
-draft: true
 date: 2026-12-11
 description: Buy a whole Goat or Edison Yu-Gi-Oh! deck on TCGplayer for close to its real price: pick the right build, the right prints and conditions, then Optimize your cart.
 cards: edison/Blackwing - Gale the Whirlwind | goat/Sinister Serpent

@@ -1,6 +1,5 @@
 ---
 title: How Much Does a Goat Format Yu-Gi-Oh! Deck Cost in 2026?
-draft: true
 date: 2026-12-11
 description: The price of every Goat format Yu-Gi-Oh! deck on Learn Retro in three builds, Budget, Tournament and Collector, at TCGplayer prices of December 11, 2026.
 cards: goat/Black Luster Soldier - Envoy of the Beginning | goat/Thousand-Eyes Restrict | goat/Pot of Greed

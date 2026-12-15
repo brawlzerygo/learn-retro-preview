@@ -1,6 +1,5 @@
 ---
 title: How Much Does an Edison Format Yu-Gi-Oh! Deck Cost in 2026?
-draft: true
 date: 2026-12-11
 description: The price of every Edison format Yu-Gi-Oh! deck on Learn Retro in three builds, Budget, Tournament and Collector, at TCGplayer prices of December 11, 2026.
 cards: edison/Brionac, Dragon of the Ice Barrier | edison/Dark Armed Dragon | edison/Stardust Dragon
