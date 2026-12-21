@@ -326,3 +326,22 @@ main.mz:has(#mkt),#app.mz:has(#mkt){max-width:none;padding:18px 18px 60px;margin
 .spl a{color:var(--ink);font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spl a:hover{color:var(--accent);text-decoration:underline}
 .sps{font-size:12.5px;color:var(--muted);white-space:nowrap}.spp{font-size:13px;color:var(--muted);white-space:nowrap}.spp b{color:var(--ink)}
 @media(max-width:760px){.spgrid{grid-template-columns:1fr}.spseo{padding:16px}.spl li{grid-template-columns:24px minmax(0,1fr) auto;padding:10px 0}.sps{display:none}}
+/* One buy page per deck (/buy/<fmt>/<deck>/, 2026-12-21): the deck's fan beside its price box, then the list with each card's price */
+.mz .dbuy{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:22px;align-items:center;margin-top:16px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fffdf8)}
+.mz .dbuy .fan{position:relative;height:300px;transform:scale(1.25);transform-origin:50% 75%}
+.mz .dbuy .card{position:absolute;left:50%;bottom:30px;width:120px;aspect-ratio:421/614;margin-left:-60px;border-radius:7px;overflow:hidden;box-shadow:0 14px 24px -10px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.25);transform-origin:50% 120%;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.mz .dbuy .card img{display:block;width:100%;height:100%;object-fit:cover}
+.mz .dbuy .card:nth-child(1){--r:-20deg;--x:-84px;--y:18px;z-index:1}.mz .dbuy .card:nth-child(2){--r:-10deg;--x:-44px;--y:4px;z-index:2}.mz .dbuy .card:nth-child(3){--r:0deg;--x:0px;--y:0px;z-index:3}.mz .dbuy .card:nth-child(4){--r:10deg;--x:44px;--y:4px;z-index:2}.mz .dbuy .card:nth-child(5){--r:20deg;--x:84px;--y:18px;z-index:1}
+.mz .dpbx{margin:0;background:var(--bg)}.mz .dpbx .pbr b{font-size:16px}
+.mz .dpbx .btn{margin-top:10px}.mz .dpbx .btn+.btn{margin-top:8px}
+.mz .dsee{display:block;margin-top:12px;text-align:center;font-weight:600;color:var(--ink)}
+.mz .dlists .spgrid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.mz .dlcol h3{display:flex;justify-content:space-between;gap:10px}.mz .dlcol h3 span{letter-spacing:.04em;text-transform:none}
+.mz .dlist li{grid-template-columns:30px minmax(0,1fr) auto}.mz .dlist li::before{display:none}
+.mz .dlist .dq{font:700 12px "Space Mono",monospace;color:var(--muted)}
+.mz .dgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 22px}
+.mz .dgrid li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.mz .dgrid a{color:var(--ink);font-weight:600;text-decoration:none}.mz .dgrid a:hover,.mz .dlist a:hover{text-decoration:underline}
+.mz .dmore .note{margin:14px 0 0}.mz>.disc{margin-top:18px}
+@media(max-width:860px){.mz .dbuy{grid-template-columns:1fr;padding:16px}.mz .dbuy .fan{height:190px;margin:-40px -16px 0;transform:scale(.72);transform-origin:50% 90%}.mz .dpbx .btn{min-height:46px}.mz .dgrid li,.mz .dlist li{min-height:44px;align-items:center}.mz .dsee{min-height:44px;display:flex;align-items:center;justify-content:center}}
+.mz .dall{margin:14px 0 0;font-weight:600}.mz .dall a{color:var(--ink)}@media(max-width:860px){.mz .dall a{display:inline-flex;min-height:44px;align-items:center}}
