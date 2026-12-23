@@ -621,7 +621,7 @@ cards:['green','red','yellow','avarice','moon'],
 html:`
 <div class="goals"><h4>What you will learn</h4><ul><li>Where to play Edison</li><li>A simple deck to start with</li><li>A checklist for your first 10 games</li></ul></div>
 <h2>Where to play</h2>
-<ul><li><b><a href="https://play.learnretro.com/">Learn Retro Play</a></b> is our own free duel game: play Edison against the computer in your browser.</li><li><b>DuelingBook</b> and <b>EDOPro</b> are free online simulators. Both support the Edison banlist.</li><li><b><a href="https://formatlibrary.com/formats/edison">Format Library</a></b> runs Edison tournaments and posts decklists.</li><li><b><a href="https://edisonformat.com">edisonformat.com</a></b> has rules, decklists, and events.</li></ul>
+<ul><li><b><a href="https://play.learnretro.com/">Learn Retro</a></b> has its own free duel game: play Edison against the computer in your browser.</li><li><b>DuelingBook</b> and <b>EDOPro</b> are free online simulators. Both support the Edison banlist.</li><li><b><a href="https://formatlibrary.com/formats/edison">Format Library</a></b> runs Edison tournaments and posts decklists.</li><li><b><a href="https://edisonformat.com">edisonformat.com</a></b> has rules, decklists, and events.</li></ul>
 <h2>A simple first deck: Machina Gadgets</h2>
 <p>Many players suggest Machina Gadgets for beginners. The deck is simple, and it is cheap to build in real life.</p>
 <p>The engine is three monsters that find each other:</p>
@@ -3517,7 +3517,7 @@ const DUEL_READY=()=>{try{return localStorage.getItem('edison:duelpreview')==='1
 function renderDuelSoon(){
   /* since 2026-11-24 the duel game is its own site, play.learnretro.com (Zack: "set up play.learnretro.com for launch") */
   app.innerHTML=`<div class="read" style="max-width:720px"><h1 style="font-size:32px;margin-bottom:6px">Duel the computer</h1>
-    <p style="font-size:17px">Duel the computer in Edison and Goat format at <b>Learn Retro Play</b>, our free duel game. It runs in your browser: pick a deck, pick one of four computer levels, and play with the real rules.</p>
+    <p style="font-size:17px">Duel the computer in Edison and Goat format in our free duel game. It runs in your browser: pick a deck, pick one of four computer levels, and play with the real rules.</p>
     <p><a class="btn" href="https://play.learnretro.com/" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">Play now &rarr;</a></p></div>`;
 }
 function renderDuel(){if(!DB.length){app.innerHTML=noData();return}if(!window.EdisonEngine){app.innerHTML='<p class="note">Loading the duel…</p>';return}engineReady();if(!G){renderDuelSetup();return}renderDuelGame()}

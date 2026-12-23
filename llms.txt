@@ -34,7 +34,7 @@ Prices on Learn Retro come from TCGplayer's daily price data and are dated on ev
 - [Card marketplace](https://learnretro.com/buy/cards/): prices of every Goat and Edison staple and single card
 
 ## Play
-- [Learn Retro Play](https://play.learnretro.com/): free browser duel simulator for Goat and Edison against the computer at four levels, plus online play
+- [Learn Retro duel game](https://play.learnretro.com/): free browser duel simulator for Goat and Edison against the computer at four levels, plus online play
 
 ## Optional
 - [Roadmap](https://learnretro.com/roadmap/)

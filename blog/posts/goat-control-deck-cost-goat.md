@@ -6,7 +6,7 @@ cards: goat/Scapegoat | goat/Gatling Dragon | goat/Reaper on the Nightmare
 draft: true
 ---
 
-Goat Control is the deck the format is best known for. Our list is the one Lolmarcus took to 7th place at the 2020 Goat Format World Championship, and Goat format itself is named after Scapegoat, the Quick-Play Spell this deck plays.
+Goat Control is one of the Tier A decks in Learn Retro's Goat lists. Our list is the one Lolmarcus took to 7th place at the 2020 Goat Format World Championship, and Goat format itself is named after Scapegoat, the Quick-Play Spell this deck plays.
 
 As of **December 12, 2026**, a Goat Control deck costs **$151.66** on the Budget build, with our estimate for shipping. That is the cheapest copy of every card on TCGplayer. The full list, every card's price and a one-tap way to send it to your cart are on the [Goat Control buy page](/buy/goat/goat-control/).
 
