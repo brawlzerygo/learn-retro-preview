@@ -3,6 +3,7 @@ title: How to Buy a Retro Yu-Gi-Oh! Deck on TCGplayer Without Overpaying
 date: 2026-12-11
 description: Buy a whole Goat or Edison Yu-Gi-Oh! deck on TCGplayer for close to its real price: pick the right build, the right prints and conditions, then Optimize your cart.
 cards: edison/Blackwing - Gale the Whirlwind | goat/Sinister Serpent
+updated: 2026-12-24
 ---
 Buying a retro deck card by card on TCGplayer is slow, and it's easy to pay too much: a pricey print slips in, or the cart ends up spread over many sellers who each charge shipping. Learn Retro's Build & buy fixes most of that before you leave our site. Here is the whole process, for Goat or Edison.
 
@@ -14,7 +15,7 @@ Open Build & buy ([Goat](/goat/buy/) or [Edison](/edison/buy/)) and pick a deck,
 - **Tournament:** the flashiest modern print of every card, up to a price per card you choose, Near Mint.
 - **Collector:** the original prints.
 
-The gap is large. Blackwing in Edison was $98.34 on Budget, $302.65 on Tournament and $2,321.77 on Collector, at TCGplayer prices of December 11, 2026.
+The gap is large. The Blackwing Main Deck in Edison costs $78.51 on Budget, $244.49 on Tournament and $1,498.12 on Collector, at TCGplayer prices of December 23, 2026.
 
 ## 2. Send exact prints, not just names
 

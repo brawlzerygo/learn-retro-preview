@@ -1,10 +1,12 @@
 ---
 title: 1st Edition vs Reprints: What a Collector Yu-Gi-Oh! Deck Costs
 date: 2026-12-11
-description: What original prints of Goat and Edison Yu-Gi-Oh! cards cost next to their cheapest reprints, and what a full Collector deck runs, at TCGplayer prices of December 11, 2026.
+description: What original prints of Goat and Edison Yu-Gi-Oh! cards cost next to their cheapest reprints, and what a full Collector deck runs on TCGplayer.
 cards: goat/Jinzo | edison/Brionac, Dragon of the Ice Barrier | goat/Black Luster Soldier - Envoy of the Beginning
+updated: 2026-12-24
 ---
-The same retro deck can cost under $100 or over $3,000. The list is the same either way. What changes is the printing. This post compares original prints with the cheapest reprints, using TCGplayer prices **as of December 11, 2026**.
+
+The same retro deck can cost under $100 or over $3,000. The list is the same either way. What changes is the printing. This post compares original prints with the cheapest reprints, using TCGplayer prices **as of December 23, 2026**.
 
 ## What "Collector" means on Learn Retro
 
@@ -14,23 +16,23 @@ Build & buy prices every deck three ways. **Budget** is the cheapest copy of eve
 
 | Card | First set | Collector | Budget |
 |---|---|---|---|
-| Jinzo | Pharaoh's Servant (2002) | $675.83 | $0.21 |
-| Brionac, Dragon of the Ice Barrier | Duel Terminal 1 (2010) | $448.60 | $0.75 |
+| Jinzo | Pharaoh's Servant (2002) | $676.66 | $0.21 |
+| Brionac, Dragon of the Ice Barrier | Duel Terminal 1 (2010) | $463.46 | $0.85 |
 | Dark Armed Dragon | Phantom Darkness (2008) | $405.45 | $0.28 |
-| Black Luster Soldier - Envoy of the Beginning | Invasion of Chaos (2004) | $247.73 | $0.36 |
-| Mirror Force | Metal Raiders (2002) | $231.60 | $1.11 |
+| Black Luster Soldier - Envoy of the Beginning | Invasion of Chaos (2004) | $247.41 | $0.36 |
+| Mirror Force | Metal Raiders (2002) | $229.60 | $1.17 |
 | Heavy Storm | Metal Raiders (2002) | $128.47 | $2.05 |
-| Stardust Dragon | The Duelist Genesis (2008) | $93.28 | $0.48 |
-| Pot of Greed | Legend of Blue Eyes White Dragon (2002) | $85.34 | $3.99 |
+| Stardust Dragon | The Duelist Genesis (2008) | $102.28 | $0.44 |
+| Pot of Greed | Legend of Blue Eyes White Dragon (2002) | $85.34 | $4.14 |
 
-Many of these are staples. Pot of Greed is in all of our Goat lists and Heavy Storm in 81% of them. In Edison, Stardust Dragon is in every list, Brionac in 89% and Mirror Force in 71%. So their original prints add up across almost any deck you pick.
+Many of these are staples. Every Goat list on Build & buy plays Pot of Greed, and every Edison list has Stardust Dragon in its Extra Deck. So their original prints add up across almost any deck you pick.
 
-## What a full Collector deck costs
+## What a full Collector Main Deck costs
 
-- **Goat:** the middle Collector build is about $1,939. The cheapest is Empty Jar at $521.35, and the priciest is Dimension Fusion Turbo at $3,122.03, where the original Jinzo alone is $675.83.
-- **Edison:** the middle Collector build is about $2,172. The cheapest is Ojama at $1,402.65, and the priciest is Fairy at $3,415.52.
+- **Goat:** the middle Collector build is about $1,595. The cheapest is Library FTK at $405.97, and the priciest is Bazoo Return at $2,885.46, where three original Solemn Judgment cost $250.59 each.
+- **Edison:** the middle Collector build is about $1,212. The cheapest is Frog OTK at $385.09, and the priciest is Jinzo OTK at $3,740.02, where three original Jinzo cost $676.66 each.
 
-On Budget, the same middle builds are about $152 for Goat and $82 for Edison. Every deck's three prices are in [Goat deck prices](/blog/goat-deck-cost/) and [Edison deck prices](/blog/edison-deck-cost/).
+On Budget, the middle Main Deck is about $62 for Goat and $66 for Edison. These totals leave out the Extra or Fusion Deck and the Side Deck, which you can add on Build & buy. Every deck's three prices are in [Goat deck prices](/blog/goat-deck-cost/) and [Edison deck prices](/blog/edison-deck-cost/).
 
 ## Two ways to build a collector deck without paying for all of it
 
@@ -43,7 +45,7 @@ Then send the list to TCGplayer and Optimize your cart, as in our guide to [buyi
 
 ## Sources
 
-- This site's card prices (built from TCGplayer's price data of December 11, 2026): every single-card price in this post.
+- This site's card prices (built from TCGplayer's price data of December 23, 2026): every single-card price in this post.
 - This site's set data (from YGOPRODeck's card database): each card's first set and its release year.
 - This site's Goat and Edison deck pages and Build & buy lists: every deck total, at the same date. The middle prices, the cheapest and priciest decks and the share of decks running each card are my own count over that data.
 - This site's Build & buy page: what each build buys, the print menu and the rarest-prints option.

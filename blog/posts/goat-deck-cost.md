@@ -1,12 +1,14 @@
 ---
 title: How Much Does a Goat Format Yu-Gi-Oh! Deck Cost in 2026?
 date: 2026-12-11
-description: The price of every Goat format Yu-Gi-Oh! deck on Learn Retro in three builds, Budget, Tournament and Collector, at TCGplayer prices of December 11, 2026.
+description: The price of every Goat format Yu-Gi-Oh! deck on Learn Retro, 53 Main Decks in Budget, Tournament and Collector builds, at TCGplayer prices.
 cards: goat/Black Luster Soldier - Envoy of the Beginning | goat/Thousand-Eyes Restrict | goat/Pot of Greed
+updated: 2026-12-24
 ---
-A Goat format deck can cost about $40 or more than $3,000. The deck matters, but the bigger choice is which printings you buy. Every one of the 53 Goat decks on Learn Retro shows its price three ways, and this post puts them all in one place, at TCGplayer prices **as of December 11, 2026**.
 
-Prices move every day. For today's price, open the deck's page or [Build & buy a Goat deck](/goat/buy/).
+A Goat format Main Deck costs between about $42 and $96 on a Budget build, but the same lists run to $2,885 with original prints. This post puts all 53 Goat decks on Learn Retro's Build & buy in one place, each priced three ways, at TCGplayer prices **as of December 23, 2026**.
+
+Prices move every day. For the latest price, open the deck's page or [Build & buy a Goat deck](/goat/buy/).
 
 ## The three builds
 
@@ -14,112 +16,112 @@ Prices move every day. For today's price, open the deck's page or [Build & buy a
 - **Tournament** is the flashiest modern print of every card, up to $10 a card, in Near Mint. A few cards have no print that cheap and cost more.
 - **Collector** is each card's print from the first set it came out in, priced as a 1st Edition copy when TCGplayer lists one.
 
-Every total counts the Main Deck and the Fusion Deck, not the Side Deck, and adds our estimate for shipping.
+Every total is the Main Deck, with our estimate for shipping. The Fusion Deck and Side Deck are add-ons, so you only pay for them if you need them.
+
+## What the Fusion Deck adds
+
+43 of our 53 Goat lists have a Fusion Deck, and the middle one adds about $38 at Budget prices. The other 10 have none to buy. The add-on leaves out any Fusion monster that costs over $20, such as Gatling Dragon at $29.73.
 
 ## The short answer
 
-Across all 53 decks, the middle Budget build costs about $152, the middle Tournament build about $382, and the middle Collector build about $1,939. Goat Control, our list from 7th place at the 2020 Goat Format World Championship, costs $152.77 on Budget, $422.68 on Tournament and $1,876.59 on Collector.
-
-## Why some Goat decks cost three times as much on Budget
-
-The Budget total in Goat counts the whole Fusion Deck. 42 of our 53 lists have one, and their middle Budget price is about $152. The 11 lists without a Fusion Deck sit between about $40 and $73.
-
-The Fusion Deck is where a lot of the Budget money goes. Goat Control's 15 Fusion monsters include Gatling Dragon at $29.92 and Reaper on the Nightmare at $21.16, its two priciest cards on Budget. If you already own some Fusion monsters, or want to start with only the ones your deck uses most, removing them from the list in Build & buy brings the Budget price down.
+Across all 53 decks, the middle Budget Main Deck costs about $62, the middle Tournament build about $208, and the middle Collector build about $1,595. Goat Control, our list from 7th place at the 2020 Goat Format World Championship, costs $68.36 on Budget, $226.86 on Tournament and $1,352.90 on Collector.
 
 ## Every Goat deck and what it costs
 
-All prices in US dollars, as of December 11, 2026. Tap a deck for its list and today's price.
+All prices in US dollars, as of December 23, 2026. Tap a deck for its list and the latest price.
 
 ### Tier A
 
 | Deck | Budget | Tournament | Collector |
 |---|---|---|---|
-| [Goat Control](/goat/decks/goat-control/) | $152.77 | $422.68 | $1,876.59 |
-| [Chaos Turbo](/goat/decks/chaos-turbo/) | $55.79 | $218.82 | $1,203.79 |
-| [Thunder Dragon Chaos Control](/goat/decks/thunder-dragon-chaos-control/) | $145.86 | $416.05 | $1,938.85 |
-| [Chaos Control](/goat/decks/chaos-control/) | $147.09 | $417.88 | $1,891.40 |
+| [Chaos Turbo](/buy/goat/chaos-turbo/) | $57.55 | $210.91 | $1,218.46 |
+| [Chaos Control](/buy/goat/chaos-control/) | $62.77 | $221.31 | $1,371.34 |
+| [Goat Control](/buy/goat/goat-control/) | $68.36 | $226.86 | $1,352.90 |
+| [Thunder Dragon Chaos Control](/buy/goat/thunder-dragon-chaos-control/) | $76.89 | $234.47 | $1,429.39 |
 
 ### Tier B
 
 | Deck | Budget | Tournament | Collector |
 |---|---|---|---|
-| [Burn](/goat/decks/burn/) | $51.63 | $157.81 | $741.44 |
-| [Lockdown Burn](/goat/decks/lockdown-burn/) | $55.37 | $208.25 | $1,865.37 |
-| [Empty Jar](/goat/decks/empty-jar/) | $42.63 | $160.34 | $521.35 |
-| [Reasoning Gate](/goat/decks/reasoning-gate/) | $72.47 | $233.37 | $1,889.24 |
+| [Empty Jar](/buy/goat/empty-jar/) | $43.88 | $159.03 | $546.13 |
+| [Burn](/buy/goat/burn/) | $53.06 | $150.53 | $740.47 |
+| [Lockdown Burn](/buy/goat/lockdown-burn/) | $57.15 | $201.80 | $1,877.24 |
+| [Reasoning Gate](/buy/goat/reasoning-gate/) | $75.71 | $216.15 | $1,895.02 |
 
 ### Tier C
 
 | Deck | Budget | Tournament | Collector |
 |---|---|---|---|
-| [Warrior](/goat/decks/warrior/) | $58.67 | $260.76 | $2,350.27 |
-| [Chaos Warrior](/goat/decks/chaos-warrior/) | $63.61 | $253.70 | $2,453.03 |
-| [Chaos Recruiter](/goat/decks/chaos-recruiter/) | $53.77 | $255.85 | $1,383.63 |
+| [Chaos Recruiter](/buy/goat/chaos-recruiter/) | $54.42 | $246.06 | $1,388.01 |
+| [Warrior](/buy/goat/warrior/) | $60.89 | $264.32 | $2,359.77 |
+| [Chaos Warrior](/buy/goat/chaos-warrior/) | $65.74 | $257.09 | $2,460.83 |
 
 ### Tier D
 
 | Deck | Budget | Tournament | Collector |
 |---|---|---|---|
-| [Zombie](/goat/decks/zombie/) | $45.65 | $186.21 | $1,156.17 |
+| [Zombie](/buy/goat/zombie/) | $47.05 | $183.36 | $1,159.53 |
 
 ### More tournament decks
 
 | Deck | Budget | Tournament | Collector |
 |---|---|---|---|
-| [Panda Burn](/goat/decks/panda-burn/) | $83.12 | $234.06 | $1,020.22 |
-| [Chaos Return](/goat/decks/chaos-return/) | $154.09 | $410.26 | $2,509.60 |
-| [Chaos Warrior Turbo](/goat/decks/chaos-warrior-turbo/) | $160.17 | $394.80 | $2,198.37 |
-| [Earth Beat](/goat/decks/earth-beat/) | $135.92 | $355.27 | $1,547.79 |
-| [Cat OTK](/goat/decks/cat-otk/) | $148.48 | $381.75 | $1,476.13 |
-| [Stein Gate Turbo](/goat/decks/stein-gate-turbo/) | $163.40 | $496.51 | $2,361.99 |
-| [Relinquished](/goat/decks/relinquished/) | $150.12 | $432.19 | $1,759.34 |
-| [Flip Control](/goat/decks/flip-control/) | $145.27 | $492.46 | $2,420.68 |
-| [Cat Burn](/goat/decks/cat-burn/) | $155.57 | $360.97 | $1,634.17 |
-| [Flip Warrior](/goat/decks/flip-warrior/) | $156.40 | $431.29 | $2,860.07 |
-| [Dimension Fusion Turbo](/goat/decks/dimension-fusion-turbo/) | $191.48 | $541.02 | $3,122.03 |
-| [Tiger Stun](/goat/decks/tiger-stun/) | $138.54 | $424.55 | $2,610.31 |
-| [Drain Burn](/goat/decks/drain-burn/) | $179.20 | $418.91 | $2,364.55 |
-| [Gearfried](/goat/decks/gearfried/) | $144.56 | $397.78 | $2,399.49 |
-| [Stein Monarch](/goat/decks/stein-monarch/) | $152.20 | $382.01 | $1,916.01 |
-| [Bazoo Return](/goat/decks/bazoo-return/) | $61.66 | $255.95 | $2,281.58 |
-| [Gravekeeper](/goat/decks/gravekeeper/) | $66.09 | $237.45 | $2,031.96 |
-| [Economics FTK](/goat/decks/economics-ftk/) | $152.14 | $607.87 | $1,429.69 |
-| [Mataza Rush](/goat/decks/mataza-rush/) | $148.55 | $383.77 | $2,350.85 |
-| [Tomato Monarch](/goat/decks/tomato-monarch/) | $161.12 | $423.70 | $2,023.12 |
-| [Stein OTK](/goat/decks/stein-otk/) | $158.69 | $378.94 | $2,448.78 |
-| [Library FTK](/goat/decks/library-ftk/) | $129.89 | $292.05 | $919.83 |
-| [Monarch](/goat/decks/monarch/) | $154.35 | $391.45 | $1,992.26 |
-| [Drain Beat](/goat/decks/drain-beat/) | $140.50 | $418.77 | $2,862.78 |
-| [Stall Burn](/goat/decks/stall-burn/) | $152.77 | $441.79 | $1,195.42 |
-| [Warrior Control](/goat/decks/warrior-control/) | $164.42 | $497.35 | $1,857.32 |
-| [Chaos Zombie](/goat/decks/chaos-zombie/) | $157.05 | $437.92 | $2,211.34 |
-| [Soul Control](/goat/decks/soul-control/) | $140.43 | $354.88 | $2,058.55 |
-| [Tomato Control](/goat/decks/tomato-control/) | $159.07 | $432.89 | $2,681.66 |
-| [Clown Control](/goat/decks/clown-control/) | $161.85 | $384.28 | $2,405.79 |
-| [Jar Burn](/goat/decks/jar-burn/) | $170.46 | $547.04 | $1,934.79 |
-| [Stein Horus](/goat/decks/stein-horus/) | $149.77 | $372.70 | $1,939.28 |
-| [Heavy Slump](/goat/decks/heavy-slump/) | $166.29 | $353.62 | $1,894.39 |
-| [Zombie Turbo](/goat/decks/zombie-turbo/) | $146.17 | $371.05 | $1,384.78 |
-| [Bazoo Burn](/goat/decks/bazoo-burn/) | $68.34 | $184.69 | $1,142.89 |
-| [Chaos Monarch](/goat/decks/chaos-monarch/) | $74.36 | $205.12 | $2,222.23 |
-| [Emissary Beat](/goat/decks/emissary-beat/) | $199.06 | $581.84 | $1,981.42 |
-| [Last Turn](/goat/decks/last-turn/) | $139.46 | $350.31 | $1,790.71 |
-| [Zorc Turbo](/goat/decks/zorc-turbo/) | $146.12 | $393.51 | $2,141.12 |
-| [Ben Kei OTK](/goat/decks/ben-kei-otk/) | $40.93 | $139.99 | $625.60 |
-| [Water Return](/goat/decks/water-return/) | $113.59 | $248.45 | $2,057.99 |
+| [Ben Kei OTK](/buy/goat/ben-kei-otk/) | $41.99 | $136.00 | $621.10 |
+| [Earth Beat](/buy/goat/earth-beat/) | $44.99 | $166.77 | $1,954.23 |
+| [Library FTK](/buy/goat/library-ftk/) | $46.48 | $106.13 | $405.97 |
+| [Drain Burn](/buy/goat/drain-burn/) | $50.12 | $257.04 | $1,945.58 |
+| [Zombie Turbo](/buy/goat/zombie-turbo/) | $52.09 | $177.32 | $870.93 |
+| [Jar Burn](/buy/goat/jar-burn/) | $52.61 | $163.37 | $795.85 |
+| [Tiger Stun](/buy/goat/tiger-stun/) | $54.90 | $240.63 | $2,092.24 |
+| [Drain Beat](/buy/goat/drain-beat/) | $55.63 | $248.25 | $2,295.08 |
+| [Soul Control](/buy/goat/soul-control/) | $55.82 | $164.90 | $1,558.11 |
+| [Stein Gate Turbo](/buy/goat/stein-gate-turbo/) | $55.98 | $192.11 | $1,896.93 |
+| [Mataza Rush](/buy/goat/mataza-rush/) | $56.00 | $189.66 | $1,840.87 |
+| [Stein Monarch](/buy/goat/stein-monarch/) | $56.86 | $186.55 | $1,397.24 |
+| [Last Turn](/buy/goat/last-turn/) | $57.63 | $167.78 | $1,359.90 |
+| [Stein Horus](/buy/goat/stein-horus/) | $57.73 | $196.12 | $1,572.29 |
+| [Stall Burn](/buy/goat/stall-burn/) | $58.58 | $162.72 | $500.90 |
+| [Gearfried](/buy/goat/gearfried/) | $59.29 | $208.50 | $1,933.55 |
+| [Chaos Zombie](/buy/goat/chaos-zombie/) | $59.47 | $236.92 | $1,755.50 |
+| [Flip Control](/buy/goat/flip-control/) | $61.25 | $299.53 | $1,911.81 |
+| [Warrior Control](/buy/goat/warrior-control/) | $61.45 | $291.40 | $2,189.81 |
+| [Chaos Return](/buy/goat/chaos-return/) | $61.83 | $221.83 | $2,086.45 |
+| [Bazoo Return](/buy/goat/bazoo-return/) | $63.49 | $265.13 | $2,885.46 |
+| [Cat OTK](/buy/goat/cat-otk/) | $64.27 | $190.01 | $1,247.40 |
+| [Gravekeeper](/buy/goat/gravekeeper/) | $64.38 | $229.81 | $1,955.62 |
+| [Flip Warrior](/buy/goat/flip-warrior/) | $64.41 | $248.09 | $2,401.08 |
+| [Zorc Turbo](/buy/goat/zorc-turbo/) | $64.56 | $201.64 | $1,689.40 |
+| [Bazoo Burn](/buy/goat/bazoo-burn/) | $66.75 | $170.57 | $1,064.93 |
+| [Stein OTK](/buy/goat/stein-otk/) | $67.79 | $197.02 | $2,047.04 |
+| [Clown Control](/buy/goat/clown-control/) | $68.02 | $183.93 | $1,892.22 |
+| [Relinquished](/buy/goat/relinquished/) | $68.15 | $239.85 | $1,228.65 |
+| [Economics FTK](/buy/goat/economics-ftk/) | $69.29 | $418.64 | $904.72 |
+| [Cat Burn](/buy/goat/cat-burn/) | $70.36 | $165.37 | $1,403.32 |
+| [Chaos Warrior Turbo](/buy/goat/chaos-warrior-turbo/) | $72.75 | $217.01 | $1,875.13 |
+| [Chaos Monarch](/buy/goat/chaos-monarch/) | $75.90 | $194.36 | $2,249.44 |
+| [Tomato Control](/buy/goat/tomato-control/) | $76.03 | $236.27 | $2,187.46 |
+| [Tomato Monarch](/buy/goat/tomato-monarch/) | $76.70 | $229.82 | $1,525.47 |
+| [Water Return](/buy/goat/water-return/) | $79.79 | $199.41 | $1,980.85 |
+| [Panda Burn](/buy/goat/panda-burn/) | $80.47 | $227.02 | $976.92 |
+| [Heavy Slump](/buy/goat/heavy-slump/) | $83.40 | $158.28 | $1,398.03 |
+| [Monarch](/buy/goat/monarch/) | $87.34 | $226.31 | $1,595.44 |
+| [Emissary Beat](/buy/goat/emissary-beat/) | $87.36 | $196.52 | $1,310.54 |
+| [Dimension Fusion Turbo](/buy/goat/dimension-fusion-turbo/) | $95.55 | $246.76 | $2,556.72 |
 
-## What makes Collector so expensive
+## Why a few totals stand out
 
-On Collector, a few original prints carry the bill. Dimension Fusion Turbo is the priciest list here at $3,122.03, and its original Jinzo alone is $675.83 ($0.21 on Budget). Black Luster Soldier - Envoy of the Beginning is $247.73 as an original and $0.36 as the cheapest copy. Our post on [1st Edition and reprints](/blog/collector-yugioh-deck-cost/) goes through more of these.
+- **Dimension Fusion Turbo on Budget ($95.55):** three Dimension Fusion at $10.44 each, the biggest cost in the priciest Budget list.
+- **Bazoo Return on Collector ($2,885.46):** three Solemn Judgment at $250.59 each as originals, against $1.00 for the cheapest copy.
+
+Our post on [1st Edition and reprints](/blog/collector-yugioh-deck-cost/) goes through more original prints.
 
 ## How to buy one
 
-Open any deck on [Build & buy](/goat/buy/), pick Budget, Tournament or Collector, and send the list to TCGplayer in one tap. If you already own some cards, remove them from the list first, or buy only what you're missing from the [card marketplace](/buy/cards/). Our guide to [buying on TCGplayer without overpaying](/blog/buy-retro-yugioh-deck-tcgplayer/) walks through the cart.
+Open any deck on [Build & buy](/goat/buy/), pick Budget, Tournament or Collector, add the Fusion Deck or Side Deck if you want them, and send the list to TCGplayer in one tap. If you already own some cards, remove them from the list first, or buy only what you're missing from the [card marketplace](/buy/cards/). Our guide to [buying on TCGplayer without overpaying](/blog/buy-retro-yugioh-deck-tcgplayer/) walks through the cart.
 
 *Build & buy sends your cart to TCGplayer through an affiliate link: Learn Retro may earn a commission on TCGplayer orders, at no extra cost to you.*
 
 ## Sources
 
-- This site's Goat deck pages and the "Every Goat deck and what it costs" list on Build & buy: every total in this post, at TCGplayer prices dated December 11, 2026. The middle prices and the Fusion Deck split are my own count over those totals.
-- This site's card prices (built from TCGplayer's price data of December 11, 2026): the single-card prices named above.
-- The Goat Control deck page: where the list comes from.
+- This site's Goat deck pages on Build & buy: every total in this post, at TCGplayer prices dated December 23, 2026. The middle prices are my own count over those totals.
+- This site's card prices (built from TCGplayer's price data of December 23, 2026): the single-card prices named above.

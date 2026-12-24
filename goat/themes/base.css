@@ -1362,3 +1362,19 @@ html #app.dkwide{padding-bottom:10px!important;margin-bottom:10px!important}
 .btiers .btier>.tbg::after{background:linear-gradient(180deg,rgba(255,250,240,.55) 0,rgba(255,250,240,.62) 120px,var(--surface,#fffaf0) 188px)}
 .btiers .btier em,.btiers .btier li{color:var(--ink)}
 @media(max-width:600px){.btiers .btier>.tbg::after{background:linear-gradient(90deg,rgba(255,250,240,.5) 0,rgba(255,250,240,.6) 90px,var(--surface,#fffaf0) 150px)}}
+
+/* Card pages: decks that play it, related cards, and the A to Z list (2026-12-24) */
+.cmore{margin-top:22px;border-top:1px solid var(--line);padding-top:4px}
+.cmore h2,.azh2{font-size:18px;margin:18px 0 10px}
+.cmchips,.azrow{display:flex;flex-wrap:wrap;gap:8px}
+.cmchips .chip,.azrow .chip{text-decoration:none;color:var(--ink)}
+.azrow .chip{min-width:40px;text-align:center;justify-content:center}
+.azrow .chip.on{color:var(--bg)}
+.cmnav{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:22px;font-weight:700}
+.cmnav a{display:inline-flex;align-items:center;min-height:44px}
+.cmnav>:last-child{justify-self:end;text-align:right}
+.azh{font-size:32px;margin-bottom:4px}
+.azlist{list-style:none;margin:18px 0 0;padding:0;columns:3;column-gap:24px}
+.azlist li{break-inside:avoid}
+.azlist a{display:flex;align-items:center;min-height:34px}
+@media(max-width:760px){.azlist{columns:1}.azlist a{min-height:44px;border-bottom:1px solid var(--line)}.azh{font-size:26px}.cmnav{grid-template-columns:1fr 1fr}.cmnav>:nth-child(2){grid-column:1/-1;grid-row:2;justify-self:center}}

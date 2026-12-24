@@ -1055,7 +1055,7 @@ function urlMaps(){
   return URLMAPS=M;
 }
 const PAGEKEYS=['home','course','flashcards','glossary','rules','simulator','cards','decks','builder','buy','opponents','staples','banlist','rulings','errata','duel'];
-function isRouteKey(k){return PAGEKEYS.includes(k)||/^(lesson|deck|tdeck|sdeck|opponents|rules|card)-./.test(k)}
+function isRouteKey(k){return PAGEKEYS.includes(k)||/^(lesson|deck|tdeck|sdeck|opponents|rules|card|cardlist)-./.test(k)}
 function keyToPath(k){
   const M=urlMaps();
   if(!k||k==='home')return BASE+'/';
@@ -1067,6 +1067,7 @@ function keyPath(k,M){
   // tournament decks live under /decks/tournament/, so the Starter lists keep their addresses (lessons link to them)
   if(k.startsWith('sdeck-')){const n=decodeURIComponent(k.slice(6));return `/decks/starter/${M.sdeck.get(n)||slugify(n)}/`}
   if(k.startsWith('tdeck-')){const n=decodeURIComponent(k.slice(6));return `/decks/tournament/${M.tdeck.get(n)||slugify(n)}/`}
+  if(k.startsWith('cardlist-'))return k==='cardlist-all'?'/cards/a-z/':`/cards/a-z/${k.slice(9)}/`;
   if(k.startsWith('card-'))return `/cards/${M.card.get(+k.slice(5))||k.slice(5)}/`;
   if(k.startsWith('opponents-'))return `/opponents/${k.slice(10)}/`;
   if(k.startsWith('rules-'))return `/rules/${k.slice(6)}/`;
@@ -1082,6 +1083,7 @@ function pathToKey(p){
   if(a==='decks'&&b==='starter'){const n=M.sdeckBack.get(seg[2]);return n?'sdeck-'+encodeURIComponent(n):'decks'}
   if(a==='decks'&&b==='tournament'){const n=M.tdeckBack.get(seg[2]);return n?'tdeck-'+encodeURIComponent(n):'decks'}
   if(a==='decks'){const n=M.deckBack.get(b);return n?'deck-'+encodeURIComponent(n):'decks'}
+  if(a==='cards'&&b==='a-z')return 'cardlist-'+(seg[2]||'all');
   if(a==='cards'){const id=M.cardBack.get(b)||(/^\d+$/.test(b)&&BYID.has(+b)?+b:null);return id?'card-'+id:'cards'}
   if(a==='opponents')return 'opponents-'+b;
   if(a==='rules')return 'rules-'+b;
@@ -1135,13 +1137,14 @@ const PAGEMETA={home:['Learn Edison Format: Yu-Gi-Oh! as It Was in April 2010','
 function pageMeta(h){
   const T=' | Learn Retro';
   if(h.startsWith('lesson-')){const l=ALL.find(x=>String(x.n)===h.slice(7));if(l)return setMeta(`${lessonLabel(l)}: ${l.title}${T}`,l.sub||PAGEMETA.course[1],h)}
+  if(h.startsWith('cardlist-')){const l=h.slice(9),R=azMap().get(l);return R?setMeta(`Edison Format Cards: ${azName(l)}${T}`,`All ${R.length} Edison format Yu-Gi-Oh! cards that start with ${azName(l)}, from ${R[0].n} to ${R[R.length-1].n}, with card text, banlist status and prices.`.slice(0,158),h):setMeta(`All Edison Format Cards, A to Z${T}`,`Every card legal in Edison format Yu-Gi-Oh! (April 2010), listed A to Z, with its card text, banlist status and TCGplayer price.`,h)}
   if(h.startsWith('card-')){const r=BYID.get(+h.slice(5));if(r){const ban=r.b?{F:'Forbidden',L:'Limited',S:'Semi-Limited'}[r.b]:'Unlimited';const tx=(r.ps||r.tx||'').replace(/[①②③④⑤ⓈⒸ©●]/g,'').replace(/\s+/g,' ').trim();
     const cp=COST()&&(COST().p[r.id]||[])[0];return setMeta(`${r.n}: Edison Format Text, Rulings${cp!=null?' and Price':''}${T}`.replace(', Rulings |',' and Rulings |'),`${r.n} in Edison format (April 2010): ${ban}.${cp!=null?` From ${money(cp)} on TCGplayer.`:''} ${tx}`.slice(0,155),h)}}
   if(h.startsWith('sdeck-')){const n=decodeURIComponent(h.slice(6));return setMeta(`${n} Starter Deck: Edison Format${T}`,`A simple 40-card ${n} deck for Edison format Yu-Gi-Oh! (April 2010), with how it plays: Main and Extra Deck.`,h)}
   if(h.startsWith('tdeck-')){const n=decodeURIComponent(h.slice(6));return setMeta(`${n} Deck List: Edison Format Tournament Deck${T}`,`The ${n} deck for Edison format Yu-Gi-Oh! (April 2010): its best tournament lists from TopDeck.gg, with Main, Extra and Side Deck.`,h)}
   if(h.startsWith('deck-')){const n=decodeURIComponent(h.slice(5));const dd=DECKS.find(x=>x.name===n),dc=dd&&deckCost(dd.main);return setMeta(`${n} Deck List${dc&&dc[0]!=null?' and Price':''}: Edison Format${T}`,`The ${n} deck list for Edison format Yu-Gi-Oh! (April 2010): Main, Extra and Side Deck.${dc&&dc[0]!=null?` Build it from ${money(dc[0])} with shipping.`:''}`,h)}
   if(h.startsWith('opponents-')){const d=(OPP.decks||[]).find(x=>x.id===h.slice(10));if(d)return setMeta(`How to Beat ${d.name} in Edison Format${T}`,`${d.name} at a glance: how to spot it, what it wants, its strengths and weaknesses, and how to beat it.`,h)}
-  if(h.startsWith('rules-')){const R=window.EDISON_RULES;const x=R&&R.sections.find(y=>y.id===h.slice(6));if(x)return setMeta(`${x.title}: Edison Format Rules${T}`,PAGEMETA.rules[1],h)}
+  if(h.startsWith('rules-')){const R=window.EDISON_RULES;const x=R&&R.sections.find(y=>y.id===h.slice(6));if(x)return setMeta(`${x.title}: Edison Format Rules${T}`,`${x.title}, in the rules for Edison format Yu-Gi-Oh! (April 2010). ${String(x.html||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').replace(/ ([,.;:)])/g,'$1').trim()}`.slice(0,155).replace(/\s+\S*$/,'')+'...',h)}
   const m=PAGEMETA[h]||PAGEMETA.home;setMeta(h==='home'?m[0]+T:m[0]+T,m[1],PAGEMETA[h]?h:'home');
 }
 // moving between deck pages (or back to Decks home) keeps the page where it is (Zack, 2026-12-03: "whatever you click, you just stay there")
@@ -1163,6 +1166,7 @@ function route(){
   else if(h.startsWith('sdeck-'))renderSDeck(decodeURIComponent(h.slice(6)));
   else if(h.startsWith('tdeck-'))renderTDeck(decodeURIComponent(h.slice(6)));
   else if(h.startsWith('deck-'))renderDeck(decodeURIComponent(h.slice(5)));
+  else if(h.startsWith('cardlist-'))renderCardList(h.slice(9));
   else if(h.startsWith('card-'))renderCardPage(h.slice(5));
   else if(h==='builder')renderBuilder();
   else if(h==='buy')renderBuy();
@@ -1589,8 +1593,51 @@ function showReal(rid,lessonCard){
 function renderCardPage(id){
   const r=BYID.get(+id);if(!r){renderSearch();return}
   const lc=Object.values(C).find(c=>c.rid===r.id&&c.kind!=='token');
-  app.innerHTML=`<div class="cardpage"><p class="crumbs"><a href="#cards">Card search</a> › ${esc(r.n)}</p>${cardViewHTML(r,lc||null,true)}</div>`;
+  app.innerHTML=`<div class="cardpage"><p class="crumbs"><a href="#cards">Card search</a> › ${esc(r.n)}</p>${cardViewHTML(r,lc||null,true)}${r.k==='token'?'':cardMoreHTML(r)}</div>`;
   wireCardView(r);
+}
+/* Under a card's page: the decks that play it, related cards and the cards before and after it, as plain links, so search
+   engines (and people) can reach every card page (website-dev, 2026-12-24, Zack: "make sure everything is configured and
+   optimized for google seo"; 4,660 card pages had no link to them). The A to Z list (/cards/a-z/<letter>/) lists them all. */
+const azLetter=n=>{const c=slugify(n)[0]||'';return /[a-z]/.test(c)?c:'num'};
+const azName=l=>l==='num'?'0 to 9':l.toUpperCase();
+let AZ=null;
+function azMap(){if(AZ)return AZ;const m=new Map([['num',[]],...'abcdefghijklmnopqrstuvwxyz'].map(x=>Array.isArray(x)?x:[x,[]]));
+  DB.filter(r=>r.k!=='token').sort((a,b)=>a.n.localeCompare(b.n)).forEach(r=>m.get(azLetter(r.n)).push(r));for(const [k,v] of [...m])if(!v.length)m.delete(k);return AZ=m}
+let CARDDECKS=null;
+function decksWith(id){
+  if(!CARDDECKS){CARDDECKS=new Map;const seen=new Set,add=(name,key,ids)=>{if(seen.has(name))return;seen.add(name);for(const i of new Set(ids)){if(!CARDDECKS.has(i))CARDDECKS.set(i,[]);CARDDECKS.get(i).push([name,key])}};
+    (typeof TDECKS!=='undefined'?TDECKS:[]).forEach(d=>add(d.name,'tdeck-'+encodeURIComponent(d.name),(d.versions||[]).flatMap(v=>[...(v.main||[]),...(v.extra||[]),...(v.side||[])])));
+    DECKS.forEach(d=>add(d.name,'deck-'+encodeURIComponent(d.name),[...d.main,...(d.extra||[]),...(d.side||[])]))}
+  return CARDDECKS.get(id)||[];
+}
+let NAMEWORDS=null;
+function relatedCards(r){
+  const all=DB.filter(x=>x.k!=='token'&&x.id!==r.id),out=new Map,put=x=>{if(x&&x.id!==r.id&&out.size<8)out.set(x.id,x)};
+  const tx=(r.ps||r.tx||''),q=new Set([...tx.matchAll(/"([^"]+)"/g)].map(m=>m[1]));
+  all.forEach(x=>{if(q.has(x.n))put(x)});
+  const me='"'+r.n+'"';all.forEach(x=>{if((x.ps||x.tx||'').includes(me))put(x)});
+  // same family: the words before " - ", or a first word that at least 3 card names share
+  if(!NAMEWORDS){NAMEWORDS=new Map;DB.forEach(x=>{const w=x.n.split(/[ ,]/)[0];NAMEWORDS.set(w,(NAMEWORDS.get(w)||0)+1)})}
+  const fam=r.n.includes(' - ')?r.n.split(' - ')[0]:r.n.split(/[ ,]/)[0],n=NAMEWORDS.get(r.n.split(/[ ,]/)[0]);
+  if(!/^(The|A|An|Dark|Big|Mystic|Magic|Black|White|Red|Blue|Great|Super|Card|Fire|Water|Light|Spirit|Dragon|King|Queen|Legendary|Mad|Of|Royal|Giant|Magical)$/.test(fam)&&(r.n.includes(' - ')||n>=3))all.forEach(x=>{if(x.n.startsWith(fam+' ')||x.n===fam)put(x)});
+  if(isMonR(r))all.filter(x=>isMonR(x)&&x.r===r.r&&x.a===r.a).sort((a,b)=>Math.abs((a.lv||0)-(r.lv||0))-Math.abs((b.lv||0)-(r.lv||0))||(b.r===r.r)-(a.r===r.r)||a.n.localeCompare(b.n)).forEach(put);
+  else{const L=all.filter(x=>x.k===r.k&&x.sub===r.sub).sort((a,b)=>a.n.localeCompare(b.n)),i=L.findIndex(x=>x.n.localeCompare(r.n)>0);[...L.slice(i<0?0:i),...L].forEach(put)}
+  return [...out.values()];
+}
+function cardMoreHTML(r){
+  const dk=decksWith(r.id),rel=relatedCards(r),L=azLetter(r.n),row=azMap().get(L)||[],all=[...azMap().values()].flat(),i=all.findIndex(x=>x.id===r.id),pv=all[i-1],nx=all[i+1];
+  const link=(k,t)=>`<a class="chip" href="#${k}">${esc(t)}</a>`;
+  return `<section class="cmore">
+    ${dk.length?`<h2>Edison decks that play ${esc(r.n)}</h2><div class="cmchips">${dk.slice(0,8).map(([n,k])=>link(k,n)).join('')}${dk.length>8?`<a class="chip" href="#decks">See all decks</a>`:''}</div>`:''}
+    <h2>Related cards</h2><div class="cmchips">${rel.map(x=>link('card-'+x.id,x.n)).join('')}</div>
+    <nav class="cmnav" aria-label="More cards">${pv?`<a href="#card-${pv.id}">&larr; ${esc(pv.n)}</a>`:'<span></span>'}<a href="#cardlist-${L}">All cards: ${azName(L)}</a>${nx?`<a href="#card-${nx.id}">${esc(nx.n)} &rarr;</a>`:'<span></span>'}</nav></section>`;
+}
+const azRow=on=>`<nav class="azrow" aria-label="Cards A to Z">${[...azMap().keys()].map(l=>`<a class="chip ${l===on?'on':''}" href="#cardlist-${l}" ${l===on?'aria-current="page"':''}>${l==='num'?'0-9':l.toUpperCase()}</a>`).join('')}</nav>`;
+function renderCardList(l){
+  const m=azMap(),row=m.get(l);
+  if(!row){app.innerHTML=`<div class="cardpage"><p class="crumbs"><a href="#cards">Card search</a> › A to Z</p><h1 class="azh">All Edison format cards, A to Z</h1><p class="note">All ${[...m.values()].flat().length.toLocaleString()} Edison-legal cards. Pick a letter.</p>${azRow()}</div>`;return}
+  app.innerHTML=`<div class="cardpage"><p class="crumbs"><a href="#cards">Card search</a> › <a href="#cardlist-all">A to Z</a> › ${azName(l)}</p><h1 class="azh">Edison format cards: ${azName(l)}</h1><p class="note">${row.length} Edison-legal ${row.length===1?'card':'cards'}. Tap one for its text, banlist status and price.</p>${azRow(l)}<ul class="azlist">${row.map(r=>`<li><a href="#card-${r.id}">${esc(r.n)}</a></li>`).join('')}</ul></div>`;
 }
 function showCard(id,cd){
   cd=cd||C[id];if(!cd)return;
@@ -1673,7 +1720,7 @@ function renderSearch(){
   if(!DB.length){app.innerHTML=noData();return}
   app.innerHTML=`<h1 style="font-size:32px;margin-bottom:4px">Card Search</h1>
   <p class="note" style="margin:0">All ${DB.length.toLocaleString()} Edison-legal cards. Tap a card for its Edison text, rulings and art.</p>
-  ${filterForm(SS,false)}<div class="pager" id="pgtop"></div><div class="cthumbs" id="res"></div><div class="pager" id="pgbot"></div>${srcNote()}`;
+  ${filterForm(SS,false)}<div class="pager" id="pgtop"></div><div class="cthumbs" id="res"></div><div class="pager" id="pgbot"></div><h2 class="azh2">All cards, A to Z</h2>${azRow()}${srcNote()}`;
   bindFilters(app,SS,()=>{PAGE=1;store.set('search',SS);drawRes()});
   drawRes();
 }
