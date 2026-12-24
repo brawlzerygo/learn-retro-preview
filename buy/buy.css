@@ -348,4 +348,9 @@ main.mz:has(#mkt),#app.mz:has(#mkt){max-width:none;padding:18px 18px 60px;margin
 /* More retro formats: four smaller tiles under the three doors (2026-12-24) */
 .mz .nfsec{margin-top:26px}.mz .nfsec .bh{margin:0 0 12px}.mz .doors.nf{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1100px){.mz .doors.nf{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.mz .doors.nf{grid-template-columns:1fr}}
+.mz .doors.nf .btn{padding-left:8px;padding-right:8px;text-align:center}
 @media(min-width:1101px){.mz .doors.nf .fan{transform:scale(.68);height:170px;margin-top:10px}}
+.mz .spn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.mz .nfst{margin-top:22px}.mz .nfst .note a{color:var(--ink);font-weight:600}
+/* The four formats' builder: a card's pop-up */
+.bcard{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:start}.bcard img{width:100%;border-radius:7px}.bcard h3{margin:0 34px 4px 0}.bcard .bck{margin:0 0 8px;font:700 11px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.bcard .bct{margin:0 0 12px;font-size:14.5px;line-height:1.5}
+@media(max-width:560px){.bcard{grid-template-columns:1fr}.bcard img{width:170px;justify-self:center}}

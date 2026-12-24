@@ -31,7 +31,10 @@
   var CONDS = [['nm', 'Near Mint'], ['lp', 'Lightly Played'], ['mp', 'Moderately Played'], ['any', 'Any condition']];
   // Sort and format defaults (Zack, 2026-12-08: format dropdown with All as default; sort defaults to Most played)
   var SORTS = [['played', 'Most played'], ['name', 'Name: A to Z'], ['plo', 'Price: low to high'], ['phi', 'Price: high to low'], ['rise', 'Price went up'], ['drop', 'Price went down']];
-  var FMTS = [['all', 'All formats'], ['goat', 'Goat'], ['edison', 'Edison']];
+  // Perfect Circle, Tengu, REDU and HAT join when market-more.js is on the page (2026-12-24)
+  var FN = { goat: 'Goat', pc: 'Perfect Circle', edison: 'Edison', tengu: 'Tengu', redu: 'REDU', hat: 'HAT' }, FC = { e: 'edison', g: 'goat', p: 'pc', t: 'tengu', r: 'redu', h: 'hat' };
+  var FKEYS = Object.keys(FN).filter(function (f) { return M[f]; }), MORE = FKEYS.length > 2, OWN = function (f) { return f === 'edison' || f === 'goat'; };
+  var FMTS = [['all', 'All formats']].concat(FKEYS.map(function (f) { return [f, FN[f]]; }));
   // Cards a page (Zack, 2026-12-08: pages instead of Show more): about 48, rounded to whole rows of the grid so a page's
   // last row is always full ("fill the last row"); fit() measures the columns after each render and on resize
   var PAGE = 48;
@@ -56,34 +59,35 @@
   // Shared cart (Zack, 2026-12-08: "share my cart sure"): ?cart=e73580471x2,g44095762x1 rebuilds a cart; it replaces this
   // browser's cart, the address is cleaned, and a line says where it came from
   (function () { var m = /[?&]cart=([^&#]+)/.exec(location.search); if (!m) return;
-    var its = decodeURIComponent(m[1]).split(',').map(function (t) { var x = /^([eg])(\d+)x(\d)$/.exec(t); return x ? { f: x[1] === 'e' ? 'edison' : 'goat', i: +x[2], q: +x[3] } : null; }).filter(function (x) { return x && x.q > 0; });
+    var its = decodeURIComponent(m[1]).split(',').map(function (t) { var x = /^([egptrh])(\d+)x(\d)$/.exec(t); return x && M[FC[x[1]]] ? { f: FC[x[1]], i: +x[2], q: +x[3] } : null; }).filter(function (x) { return x && x.q > 0; });
     if (its.length) { S.items = its; S.shared = true; save(); }
     try { history.replaceState(null, '', location.pathname); } catch (e) {} })();
-  var shareUrl = function () { return location.origin + '/buy/cards/?cart=' + S.items.map(function (x) { return (x.f === 'edison' ? 'e' : 'g') + x.i + 'x' + x.q; }).join(','); };
+  // ?fmt=tengu opens on one format (the links from each format's own page)
+  (function () { var m = /[?&]fmt=([a-z]+)/.exec(location.search); if (m && M[m[1]]) { S.fmt = m[1]; try { history.replaceState(null, '', location.pathname); } catch (e) {} } })();
+  var shareUrl = function () { return location.origin + '/buy/cards/?cart=' + S.items.map(function (x) { return x.f.charAt(0) + x.i + 'x' + x.q; }).join(','); };
   // Card text for the preview, one file per format, loaded the first time a card is opened
   var TX = {};
   var text = function (f, id) { if (!TX[f]) { TX[f] = fetch('/buy/cards/text-' + f + '.json?v=' + M.date).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (j) { TX[f] = j; render(); }); return null; } return TX[f].then ? null : (TX[f][id] || ['', '']); };
-  var BY = { edison: {}, goat: {} };
-  ['edison', 'goat'].forEach(function (f) { M[f].cards.forEach(function (c) { c.f = f; BY[f][c.i] = c; }); });
-  var ALL = M.edison.cards.map(function (c) { var g = BY.goat[c.i]; return g && g.s > c.s ? Object.assign({}, c, { s: g.s }) : c; })
-    .concat(M.goat.cards.filter(function (c) { return !BY.edison[c.i]; }));
+  var BY = {}, PR = {};
+  FKEYS.forEach(function (f) { BY[f] = {}; PR[f] = {}; M[f].cards.forEach(function (c) { c.f = f; BY[f][c.i] = c; }); });
+  // All formats: each card once, with its highest deck share (Edison's copy first, then Goat's, then the newer formats')
+  var ALL = (function () { var m = new Map(); ['edison', 'goat', 'hat', 'redu', 'tengu', 'pc'].forEach(function (f) { if (M[f]) M[f].cards.forEach(function (c) { var o = m.get(c.i); if (!o) m.set(c.i, c); else if (c.s > o.s) m.set(c.i, Object.assign({}, o, { s: c.s })); }); }); return Array.from(m.values()); })();
   var cardsOf = function () { return S.fmt === 'all' ? ALL : M[S.fmt].cards; };
-  var fmtName = function (f) { return f === 'all' ? 'Goat and Edison' : f === 'edison' ? 'Edison' : 'Goat'; };
+  var fmtName = function (f) { return f === 'all' ? (MORE ? 'retro' : 'Goat and Edison') : FN[f]; };
   var ti = function () { return TIERS.findIndex(function (t) { return t.id === S.tier; }); };
   var cond = function () { return S.cond || TIERS[ti()].cond; };
   var condName = function () { var c = cond(); return c === 'lp' && !S.cond ? 'Lightly or Moderately Played' : CONDS.find(function (x) { return x[0] === c; })[1]; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var money = function (n) { return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
   var fmtDate = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
-  var img = function (f, id) { return '/' + f + '/img/' + id + '.webp'; };
+  var img = function (f, id) { return OWN(f) ? '/' + f + '/img/' + id + '.webp' : 'https://play.learnretro.com/img/' + (M[f].scans[id] || id) + '.webp'; };
   // Same as prPrice in js/app.js and build/build_market.mjs (keep in step)
   var prPrice = function (pr, tier) { var m = [pr[4], pr[5]].filter(function (x) { return x != null; }); var best = m.length ? Math.min.apply(null, m) : pr[6];
     if (tier === 'all') { var xs = [pr[4], pr[5], pr[6]].filter(function (x) { return x != null; }); return xs.length ? Math.min.apply(null, xs) : null; }
     return tier === 'budget' ? (pr[6] != null && best != null ? (pr[6] + best) / 2 : (pr[6] != null ? pr[6] : best)) : tier === 'collector' ? (pr[5] != null ? pr[5] : pr[4] != null ? pr[4] : pr[6]) : (best != null && pr[6] != null ? Math.max(best, pr[6]) : best != null ? best : pr[6]); };
   // Every print of a card, loaded per 64th of the card list when its menu opens (data/prints/<id % 64>.json, as Build & buy)
-  var PR = { edison: {}, goat: {} };
   var prints = function (f, id) { var b = PR[f][id % 64]; return b && b.then ? null : b ? (b[id] || []) : null; };
-  var need = function (f, id) { var k = id % 64; if (PR[f][k]) return; PR[f][k] = fetch('/' + f + '/data/prints/' + k + '.json?v=6').then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (j) { PR[f][k] = j; render(); }); };
+  var need = function (f, id) { var k = id % 64; if (PR[f][k]) return; PR[f][k] = fetch((OWN(f) ? '/' + f : '/buy') + '/data/prints/' + k + '.json?v=' + (OWN(f) ? 6 : M.date)).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (j) { PR[f][k] = j; render(); }); };
   // The print a card goes in as: one the buyer picked, else the build's default
   var pk = function (f, id) { return S.pick[f + ':' + id]; };
   var price = function (f, c, row) { var k = ti(); if (row) return prPrice(row, S.tier); return k === 1 ? c.t[CAPS.indexOf(S.cap)][0] : c.p[k]; };
@@ -104,7 +108,7 @@
     return tcgOut('https://www.tcgplayer.com/massentry?productline=YuGiOh&c=' + Array.from(m).map(function (e) { return encodeURIComponent(e[1] + ' ' + e[0]); }).join('||'));
   }
   var searching = function () { return S.q.trim().length >= 2; };
-  var DECKS = ['goat', 'edison'].reduce(function (a, f) { return a.concat(M[f].dl.map(function (d) { return { f: f, n: d.n, t: d.t, c: d.c }; })); }, []);
+  var DECKS = FKEYS.reduce(function (a, f) { return a.concat(M[f].dl.map(function (d) { return { f: f, n: d.n, t: d.t, c: d.c }; })); }, []);
   var deckOf = function () { return S.deck && DECKS.find(function (d) { return d.f + ':' + d.n === S.deck; }); };
   function base() {
     var q = S.q.trim().toLowerCase(), dk = deckOf();
@@ -162,7 +166,7 @@
       var row = pk(c.f, c.i), p = price(c.f, c, row), t = text(c.f, c.i), on = inCart(c.f, c.i);
       return '<div class="mvov" role="dialog" aria-modal="true" aria-label="' + esc(c.n) + '"><div class="mvbox"><button type="button" class="mvx" id="mvx" aria-label="Close">&times;</button>'
         + '<img src="' + img(c.f, c.i) + '" alt="' + esc(c.n) + '">'
-        + '<div class="mvtx"><small>' + (c.f === 'edison' ? 'EDISON' : 'GOAT') + ' · IN ' + c.s + '% OF DECKS</small><h2>' + esc(c.n) + '</h2>'
+        + '<div class="mvtx"><small>' + FN[c.f].toUpperCase() + ' · IN ' + c.s + '% OF DECKS</small><h2>' + esc(c.n) + '</h2>'
         + (t ? '<p class="mvk">' + esc(t[1]) + '</p><p class="mvd">' + esc(t[0]).replace(/\n/g, '<br>') + '</p>' : '<p class="note">Loading card text…</p>')
         + '<div class="mvp"><span>' + esc(label(c, row)) + ' · ' + esc(condName()) + '</span><b>' + chg(c) + (p == null ? '–' : money(p)) + '</b></div>'
         + stepper(c, on) + '</div></div></div>';
@@ -177,7 +181,7 @@
     };
     var cl = function (o) {
       var p = price(o.x.f, o.c, o.x.pr);
-      return '<div class="cl"><span class="cn">' + esc(o.c.n) + '<small>' + (o.x.f === 'edison' ? 'EDISON' : 'GOAT') + ' · ' + esc(label(o.c, o.x.pr)) + '</small></span>'
+      return '<div class="cl"><span class="cn">' + esc(o.c.n) + '<small>' + FN[o.x.f].toUpperCase() + ' · ' + esc(label(o.c, o.x.pr)) + '</small></span>'
         + '<span class="qty"><button type="button" data-minus="' + o.x.f + ':' + o.c.i + '" aria-label="One fewer">&minus;</button><b>' + o.x.q + '</b><button type="button" data-plus="' + o.x.f + ':' + o.c.i + '" aria-label="One more">+</button></span>'
         + '<span class="p">' + (p == null ? '–' : money(p * o.x.q)) + '</span></div>';
     };
@@ -210,10 +214,10 @@
       var mf = side.replace(/^<aside[^>]*>/, '').replace(/<\/aside>$/, '').split('<div class="mf');
       var sec = function (n) { return '<div class="mf' + mf[n]; };
       var deckMenu = function () {
-        var q = S.dq.trim().toLowerCase(), fs = S.fmt === 'all' ? ['goat', 'edison'] : [S.fmt];
+        var q = S.dq.trim().toLowerCase(), fs = S.fmt === 'all' ? FKEYS : [S.fmt];
         return '<div class="mdeck"><input type="search" id="mdq" placeholder="Find a deck" autocomplete="off" value="' + esc(S.dq) + '">'
           + '<div class="mdl"><button type="button" class="mrad' + (S.deck ? '' : ' on') + '" data-deck=""><i></i>Any deck</button>'
-          + fs.map(function (f) { var ds = DECKS.filter(function (d) { return d.f === f && (!q || d.n.toLowerCase().indexOf(q) > -1); }); return ds.length ? '<p class="mdh">' + (f === 'edison' ? 'Edison' : 'Goat') + ' decks</p>' + ds.map(function (d) { var id = d.f + ':' + d.n, on = S.deck === id; return '<button type="button" class="mrad' + (on ? ' on' : '') + '" data-deck="' + esc(id) + '"><i></i>' + esc(d.n) + '<small>' + esc(d.t) + '</small></button>'; }).join('') : ''; }).join('') + '</div></div>';
+          + fs.map(function (f) { var ds = DECKS.filter(function (d) { return d.f === f && (!q || d.n.toLowerCase().indexOf(q) > -1); }); return ds.length ? '<p class="mdh">' + FN[f] + ' decks</p>' + ds.map(function (d) { var id = d.f + ':' + d.n, on = S.deck === id; return '<button type="button" class="mrad' + (on ? ' on' : '') + '" data-deck="' + esc(id) + '"><i></i>' + esc(d.n) + '<small>' + esc(d.t) + '</small></button>'; }).join('') : ''; }).join('') + '</div></div>';
       };
       var opts = function (list, cur, attr) { return '<div class="mf mchips">' + list.map(function (x) { var on = x[0] === cur; return '<button type="button" class="mrad' + (on ? ' on' : '') + '" ' + attr + '="' + x[0] + '" aria-pressed="' + on + '"><i></i>' + x[1] + '</button>'; }).join('') + '</div>'; };
       var barH = '<div class="mbar"><div class="mbrow"><div class="mbf">'
@@ -228,7 +232,7 @@
         + pop('cart', '<span class="mbcart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Cart <b>' + tot.n + '</b>' + (tot.n ? ' · ' + money(tot.t + tot.ship) : '') + '</span>', tot.n, '<div class="bpanel buysum mcart">' + cartIn + '</div>', true)
         + '</div></div>';
       var dk = deckOf();
-      var head2 = dk ? list.length + ' cards in ' + dk.n + ' (' + (dk.f === 'edison' ? 'Edison' : 'Goat') + ')' : searching() ? list.length + ' matching ' + fname + ' cards' : list.length + ' ' + fname + (S.staples ? ' staples' : ' cards') + (pages > 1 ? ' · page ' + (S.pg + 1) + ' of ' + pages : '');
+      var head2 = dk ? list.length + ' cards in ' + dk.n + ' (' + FN[dk.f] + ')' : searching() ? list.length + ' matching ' + fname + ' cards' : list.length + ' ' + fname + (S.staples ? ' staples' : ' cards') + (pages > 1 ? ' · page ' + (S.pg + 1) + ' of ' + pages : '');
       host.innerHTML = '<div class="mkt mkbar">' + barH
         + (S.shared ? '<p class="mshared">This cart came from a shared link. <button type="button" class="linkish" id="mshok">OK</button></p>' : '') + '<div class="mrow2"><p class="mcount">' + esc(head2) + '<span class="mbdate" title="TCGplayer prices, refreshed every day">Prices updated ' + fmtDate(M.date).replace(/, \d{4}$/, '') + '</span>' + (S.kinds.length || S.rar.length || S.staples || S.deck ? ' <button type="button" class="linkish mbclr" id="mreset">Clear filters</button>' : '') + '</p><input type="search" id="mq" placeholder="Search a card name" autocomplete="off" value="' + esc(S.q) + '">' + (dk ? '<button type="button" class="btn primary mdeckadd" id="mdeckadd">+ Add the whole deck</button>' : '') + '</div>'
         + '<section class="mgrid">' + (list.length ? '<div class="mcards">' + list.slice(S.pg * PAGE, S.pg * PAGE + PAGE).map(tile).join('') + '</div>' + pager(pages) : '<p class="note">No ' + fname + ' card matches. Try clearing a filter.</p>') + '</section></div>' + viewer();
