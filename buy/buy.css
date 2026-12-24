@@ -354,3 +354,17 @@ main.mz:has(#mkt),#app.mz:has(#mkt){max-width:none;padding:18px 18px 60px;margin
 /* The four formats' builder: a card's pop-up */
 .bcard{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:start}.bcard img{width:100%;border-radius:7px}.bcard h3{margin:0 34px 4px 0}.bcard .bck{margin:0 0 8px;font:700 11px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.bcard .bct{margin:0 0 12px;font-size:14.5px;line-height:1.5}
 @media(max-width:560px){.bcard{grid-template-columns:1fr}.bcard img{width:170px;justify-self:center}}
+/* Tiles, 2026-12-24 (Zack: "the text kind of clashes with the background here"): the art stops under the cards, text sits on plain cream */
+.mz .doors.rd .door .tbg::after{background:linear-gradient(180deg,rgba(255,250,240,.12) 0,rgba(255,250,240,.3) 120px,rgb(255,250,240) 196px);height:100%}
+.mz .doors.rd.nf .door .tbg::after{background:linear-gradient(180deg,rgba(255,250,240,.12) 0,rgba(255,250,240,.3) 110px,rgb(255,250,240) 178px)}
+.mz .doors.rd .door .tbg::before{height:230px}
+.mz .doors.rd .door .bp em,.mz .doors.rd .door li{color:var(--ink)}
+/* FAQs in columns of three (Zack, 2026-12-24): topics side by side, one answer open at a time; on phones a topic folds away */
+.mz .fq3 .fqg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px;align-items:start}
+.mz .fq3 .fqt>summary{font:700 12px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#b3390a;min-height:0;padding-bottom:6px;cursor:default}.mz .fq3 .fqt>summary i{display:none}
+.mz .fq3 .fqq{border-top:1px solid var(--line);padding:7px 0}.mz .fq3 .fqq summary{font-size:14.5px;line-height:1.35;align-items:flex-start;min-height:0;padding:3px 0}.mz .fq3 .fqq summary i{margin-top:3px;width:8px;height:8px}
+.mz .fq3 .fqq p{font-size:14.5px;margin:6px 0 4px}
+@media(max-width:860px){.mz .fq3 .fqg{grid-template-columns:1fr;gap:0}.mz .fq3 .fqt{border-top:1px solid var(--line)}.mz .fq3 .fqt:first-child{border-top:0}
+ .mz .fq3 .fqt>summary{min-height:48px;padding:0;cursor:pointer;font-size:13px}.mz .fq3 .fqt>summary i{display:block}.mz .fq3 .fqt:not([open])>summary i{transform:rotate(45deg)}
+ .mz .fq3 .fqq summary{min-height:44px;align-items:center;font-size:15px}.mz .fq3 .fqq summary i{margin-top:0}}
+.mz .fq3 .fqq:not([open])>summary i{transform:rotate(45deg)}.mz .fq3 .nw{white-space:nowrap}

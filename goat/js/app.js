@@ -1609,7 +1609,14 @@ const bkey=it=>it.z+it.id,bfind=k=>BUY.items.find(x=>bkey(x)===k);
 const buyOff=(x,s,all)=>{const ok=a=>(a||[]).filter(id=>BYID.has(+id)).map(Number);return {x:ok(x),s:ok(s),xin:!!all,sin:!!all}};
 function buyLoad(d,from,src){BUY.items=[];for(const id of d.main)buyAdd(id);BUY.off=buyOff(d.extra,d.side);BUY.fullx=false;BUY.from=from;BUY.src=src||(from?'d:'+from:'');BUY.edited=false;BUY.max=null;BUY.picked=false;BUY.imp=null;buysave()}
 // The Extra Deck cards the add-on buys at a build: Edison's Budget takes the staples (all of them when a deck runs none)
-const extraBuys=(ids,tier)=>{if(!BUDGETX||tier!=='budget')return ids;const a=ids.filter(id=>BUDGETX.has((BYID.get(id)||{}).n));return a.length?a:ids};
+// Budget add-ons leave out any card over BUDMAX (Zack, 2026-12-24: "in the budget builds, even in like extra deck and stuff, we
+// shouldn't include cards over a certain price... Air Neos"). Main Decks stay whole, a deck needs its 40. Keep in step with build_market.mjs.
+const BUDMAX=20,budP=id=>{const c=COST(),p=c&&c.p[id];return p?p[0]:buyPrice(id,'budget')},budDear=id=>(budP(id)||0)>BUDMAX,isStap=id=>!!BUDGETX&&BUDGETX.has((BYID.get(id)||{}).n);
+const stapOnly=ids=>!!BUDGETX&&ids.some(isStap);
+const extraWant=(ids,tier)=>tier==='budget'&&stapOnly(ids)?ids.filter(isStap):ids;
+const extraBuys=(ids,tier)=>tier==='budget'?extraWant(ids,tier).filter(id=>!budDear(id)):ids;
+const sideBuys=(ids,tier)=>tier==='budget'?ids.filter(id=>!budDear(id)):ids;
+const dearList=ids=>[...new Set(ids.filter(budDear))].map(id=>`${esc(BYID.get(id).n)} (${money(budP(id))})`).join(', ');
 // Import a deck (Zack, 2026-12-11: "is it possible to allow someone to import a deck file to their cart?"; TCGplayer has no
 // deck-file import, its Mass Entry only takes typed names). Reads a .ydk file (YGOPro, EDOPro, DuelingBook and our game:
 // passcodes under #main, #extra, !side), a ydke:// code, or a plain list ("3 Pot of Greed", "Pot of Greed x3", "Side Deck"
@@ -1660,7 +1667,11 @@ const buyItems=()=>BUY.items.map(it=>({it,r:BYID.get(it.id)})).filter(x=>x.r).so
 // staples... tournament can have the full extra deck"); "Include the full Extra Deck" turns the rest back on.
 // Goat's Extra Deck is cheap and most of it is in every deck, so Goat's Budget keeps the full Extra Deck (null = no staples-only rule)
 const BUDGETX=null;
-const buySkip=(it,r,tier)=>!!BUDGETX&&tier==='budget'&&!BUY.fullx&&it.z!=='s'&&isExtraR(r)&&!BUDGETX.has(r.n);
+// Skipped on the Budget build: Extra Deck cards past the staples (Edison, unless the deck runs none) and add-on cards over BUDMAX.
+// A card someone adds by hand, imports or picks a print for is never priced out. "Include" (BUY.fullx) turns both rules off.
+const buySkip=(it,r,tier)=>{if(tier!=='budget'||BUY.fullx)return false;const o=BUY.off,x=it.z!=='s'&&isExtraR(r);
+  if(x&&BUDGETX&&!isStap(r.id)&&!(o&&o.xin&&o.x.length&&!stapOnly(o.x)))return true;
+  return !!(o&&o.lim)&&!it.pr&&(x?o.x:it.z==='s'?o.s:[]).includes(r.id)&&budDear(r.id)};
 const buyActive=(tier=BUY.tier)=>buyItems().filter(({it,r})=>!buySkip(it,r,tier));
 // Cards TCGplayer doesn't sell (no listing we can match, 2026-12-02: Muko, Teva...) stay off the cart: one line it can't
 // find stops the whole Add to Cart.
@@ -1687,8 +1698,8 @@ const addCost=ids=>ids.reduce((v,id)=>v+((COST().p[id]||[])[0]||0),0);
 const pbxDate=()=>fmtDate(COST().date);
 function deckCostBox(o){window.__pbxDeck=o;const c=deckCost(o.main||[]);if(!c||c[0]==null){loadCost();return `<div class="pbx" id="pbx" data-kind="deck" data-k="${esc(curKey())}" hidden></div>`}
   const row=(n,v,w,sub)=>v==null?'':`<div class="pbr"><span>${n}</span><b>${w} ${money(v)}</b><small>${sub}</small></div>`;
-  const add=(n,ids)=>{const v=addCost(ids);return v?`<div class="pbr pbadd"><span>${n}</span><b>+${money(v)}</b><small>Optional, ${ids.length} ${ids.length===1?'card':'cards'} at Budget prices</small></div>`:''};
-  return `<div class="pbx" id="pbx" data-kind="deck" data-k="${esc(curKey())}"><h4>What this deck costs<span>${pbxDate()}</span></h4>${row('Budget',c[0],'from','The Main Deck, cheapest copies, with shipping')}${row('Tournament',c[1],'about','Near Mint modern prints')}${row('Collector',c[2],'about',"Each card's first print")}${add('Extra Deck',extraBuys(o.extra||[],'budget'))}${add('Side Deck',o.side||[])}<a class="btn small primary" id="pbxbuy" href="${keyToPath('buy')}">Build &amp; buy this deck</a></div>`}
+  const add=(n,ids,want)=>{const v=addCost(ids),left=dearList(want);return v?`<div class="pbr pbadd"><span>${n}</span><b>+${money(v)}</b><small>Optional, ${ids.length} ${ids.length===1?'card':'cards'} at Budget prices${left?`. Leaves out cards over $${BUDMAX}: ${left}`:''}</small></div>`:''};
+  return `<div class="pbx" id="pbx" data-kind="deck" data-k="${esc(curKey())}"><h4>What this deck costs<span>${pbxDate()}</span></h4>${row('Budget',c[0],'from','The Main Deck, cheapest copies, with shipping')}${row('Tournament',c[1],'about','Near Mint modern prints')}${row('Collector',c[2],'about',"Each card's first print")}${add('Extra Deck',extraBuys(o.extra||[],'budget'),extraWant(o.extra||[],'budget'))}${add('Side Deck',sideBuys(o.side||[],'budget'),o.side||[])}<a class="btn small primary" id="pbxbuy" href="${keyToPath('buy')}">Build &amp; buy this deck</a></div>`}
 function cardCostBox(id){const C=COST();if(!C){loadCost();return `<div class="pbx" id="pbx" data-kind="card" data-id="${id}" data-k="${esc(curKey())}" hidden></div>`}const p=C.p[id];if(!p||p[0]==null)return '';
   const row=(n,v,sub)=>v==null?'':`<div class="pbr"><span>${n}</span><b>${money(v)}</b>${sub?`<small>${sub}</small>`:''}</div>`;
   return `<div class="pbx pbxc" id="pbx" data-kind="card" data-id="${id}" data-k="${esc(curKey())}"><h4>Price on TCGplayer<span>${pbxDate()}</span></h4>${row('Cheapest copy',p[0],'Lightly or Moderately Played')}${row('Near Mint modern print',p[1])}${row('First print',p[2])}</div>`}
@@ -1816,13 +1827,14 @@ function renderBuy(){
     <span class="bpr bprd">${pt}</span><button type="button" class="bx" data-bdel="${bkey(it)}" aria-label="Remove ${esc(r.n)}">×</button></div>`};
   app.innerHTML=`<div class="buy bhastitle">
    <div class="buymain">
+    <p class="bback"><a href="/buy/">&larr; Build &amp; buy</a></p>
     <div class="pagehead"><div><h1>Build &amp; buy <span class="bh1f">a Goat deck</span>${window.LRTour?' <button type="button" class="lrtour-btn" id="buytour" aria-label="Take the Build and buy tour">Tour</button>':''}</h1><p class="blead">Your deck, in your hands. Pick any deck from 2005 or build your own, choose your build (cheap commons, blinged-out rarities or the original prints), and send it to TCGplayer in one tap, with your whole list filled in.</p></div></div>
     <section class="bpanel bstart"><div class="bfield"><label id="dplab" class="bnumlab"><span class="bstepn">1</span>Start from a deck</label>${deckPickHTML()}${buyImpHTML()}</div>
      ${(()=>{const O=BUY.off;if(!O||!items.length)return '';const ot=BUY.picked?BUY.tier:'budget',noX=!O.xin||!items.some(x=>x.it.z!=='s'&&isExtraR(x.r)),noS=!O.sin||!items.some(x=>x.it.z==='s');
        // The add-on offers (Zack, 2026-12-01: mock-up A): three of the cards, the count and the extra cost, one Add button.
        const offer=(name,ids,buys,id)=>{const u=buys.filter((x,i)=>buys.indexOf(x)===i).map(i=>BYID.get(i)),c=buys.reduce((t,i)=>t+(buyPrice(i,ot)||0),0);
-         return `<div class="bsda"><span class="bsdfan">${u.slice(0,3).map(r=>`<span class="artcrop"><img src="${artURL(r)}" alt=""></span>`).join('')}</span><span><b>${name}</b><small>${buys.length} ${buys.length<ids.length?(buys.length===1?'staple':'staples'):buys.length===1?'card':'cards'}${havePrices&&c?` · ${BUY.picked?'':'from '}+${money(c)}`:''}</small></span><button type="button" class="bsdadd" id="${id}" aria-label="Add the ${name}">+ Add</button></div>`};
-       return (O.x.length&&noX?offer('Extra Deck',O.x,extraBuys(O.x,ot),'buyextra'):'')+(O.s.length&&noS?offer('Side Deck',O.s,O.s,'buyside'):'')})()}</section>
+         return `<div class="bsda"><span class="bsdfan">${u.slice(0,3).map(r=>`<span class="artcrop"><img src="${artURL(r)}" alt=""></span>`).join('')}</span><span><b>${name}</b><small>${buys.length<ids.length&&!(id==='buyextra'&&stapOnly(ids))?`${buys.length} of ${ids.length} cards`:`${buys.length} ${buys.length<ids.length?(buys.length===1?'staple':'staples'):buys.length===1?'card':'cards'}`}${havePrices&&c?` · ${BUY.picked?'':'from '}+${money(c)}`:''}</small></span><button type="button" class="bsdadd" id="${id}" aria-label="Add the ${name}">+ Add</button></div>`};
+       return (O.x.length&&noX?offer('Extra Deck',O.x,extraBuys(O.x,ot),'buyextra'):'')+(O.s.length&&noS?offer('Side Deck',O.s,sideBuys(O.s,ot),'buyside'):'')})()}</section>
     <h2 class="bh bnumh"><span class="bstepn">2</span>Pick your build</h2>
     <div class="btiers${dealMs<1600?' bdeal':''}" style="--dt:${Math.round(dealMs)}ms">${BUYTIERS.map((t,ti)=>`<button type="button" style="--t:${ti}" class="btier${BUY.picked&&t.id===BUY.tier?' on':''}" data-tier="${t.id}" aria-pressed="${!!BUY.picked&&t.id===BUY.tier}">
       <span class="tbg" aria-hidden="true"${tileArt[t.id]?` style="--art:url(${new URL(tileArt[t.id],document.baseURI).pathname})"`:''}></span><span class="bn">${t.name}</span>${fan(t)}<span class="bp">${n&&havePrices?`<b>${money(buyTotal(itsT(t.id),t.id).t+buyShip(itsT(t.id),t.id))}</b><small>est. with shipping</small>`:n?'':'<i class="bpe">Pick a deck to see the price</i>'}<em>${t.tag}</em></span><ul>${t.lines.map(l=>`<li>${l}</li>`).join('')}</ul></button>`).join('')}</div>
@@ -1832,9 +1844,9 @@ function renderBuy(){
      ${nAll?`<p class="note" style="margin:0;font-size:13.5px">Your build sets every card. Tap a card's print to pick a different set or rarity for just that card.</p>`+parts.map(([h,f])=>{const a=items.filter(x=>x.it.z!=='s'&&f(x.r));return a.length?`<h3>${h} (${a.reduce((s,x)=>s+x.it.n,0)})</h3>${a.map(row).join('')}`:''}).join('')
        +(()=>{const a=items.filter(x=>x.it.z!=='s'&&isExtraR(x.r));if(!a.length)return '';const sk=a.filter(x=>buySkip(x.it,x.r,'budget')),cnt=a.reduce((s,x)=>s+x.it.n,0);
          // The Extra Deck as its own part, like the Side Deck (Zack, 2026-12-02)
-         return `<div class="bsidehd"><h3>Extra Deck (${cnt})</h3>${BUY.tier==='budget'&&(sk.length||BUY.fullx)?`<button type="button" class="linkish" id="buyfullx">${BUY.fullx?'Staples only':'Include the full Extra Deck'}</button>`:''}<button type="button" class="linkish" id="buyextrax">Remove Extra Deck</button></div>`
-           +(BUY.tier==='budget'&&sk.length?`<p class="note bxnote">Budget buys only the staple Extra Deck monsters. The ${sk.reduce((s,x)=>s+x.it.n,0)} greyed out are skipped.</p>`:'')+a.map(row).join('')})()
-       +(()=>{const a=items.filter(x=>x.it.z==='s');return a.length?`<div class="bsidehd"><h3>Side Deck (${a.reduce((s,x)=>s+x.it.n,0)})</h3><button type="button" class="linkish" id="buysidex">Remove Side Deck</button></div>${a.map(row).join('')}`:''})()
+         return `<div class="bsidehd"><h3>Extra Deck (${cnt})</h3>${BUY.tier==='budget'&&(sk.length||BUY.fullx)?`<button type="button" class="linkish" id="buyfullx">${!BUY.fullx?'Include the full Extra Deck':stapOnly(BUY.off?BUY.off.x:[])||!(BUY.off&&BUY.off.lim)?'Staples only':`Leave out cards over $${BUDMAX}`}</button>`:''}<button type="button" class="linkish" id="buyextrax">Remove Extra Deck</button></div>`
+           +(BUY.tier==='budget'&&sk.length?`<p class="note bxnote">${BUDGETX&&sk.some(x=>!budDear(x.r.id))?`Budget buys only the staple Extra Deck monsters. The ${sk.reduce((s,x)=>s+x.it.n,0)} greyed out are skipped.`:`Budget leaves out Extra Deck cards over $${BUDMAX}: ${dearList(sk.map(x=>x.r.id))}.`}</p>`:'')+a.map(row).join('')})()
+       +(()=>{const a=items.filter(x=>x.it.z==='s');const sk=a.filter(x=>buySkip(x.it,x.r,'budget')),dn=BUY.tier==='budget'&&sk.length;return a.length?`<div class="bsidehd"><h3>Side Deck (${a.reduce((s,x)=>s+x.it.n,0)})</h3>${dn?'<button type="button" class="linkish" id="buyfulls">Include the full Side Deck</button>':''}<button type="button" class="linkish" id="buysidex">Remove Side Deck</button></div>${dn?`<p class="note bxnote">Budget leaves out Side Deck cards over $${BUDMAX}: ${dearList(sk.map(x=>x.r.id))}.</p>`:''}${a.map(row).join('')}`:''})()
        :`<p class="note" style="margin:0">Your deck is empty. Pick a deck above or search for a card to add it.</p>`}</section>
     ${buySeoHTML()}
    </div>
@@ -1900,10 +1912,11 @@ function renderBuy(){
     BUY.items=BUY.items.filter(x=>x.n>0);BUY.edited=true;if(!BUY.items.length){BUY.src='';BUY.from='';BUY.off=null}buysave();renderBuy()};
   if($('buyclr'))$('buyclr').onclick=()=>{BUY.imp=null;BUY.items=[];BUY.off=null;BUY.from='';BUY.src='';BUY.edited=false;buysave();renderBuy()};
   if($('buyfullx'))$('buyfullx').onclick=()=>{BUY.fullx=!BUY.fullx;renderBuy()};
-  if($('buyextra'))$('buyextra').onclick=()=>{BUY.items=BUY.items.filter(x=>x.z==='s'||!isExtraR(BYID.get(x.id)));for(const id of BUY.off.x)buyAdd(id);BUY.off.xin=true;
-    if(BUDGETX&&!BUY.off.x.some(id=>BUDGETX.has(BYID.get(id).n)))BUY.fullx=true;BUY.edited=true;buysave();renderBuy()};
+  if($('buyfulls'))$('buyfulls').onclick=()=>{BUY.fullx=true;renderBuy()};
+  if($('buyextra'))$('buyextra').onclick=()=>{BUY.items=BUY.items.filter(x=>x.z==='s'||!isExtraR(BYID.get(x.id)));for(const id of BUY.off.x)buyAdd(id);BUY.off.xin=true;BUY.off.lim=true;
+    BUY.edited=true;buysave();renderBuy()};
   if($('buyextrax'))$('buyextrax').onclick=()=>{BUY.items=BUY.items.filter(x=>x.z==='s'||!isExtraR(BYID.get(x.id)));if(BUY.off)BUY.off.xin=false;buysave();renderBuy()};
-  if($('buyside'))$('buyside').onclick=()=>{BUY.items=BUY.items.filter(x=>x.z!=='s');for(const id of BUY.off.s)buyAdd(id,1,'s');BUY.off.sin=true;BUY.edited=true;buysave();renderBuy()};
+  if($('buyside'))$('buyside').onclick=()=>{BUY.items=BUY.items.filter(x=>x.z!=='s');for(const id of BUY.off.s)buyAdd(id,1,'s');BUY.off.sin=true;BUY.off.lim=true;BUY.edited=true;buysave();renderBuy()};
   if($('buysidex'))$('buysidex').onclick=()=>{BUY.items=BUY.items.filter(x=>x.z!=='s');if(BUY.off)BUY.off.sin=false;buysave();renderBuy()};
   const open=()=>{if(buyCount()&&BUY.picked)buyNudge()};
   $('buygo').onclick=open;$('buygo2').onclick=open;buyBanner();
