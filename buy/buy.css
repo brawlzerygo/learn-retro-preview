@@ -348,3 +348,4 @@ main.mz:has(#mkt),#app.mz:has(#mkt){max-width:none;padding:18px 18px 60px;margin
 /* More retro formats: four smaller tiles under the three doors (2026-12-24) */
 .mz .nfsec{margin-top:26px}.mz .nfsec .bh{margin:0 0 12px}.mz .doors.nf{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1100px){.mz .doors.nf{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.mz .doors.nf{grid-template-columns:1fr}}
+@media(min-width:1101px){.mz .doors.nf .fan{transform:scale(.68);height:170px;margin-top:10px}}
