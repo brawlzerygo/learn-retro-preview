@@ -1055,7 +1055,7 @@ const DECK_BUY=false;
    fills in when you hover or click a card. Phones fold the list into a "Browse all decks" button and open cards full screen. */
 const DK_INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
 function dkFlat(ids){return grouped(ids).flatMap(x=>Array(x.n).fill(x.r))}
-function dkCard(r){return `<button type="button" class="d10c" data-dk="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt="">${r.b?limTag(r.b):''}</button>`}
+function dkCard(r){return `<button type="button" class="d10c" data-dk="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt="${esc(r.n)}">${r.b?limTag(r.b):''}</button>`}
 function dkViewer(r){if(!r)return '';const t=esc(r.ps||r.tx||'').replace(/\n/g,'<br>');
   return `<div class="dkcv"><img src="${artURL(r)}" alt=""><div><b>${esc(r.n)}</b>${r.b?`<span class="dkcvl">${limTag(r.b)}${LIMNAME[r.b]}</span>`:''}<p>${t}</p></div></div>`}
 const DK_EMPTY='<div class="dkempty"><span class="dkslot"></span><p>Hover over or click a card to read it here</p></div>';
@@ -2040,7 +2040,7 @@ function pileZ(attrs,label,count,img,back){
 function lpPanel(who,sub,inputId,lp,isTurn,extra){
   return `<div class="lpbox ${isTurn?'turn':''}"><span class="who">${who}</span>${sub?`<span class="sub">${esc(sub)}</span>`:''}<label class="lpv"><span>LP</span><input type="number" id="${inputId}" value="${lp}" step="100" aria-label="${who} Life Points"></label>${extra||''}</div>`}
 function arenaHTML(o){
-  return `<div class="abar"><b class="atitle">${o.title}</b>${o.sub?`<span class="asub">${o.sub}</span>`:''}<span class="atools">${o.tools||''}<button class="abtn" id="fsbtn" type="button">${isFull()?'Exit fullscreen':'⛶ Fullscreen'}</button></span></div>
+  return `<div class="abar"><h1 class="atitle">${o.title}</h1>${o.sub?`<span class="asub">${o.sub}</span>`:''}<span class="atools">${o.tools||''}<button class="abtn" id="fsbtn" type="button">${isFull()?'Exit fullscreen':'⛶ Fullscreen'}</button></span></div>
   <div class="astage">
     <div class="amat">
       <div class="ahalf opp">

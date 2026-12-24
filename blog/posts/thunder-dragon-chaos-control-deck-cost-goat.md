@@ -41,7 +41,7 @@ On the Budget build, these 5 cards make up $35.30 of the Main Deck:
 
 ## Try it before you buy
 
-You can play Thunder Dragon Chaos Control against the computer for free at play.learnretro.com, or read how it plays on the [Thunder Dragon Chaos Control deck page](/goat/decks/thunder-dragon-chaos-control/). When you are ready, the [Thunder Dragon Chaos Control buy page](/buy/goat/thunder-dragon-chaos-control/) has the whole list.
+You can play Thunder Dragon Chaos Control against the computer for free at play.learnretro.com, or look through the list on the [Thunder Dragon Chaos Control deck page](/goat/decks/thunder-dragon-chaos-control/). When you are ready, the [Thunder Dragon Chaos Control buy page](/buy/goat/thunder-dragon-chaos-control/) has the whole list.
 
 ## Sources
 

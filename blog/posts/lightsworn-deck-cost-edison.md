@@ -41,7 +41,7 @@ On the Budget build, these 5 cards make up $17.11 of the Main Deck:
 
 ## Try it before you buy
 
-You can play Lightsworn against the computer for free at play.learnretro.com, or read how it plays on the [Lightsworn deck page](/edison/decks/tournament/lightsworn/). When you are ready, the [Lightsworn buy page](/buy/edison/lightsworn/) has the whole list.
+You can play Lightsworn against the computer for free at play.learnretro.com, or look through the list on the [Lightsworn deck page](/edison/decks/tournament/lightsworn/). When you are ready, the [Lightsworn buy page](/buy/edison/lightsworn/) has the whole list.
 
 ## Sources
 

@@ -1118,7 +1118,7 @@ function setMeta(title,desc,key){
   const m=document.querySelector('meta[name="description"]');if(m)m.setAttribute('content',desc);
   const c=document.querySelector('link[rel="canonical"]');if(c)c.setAttribute('href',SITE+keyToPath(key));
 }
-const PAGEMETA={home:['Learn Edison Format: Yu-Gi-Oh! as It Was in April 2010','A free course for Edison format Yu-Gi-Oh!: lessons from your first summon to tournament decks, every card with its 2010 text and rulings, deck lists and the March 2010 banlist.'],
+const PAGEMETA={home:['Learn Edison Format: Yu-Gi-Oh! as It Was in April 2010',`A free course for Edison format Yu-Gi-Oh!: lessons from your first summon to tournament decks, every card's 2010 text and rulings, deck lists and the banlist.`],
   course:['The Edison Format Course: Step 0, 101, 201 and 301','Every lesson in order: the Yu-Gi-Oh! basics, Synchro Summoning, the staples, how to think, the decks and how to win in Edison format.'],
   flashcards:['Edison Format Flashcards','Every quiz question from the Edison course, to drill until it sticks.'],
   glossary:['Edison Format Glossary','Every Yu-Gi-Oh! term used in Edison format, explained in plain words.'],
@@ -1783,7 +1783,7 @@ function deckView(main,extra,side,xl){
    fills in when you hover or click a card. Phones fold the list into a "Browse all decks" button and open cards full screen. */
 const DK_INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
 function dkFlat(ids){return grouped(ids).flatMap(x=>Array(x.n).fill(x.r))}
-function dkCard(r){return `<button type="button" class="d10c" data-dk="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt="">${r.b?limTag(r.b):''}</button>`}
+function dkCard(r){return `<button type="button" class="d10c" data-dk="${r.id}" aria-label="${esc(r.n)}"><img loading="lazy" src="${artURL(r)}" alt="${esc(r.n)}">${r.b?limTag(r.b):''}</button>`}
 function dkViewer(r){if(!r)return '';const t=esc(r.ps||r.tx||'').replace(/\n/g,'<br>');
   return `<div class="dkcv"><img src="${artURL(r)}" alt=""><div><b>${esc(r.n)}</b>${r.b?`<span class="dkcvl">${limTag(r.b)}${LIMNAME[r.b]}</span>`:''}<p>${t}</p></div></div>`}
 const DK_EMPTY='<div class="dkempty"><span class="dkslot"></span><p>Hover over or click a card to read it here</p></div>';
@@ -2927,7 +2927,7 @@ function pileZ(attrs,label,count,img,back){
 function lpPanel(who,sub,inputId,lp,isTurn,extra){
   return `<div class="lpbox ${isTurn?'turn':''}"><span class="who">${who}</span>${sub?`<span class="sub">${esc(sub)}</span>`:''}<label class="lpv"><span>LP</span><input type="number" id="${inputId}" value="${lp}" step="100" aria-label="${who} Life Points"></label>${extra||''}</div>`}
 function arenaHTML(o){
-  return `<div class="abar"><b class="atitle">${o.title}</b>${o.sub?`<span class="asub">${o.sub}</span>`:''}<span class="atools">${o.tools||''}<button class="abtn" id="fsbtn" type="button">${isFull()?'Exit fullscreen':'⛶ Fullscreen'}</button></span></div>
+  return `<div class="abar"><h1 class="atitle">${o.title}</h1>${o.sub?`<span class="asub">${o.sub}</span>`:''}<span class="atools">${o.tools||''}<button class="abtn" id="fsbtn" type="button">${isFull()?'Exit fullscreen':'⛶ Fullscreen'}</button></span></div>
   <div class="astage">
     <div class="amat">
       <div class="ahalf opp">

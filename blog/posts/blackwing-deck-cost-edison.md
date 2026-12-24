@@ -41,7 +41,7 @@ On the Budget build, these 5 cards make up $52.29 of the Main Deck:
 
 ## Try it before you buy
 
-You can play Blackwing against the computer for free at play.learnretro.com, or read how it plays on the [Blackwing deck page](/edison/decks/tournament/blackwing/). When you are ready, the [Blackwing buy page](/buy/edison/blackwing/) has the whole list.
+You can play Blackwing against the computer for free at play.learnretro.com, or look through the list on the [Blackwing deck page](/edison/decks/tournament/blackwing/). When you are ready, the [Blackwing buy page](/buy/edison/blackwing/) has the whole list.
 
 ## Sources
 

@@ -40,7 +40,7 @@ On the Budget build, these 5 cards make up $25.41 of the Main Deck:
 
 ## Try it before you buy
 
-You can play Chaos Turbo against the computer for free at play.learnretro.com, or read how it plays on the [Chaos Turbo deck page](/goat/decks/chaos-turbo/). When you are ready, the [Chaos Turbo buy page](/buy/goat/chaos-turbo/) has the whole list.
+You can play Chaos Turbo against the computer for free at play.learnretro.com, or look through the list on the [Chaos Turbo deck page](/goat/decks/chaos-turbo/). When you are ready, the [Chaos Turbo buy page](/buy/goat/chaos-turbo/) has the whole list.
 
 ## Sources
 

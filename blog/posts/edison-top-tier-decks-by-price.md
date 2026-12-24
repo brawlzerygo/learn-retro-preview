@@ -34,7 +34,7 @@ That covers the Extra Deck staples most Edison decks share.
 
 ## Pick by how you like to play
 
-Price is one way to choose. You can play retro decks against the computer for free at play.learnretro.com before you spend anything, and each deck's page explains how it plays. When you have a favorite, its buy page has the full list with every card's price and sends it to your TCGplayer cart in one tap.
+Price is one way to choose. You can play retro decks against the computer for free at play.learnretro.com before you spend anything. When you have a favorite, its buy page has the full list with every card's price and sends it to your TCGplayer cart in one tap.
 
 See [every Edison deck and its price](/buy/edison/), including the rogue and casual lists.
 

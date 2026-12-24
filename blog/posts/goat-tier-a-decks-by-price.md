@@ -32,7 +32,7 @@ That leaves out any Fusion monster over $20, such as Gatling Dragon.
 
 ## Pick by how you like to play
 
-Price is one way to choose. You can play retro decks against the computer for free at play.learnretro.com before you spend anything, and each deck's page explains how it plays. When you have a favorite, its buy page has the full list with every card's price and sends it to your TCGplayer cart in one tap.
+Price is one way to choose. You can play retro decks against the computer for free at play.learnretro.com before you spend anything. When you have a favorite, its buy page has the full list with every card's price and sends it to your TCGplayer cart in one tap.
 
 See [every Goat deck and its price](/buy/goat/), including the rogue and casual lists.
 

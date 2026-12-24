@@ -41,7 +41,7 @@ On the Budget build, these 5 cards make up $51.99 of the Main Deck:
 
 ## Try it before you buy
 
-You can play Vayu Turbo against the computer for free at play.learnretro.com, or read how it plays on the [Vayu Turbo deck page](/edison/decks/tournament/vayu-turbo/). When you are ready, the [Vayu Turbo buy page](/buy/edison/vayu-turbo/) has the whole list.
+You can play Vayu Turbo against the computer for free at play.learnretro.com, or look through the list on the [Vayu Turbo deck page](/edison/decks/tournament/vayu-turbo/). When you are ready, the [Vayu Turbo buy page](/buy/edison/vayu-turbo/) has the whole list.
 
 ## Sources
 

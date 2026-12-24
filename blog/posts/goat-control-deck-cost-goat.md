@@ -41,7 +41,7 @@ On the Budget build, these 5 cards make up $32.69 of the Main Deck:
 
 ## Try it before you buy
 
-You can play Goat Control against the computer for free at play.learnretro.com, or read how it plays on the [Goat Control deck page](/goat/decks/goat-control/). When you are ready, the [Goat Control buy page](/buy/goat/goat-control/) has the whole list.
+You can play Goat Control against the computer for free at play.learnretro.com, or look through the list on the [Goat Control deck page](/goat/decks/goat-control/). When you are ready, the [Goat Control buy page](/buy/goat/goat-control/) has the whole list.
 
 ## Sources
 
