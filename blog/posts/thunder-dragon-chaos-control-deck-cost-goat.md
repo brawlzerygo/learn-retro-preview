@@ -3,7 +3,6 @@ title: How Much Does a Thunder Dragon Chaos Control Deck Cost? Yu-Gi-Oh! Goat Fo
 date: 2026-12-18
 description: What a Thunder Dragon Chaos Control deck for Goat format Yu-Gi-Oh! costs on TCGplayer, from $147.10 on the Budget build, with the cards that cost the most and how to pay less.
 cards: goat/Thunder Dragon | goat/Gatling Dragon | goat/Dark Balter the Terrible
-draft: true
 ---
 
 Thunder Dragon Chaos Control is the list Dale Bellido took to 2nd place at the 2020 Goat Format World Championship. Thunder Dragon is discarded to add more copies from the Deck to the hand, which puts LIGHT monsters in the Graveyard for the Chaos monsters.

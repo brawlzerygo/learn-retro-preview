@@ -3,7 +3,6 @@ title: Edison Format Staples to Buy First: Yu-Gi-Oh! Card Prices
 date: 2026-12-17
 description: The 15 cards Edison format Yu-Gi-Oh! decks play most, with what one copy of each costs on TCGplayer, so you know which singles to buy first.
 cards: edison/Stardust Dragon | edison/Mystical Space Typhoon | edison/Black Rose Dragon
-draft: true
 ---
 
 If you are building more than one Edison deck, start with the cards they share. These are the 15 cards that show up in the most of Learn Retro's 55 Edison deck lists, counted the same way as our [Staples page](/edison/staples/): a card counts once for each deck that plays it in the Main, Extra Deck or Side Deck.

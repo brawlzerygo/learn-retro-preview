@@ -3,7 +3,6 @@ title: Goat Format Staples to Buy First: Yu-Gi-Oh! Card Prices
 date: 2026-12-14
 description: The 15 cards Goat format Yu-Gi-Oh! decks play most, with what one copy of each costs on TCGplayer, so you know which singles to buy first.
 cards: goat/Graceful Charity | goat/Pot of Greed | goat/Heavy Storm
-draft: true
 ---
 
 If you are building more than one Goat deck, start with the cards they share. These are the 15 cards that show up in the most of Learn Retro's 53 Goat deck lists, counted the same way as our [Staples page](/goat/staples/): a card counts once for each deck that plays it in the Main, Fusion Deck or Side Deck.

@@ -3,7 +3,6 @@ title: How Much Does a Goat Control Deck Cost? Yu-Gi-Oh! Goat Format
 date: 2026-12-12
 description: What a Goat Control deck for Goat format Yu-Gi-Oh! costs on TCGplayer, from $151.66 on the Budget build, with the cards that cost the most and how to pay less.
 cards: goat/Scapegoat | goat/Gatling Dragon | goat/Reaper on the Nightmare
-draft: true
 ---
 
 Goat Control is one of the Tier A decks in Learn Retro's Goat lists. Our list is the one Lolmarcus took to 7th place at the 2020 Goat Format World Championship, and Goat format itself is named after Scapegoat, the Quick-Play Spell this deck plays.

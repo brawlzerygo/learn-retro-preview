@@ -3,7 +3,6 @@ title: Goat Format Tier A Decks by Price: Yu-Gi-Oh! Cheapest to Priciest
 date: 2026-12-20
 description: Every tier a Goat format Yu-Gi-Oh! deck on Learn Retro, from cheapest to priciest on TCGplayer, with Budget, Tournament and Collector prices.
 cards: goat/Dekoichi the Battlechanted Locomotive | goat/Gatling Dragon | goat/Gatling Dragon
-draft: true
 ---
 
 Learn Retro lists 4 tier a Goat decks. Here they are from the cheapest to the priciest Budget build, at TCGplayer prices of **December 20, 2026**, so you can pick a strong deck that fits what you want to spend.

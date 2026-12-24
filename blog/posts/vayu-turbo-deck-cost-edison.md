@@ -3,7 +3,6 @@ title: How Much Does a Vayu Turbo Deck Cost? Yu-Gi-Oh! Edison Format
 date: 2026-12-16
 description: What a Vayu Turbo deck for Edison format Yu-Gi-Oh! costs on TCGplayer, from $115.57 on the Budget build, with the cards that cost the most and how to pay less.
 cards: edison/Blackwing - Vayu the Emblem of Honor | edison/Dimensional Prison | edison/Caius the Shadow Monarch
-draft: true
 ---
 
 Vayu Turbo is the combo side of the Blackwings. It fills the Graveyard with Blackwing - Vayu the Emblem of Honor and Blackwing - Sirocco the Dawn, makes Blackwing Armed Wing from the Extra Deck, then builds to a Level 7 or 8 Synchro.

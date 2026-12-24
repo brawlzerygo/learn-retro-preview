@@ -3,7 +3,6 @@ title: How Much Does a Chaos Turbo Deck Cost? Yu-Gi-Oh! Goat Format
 date: 2026-12-15
 description: What a Chaos Turbo deck for Goat format Yu-Gi-Oh! costs on TCGplayer, from $56.40 on the Budget build, with the cards that cost the most and how to pay less.
 cards: goat/Chaos Sorcerer | goat/Dekoichi the Battlechanted Locomotive | goat/Graceful Charity
-draft: true
 ---
 
 Chaos Turbo is the list Riccardo Lari won the 2020 Goat Format World Championship with. It is also one of the cheapest Tier A decks to build on Learn Retro, because it has no Fusion Deck.

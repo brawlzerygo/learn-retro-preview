@@ -3,7 +3,6 @@ title: How Much Does a Blackwing Deck Cost? Yu-Gi-Oh! Edison Format
 date: 2026-12-13
 description: What a Blackwing deck for Edison format Yu-Gi-Oh! costs on TCGplayer, from $98.87 on the Budget build, with the cards that cost the most and how to pay less.
 cards: edison/Blackwing - Gale the Whirlwind | edison/Dimensional Prison | edison/Legacy of Yata-Garasu
-draft: true
 ---
 
 Blackwings are an aggro deck: DARK Winged Beasts with 1700 to 2000 ATK that want two or three attackers in one turn, then turn their spare birds into Level 6 to 8 Synchro monsters.

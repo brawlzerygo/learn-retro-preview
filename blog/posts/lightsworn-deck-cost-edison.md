@@ -3,7 +3,6 @@ title: How Much Does a Lightsworn Deck Cost? Yu-Gi-Oh! Edison Format
 date: 2026-12-19
 description: What a Lightsworn deck for Edison format Yu-Gi-Oh! costs on TCGplayer, from $60.47 on the Budget build, with the cards that cost the most and how to pay less.
 cards: edison/Judgment Dragon | edison/Armory Arm | edison/Tempest Magician
-draft: true
 ---
 
 Lightsworn is a combo deck built around the Graveyard. Its LIGHT monsters send cards from the top of the Deck to the Graveyard, and once four Lightsworn names are there, Judgment Dragon can come out, pay 1000 Life Points and destroy every other card on the field.
