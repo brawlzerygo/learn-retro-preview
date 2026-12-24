@@ -1,0 +1,5 @@
+/* shop.learnretro.com: the page around Spreadshop's embed. */
+.shop h1{font-family:"Space Grotesk",sans-serif}
+.shop .store{background:#fff;border-radius:14px;margin:16px 0 40px;min-height:70vh;overflow:hidden}
+.shop #myShop>a{display:inline-block;padding:18px;color:#c2410c}
+@media(max-width:860px){.shop .store{border-radius:10px;margin-bottom:28px}}
