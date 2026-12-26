@@ -496,3 +496,5 @@ html:is([data-rw=edison],[data-rw=goat]):has(header.lrhead) .top .fmtsw{margin-l
 /* One phone menu on Edison and Goat (Zack, 2026-12-08): the format bar's button is the only one; the main header shows the logo and Play */
 @media (max-width:760px){html:is([data-rw=edison],[data-rw=goat]):has(#mburger) .lrhead .lrdd-phone{display:none}}
 html:is([data-rw=edison],[data-rw=goat]) .mnav .mlr h5{color:#c2410c}
+/* the newer formats' dots in the format switcher */
+[data-fmt=tengu]>.fdot{background:#8c65ba}

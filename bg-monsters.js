@@ -75,8 +75,9 @@
 
   var format = location.pathname.split('/')[1];
   if (format !== 'goat' && format !== 'edison' && format !== 'buy') format = 'hub';
-  var seen = {}, pool = [];
-  (format === 'hub' || format === 'buy' ? ['edison', 'goat'] : [format]).forEach(function (f) {
+  var OWN = window.LR_BG; if (OWN) format = 'own'; // a newer format's page brings its own monsters and color (build/format-site)
+  var seen = {}, pool = OWN ? OWN.pool.slice() : [];
+  (OWN ? [] : format === 'hub' || format === 'buy' ? ['edison', 'goat'] : [format]).forEach(function (f) {
     POOLS[f].forEach(function (id) { if (!seen[id]) { seen[id] = 1; pool.push('/' + f + '/img/' + id + '.webp'); } });
   });
 
@@ -110,7 +111,7 @@
   if (typeof window !== 'undefined') window.LR_MON_TODAY = today; // so the Buy tiles never repeat today's background monsters
   if (typeof module !== 'undefined') { module.exports = { trios: trios, first: FIRST, size: pool.length, rest: REST }; return; }
 
-  var glow = format === 'goat' ? '21,128,61' : '194,65,12';
+  var glow = OWN ? OWN.glow : format === 'goat' ? '21,128,61' : '194,65,12';
   var fade = 'radial-gradient(circle closest-side,#000 28%,rgba(0,0,0,.75) 71%,transparent)';
   var css = '.lrm{position:absolute;top:80px;width:clamp(170px,44vw,640px);aspect-ratio:1;overflow:hidden;' +
     'transform:translateX(-50%);-webkit-mask-image:' + fade + ';mask-image:' + fade + '}' +

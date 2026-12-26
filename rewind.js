@@ -8,7 +8,7 @@
   var fmt = seg === 'goat' || seg === 'edison' ? seg : seg === 'buy' || seg === 'locals' || seg === 'contact' || seg === 'tengu' || seg === 'redu' || seg === 'hat' || seg === 'perfect-circle' ? 'edison' : seg === 'blog' || seg === 'privacy' ? 'blog' : 'hub';
   root.setAttribute('data-rw', fmt);
   function mark() {
-    var p = location.pathname, home = p === '/' || p === '/' + fmt + '/';
+    var p = location.pathname, home = p === '/' || p === '/' + fmt + '/' || (/^(tengu|redu|hat|perfect-circle)$/.test(seg) && p === '/' + seg + '/'); // the newer formats' own sites have Goat's dark home page
     if (home) root.setAttribute('data-rw-home', ''); else root.removeAttribute('data-rw-home');
   }
   mark();

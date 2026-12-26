@@ -1,0 +1,16 @@
+/* Tengu's own color on the shared Rewind look (loads after /rewind.css), and the few pieces only the newer formats have. */
+html[data-format=tengu][data-rw][data-theme]{--accent:#6b479b;--accent-soft:#ece3f6;--c:#6b479b;--c2:#c3a2ea;--cd:#3f2763}
+html[data-format=tengu][data-rw][data-rw-home][data-theme]{--accent:#c3a2ea;--accent-soft:#2c2138}
+html[data-format=tengu][data-rw] .top{--accent:#c3a2ea;--accent-soft:#2c2138}
+html[data-format=tengu][data-rw] .hhero h1::before{content:"◀◀  Tengu format · September 2011";color:#c3a2ea}
+html[data-format=tengu] .lrfoot .lrpill-tengu{color:#c3a2ea;border-color:#c3a2ea}
+.lcards{list-style:none;margin:18px 0 22px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px}.lcards li{margin:0;min-width:0;max-width:200px}
+.lcpic{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}.lcpic img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 3px 10px rgba(40,24,12,.28)}
+.lcards b{display:block;margin:10px 0 2px;font-size:15.5px;line-height:1.25}.lcards span{display:block;font-size:14.5px;line-height:1.4;color:var(--muted)}
+.ltab td{text-align:center}.ltab td.y{font-weight:700;color:var(--good)}
+.ldecks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:18px 0}.ldecks article{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:start;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ldecks h3{margin:0 0 2px;font-size:19px}.ldecks p{margin:0 0 6px;font-size:15px;line-height:1.45}.ldecks .who{font-weight:700}.ldecks .go{display:flex;flex-wrap:wrap;gap:0 18px;margin:0}.ldecks .go a{display:inline-flex;align-items:center;min-height:44px}
+.gcard .gart{flex:none;width:64px;height:64px;border-radius:8px;background-size:140%;background-position:50% 27%;border:1px solid var(--line)}
+.glance .gsp{margin-top:16px}.glance .gexp li{margin:0 0 8px;line-height:1.5}.glinks{display:flex;flex-wrap:wrap;gap:12px;margin:0}.otile .oname{padding-bottom:12px}
+@media(max-width:700px){.lcards{grid-template-columns:minmax(0,1fr);gap:12px}.lcards li{max-width:none;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}.lcards b{margin-top:0}
+.ldecks{grid-template-columns:minmax(0,1fr)}.ltab :is(th,td){padding:10px 6px;font-size:14px;white-space:normal !important}}

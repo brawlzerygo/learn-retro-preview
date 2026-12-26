@@ -43,6 +43,11 @@ Prices on Learn Retro come from TCGplayer's daily price data and are dated on ev
 ## Play
 - [Learn Retro duel game](https://play.learnretro.com/): free browser duel simulator for Goat, Perfect Circle, Edison, Tengu, REDU and HAT against the computer at four levels, plus online play
 
+## Community
+- [Find retro Yu-Gi-Oh! locals](https://learnretro.com/locals/): shops that run Goat, Edison, HAT and other retro formats, by city or ZIP code
+- [Add a shop](https://learnretro.com/locals/add/)
+- [Contact](https://learnretro.com/contact/)
+
 ## Optional
 - [Roadmap](https://learnretro.com/roadmap/)
 - [Privacy](https://learnretro.com/privacy/)
