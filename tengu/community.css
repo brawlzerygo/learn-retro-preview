@@ -1,0 +1,65 @@
+/* Built pages: /locals/, /locals/add/, /contact/ (build/community/build.mjs). Locals directory (Zack, 2026-12-26: layout B approved, then polished). Uses the site's tokens; phone sheets match the marketplace. */
+main.loc{max-width:1160px;margin:18px auto 40px;padding:30px 32px 32px;--tag:#6b5b49}
+html main.mz.loc:is(:has(.lform),:has(.ldone)){max-width:760px !important}
+html main.mz.loc{padding-bottom:32px !important;min-height:0 !important}html main.mz.loc .ladd{margin:36px 0 0}html main.mz.loc .lgrid{align-items:stretch}.lc>div{display:flex;flex-direction:column;min-width:0}.lc .lf{margin-top:auto;padding-top:6px}
+.loc h1{margin:0;font-size:38px;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}.loc .lead{margin:10px 0 0;font-size:17px;line-height:1.5;color:var(--muted);max-width:60ch;text-wrap:pretty}
+.loc ::selection{background:#ffd9c2;color:#221a14}.loc :focus-visible{outline:3px solid var(--accent);outline-offset:2px}.loc svg{flex:none;display:block}
+.loc .btn{justify-content:center;min-height:48px;white-space:nowrap}
+.lhead{display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
+.lbar{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px 150px;gap:10px;margin:24px 0 0}
+.lplace{position:relative;display:flex;align-items:center;height:54px;border:1.5px solid #cbbda5;border-radius:10px;background:var(--surface)}
+.lplace:focus-within,.lin:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #fbe4d3}.lplace>svg{margin-left:14px;color:var(--muted)}
+.lplace input{flex:1;min-width:0;height:100%;padding:0 10px;border:0;outline:0;background:none;color:var(--ink);font:500 17px "Space Grotesk",sans-serif;caret-color:var(--accent)}
+.loc ::placeholder{color:#776a5b;opacity:1}
+.lme{display:flex;align-items:center;gap:7px;height:44px;margin-right:4px;padding:0 12px;border:0;border-left:1.5px solid var(--line);background:none;color:var(--accent);font:600 15px "Space Grotesk",sans-serif;cursor:pointer;white-space:nowrap}.lme:hover{color:var(--ink)}
+.lsel{position:relative;display:block;height:54px;border:1.5px solid #cbbda5;border-radius:10px;background:var(--surface);color:var(--ink)}.lsel:hover,.lplace:hover,.lin:hover{border-color:#a8977c}
+.lsel>span{position:absolute;left:13px;top:7px;font-size:12.5px;line-height:1.3;color:var(--muted);pointer-events:none}
+.lsel select,.lsel>button{appearance:none;-webkit-appearance:none;width:100%;height:100%;padding:20px 30px 3px 12px;border:0;border-radius:9px;background:none;color:inherit;font:600 16px "Space Grotesk",sans-serif;text-align:left;cursor:pointer;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.lsel>svg{position:absolute;right:11px;top:50%;margin-top:-8px;pointer-events:none}.lsel.on{border-color:var(--accent);background:#fff4ec}
+.lcount{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 12px;font-size:16px;color:var(--muted)}.lcount b{color:var(--ink)}
+.lcount button,.linkb{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font:600 16px "Space Grotesk",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.ltop{display:none;align-items:center;text-decoration:underline}.lhp{position:absolute!important;left:-9999px;width:1px!important;height:1px!important;opacity:0}.lfail{grid-column:1/-1;margin:0}.loc [hidden]{display:none!important}.ldone nav{margin-top:20px}.loc .ldone:focus{outline:0}
+.lin.area{height:auto}html main.loc.mz .lin.area textarea{display:block;width:100%;min-height:170px;padding:13px 14px !important;border:0 !important;outline:0;border-radius:9px;background:none !important;color:var(--ink);font:500 16.5px/1.5 "Space Grotesk",sans-serif;resize:vertical}
+html main.mz.loc .faqs{margin:36px 0 0}.lstat{margin:18px 0 0;padding-left:20px;font-size:16px;line-height:1.6}.loc .lnote{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.5;color:var(--muted)}.loc .lnote a{color:var(--accent)}
+.lgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lc{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 16px;padding:18px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface)}
+.lday{align-self:start;display:grid;place-items:center;height:64px;border-radius:10px;background:#fbe4d3;color:#8f2f08;font:700 19px/1 "Space Grotesk",sans-serif}.lday.no{background:var(--sec);color:var(--muted)}
+.lt{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.lc h2{margin:0;font-size:20px;line-height:1.25;overflow-wrap:anywhere;text-wrap:wrap}.ld{white-space:nowrap;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.lw{margin:1px 0 0;color:var(--muted);font-size:16px}.ls{margin:8px 0 0;font-size:16px;font-weight:600}.ls span{font-weight:400;color:var(--muted)}
+.lf{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;min-height:44px}.ltags{display:flex;flex-wrap:wrap;gap:6px}
+.ltags i{padding:3px 9px;border-radius:6px;background:color-mix(in srgb,var(--f) 11%,#fffdf8);color:var(--f);font:600 14px/1.35 "Space Grotesk",sans-serif}
+.lf a{display:inline-flex;align-items:center;gap:5px;min-height:44px;color:var(--accent);font-size:15.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.lf a:hover{color:var(--ink)}
+.lgrp{margin:38px 0 6px;font-size:22px}.lst{list-style:none;margin:0;padding:0;columns:4;column-gap:32px}.lst li{break-inside:avoid}
+.lst button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;padding:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 16px "Space Grotesk",sans-serif;text-align:left;cursor:pointer}.lst button:hover{color:var(--accent)}.lst b{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.ladd{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:36px;padding:28px 30px;border-radius:14px;background:#1a120d;color:#f3ead9;isolation:isolate}
+.ladd::before{content:"";position:absolute;z-index:-1;inset:-8px;background:linear-gradient(90deg,rgba(22,15,11,.95) 35%,rgba(22,15,11,.25)),var(--art) 50% 27%/cover;filter:blur(1.5px)}
+.ladd h2{margin:0 0 4px;font-size:23px;line-height:1.2;color:#fff}.ladd p{margin:0;font-size:16px;line-height:1.45;color:#e6d9c5;text-wrap:pretty}
+.lnone{padding:34px 28px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);text-align:center}.lnone h2{margin:0;font-size:22px;text-wrap:balance}.lnone p{text-wrap:balance;margin:8px auto 18px;max-width:46ch;color:var(--muted);font-size:16px;line-height:1.5}.lnone div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.lback{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-8px 0 6px;color:var(--ink);font-size:16px;font-weight:600;text-decoration:none}.lback:hover{color:var(--accent)}
+.lform{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 14px;margin:26px 0 0}.lfl{grid-column:1/-1;min-width:0}.lfl.h{grid-column:span 3}.lfl.t{grid-column:span 2}
+.lfl>label,.lfl>.lab{display:block;margin:0 0 7px;font-size:16px;font-weight:600;line-height:1.3;color:var(--ink)}.lfl label small,.lfl .lab small{font-size:15px;font-weight:400;color:var(--muted)}
+.lin{display:block;height:52px;border:1.5px solid #cbbda5;border-radius:10px;background:var(--surface)}.lin input{width:100%;height:100%;padding:0 14px;border:0;outline:0;border-radius:9px;background:none;color:var(--ink);font:500 16.5px "Space Grotesk",sans-serif;caret-color:var(--accent)}
+.lform .lsel{height:52px}.lform .lsel select,.lform .lsel>button{padding:0 32px 0 14px;font-weight:500;font-size:16.5px}.lform .ph{color:#776a5b}
+.lhint{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--muted)}.lerr{display:flex;gap:6px;align-items:flex-start;margin:7px 0 0;font-size:15px;font-weight:600;line-height:1.35;color:#b3261e}.bad .lin,.bad .lsel,.bad .lplace{border-color:#b3261e;background:#fff6f4}
+.lsec{grid-column:1/-1;margin:10px 0 -6px;padding-top:22px;border-top:1px solid var(--line);font-size:20px}
+.lsub{grid-column:1/-1;display:flex;align-items:center;gap:18px;margin-top:6px}.lsub .btn{min-width:220px}.lsub p{margin:0;font-size:15px;line-height:1.4;color:var(--muted)}
+.lms{position:relative}.lmenu{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);border:1.5px solid var(--line);border-radius:12px;background:#fffdf8;box-shadow:0 18px 40px rgba(60,35,15,.22)}
+.lmenu header{display:none}.lopts{display:grid;grid-template-columns:1fr 1fr;padding:8px 8px 0}.lopts label{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px;border-radius:8px;font-size:16.5px;cursor:pointer}.lopts label:hover{background:#fbf3e6}
+.lopts input{position:absolute;opacity:0;pointer-events:none}.lopts i{display:grid;place-items:center;width:23px;height:23px;border:2px solid #9c8b73;border-radius:6px;color:transparent}.lopts input:checked+i{background:var(--accent);border-color:var(--accent);color:#fff}.lopts input:focus-visible+i{outline:3px solid var(--accent);outline-offset:2px}
+.lmenu footer{all:unset;display:block;padding:8px}.lmenu footer .btn{width:100%}.lscrim{display:none}
+.ldone{padding:20px 0 10px}.ldone>svg{color:#15703a;margin-bottom:14px}.ldone dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;margin:22px 0;padding:18px 20px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);font-size:16px}.ldone dt{color:var(--muted)}.ldone dd{margin:0;font-weight:600;overflow-wrap:anywhere}.ldone nav{display:flex;flex-wrap:wrap;gap:10px}
+/* the site styles every select and input itself; inside these boxes the box is the control */
+html main.loc.mz :is(.lsel select,.lsel>button,.lin input,.lplace input){height:100% !important;min-height:0 !important;margin:0;border:0 !important;border-radius:9px;background:none !important;box-shadow:none;max-width:none;width:100%}
+html main.loc.mz .lplace input{width:auto}html main.loc.mz .lbar .lsel select{padding:17px 30px 0 12px !important;font:600 16px "Space Grotesk",sans-serif}html main.loc.mz .lform .lsel :is(select,button){padding:0 34px 0 14px !important;font-weight:500}
+@keyframes lup{from{transform:translateY(100%)}}@keyframes lfade{from{opacity:0}}
+@media(max-width:860px){main.loc{margin:8px 6px 24px;padding:20px 14px 14px}.loc h1{font-size:29px}.loc .lead{font-size:16px;margin-top:8px}.lhead{display:block}.lhead .btn{display:none}.ltop{display:inline-flex}
+.lbar{grid-template-columns:1.4fr .82fr 1.12fr;gap:8px;margin-top:12px}.lplace{grid-column:1/-1}.lsel>span{left:11px}html main.loc.mz .lbar .lsel select{padding:17px 20px 0 11px !important;font-size:15.5px}.lbar .lsel>svg{right:7px}
+.lf{gap:8px}.ltags{gap:5px}.ltags i{padding:3px 7px;font-size:13.5px}.lf a{font-size:15px;gap:3px}.lcount{margin:16px 0 10px}.lgrid{grid-template-columns:minmax(0,1fr);gap:10px}.lc{grid-template-columns:54px minmax(0,1fr);gap:0 13px;padding:15px 14px 8px}.lday{height:54px;font-size:17px}.lc h2{font-size:18.5px}
+.lst{columns:2;column-gap:20px}.lgrp{margin-top:30px}.ladd{display:block;margin-top:28px;padding:22px 18px 20px}.ladd::before{background:linear-gradient(rgba(22,15,11,.72),rgba(22,15,11,.93)),var(--art) 50% 30%/cover}.ladd .btn{width:100%;margin-top:16px}
+.lnone{padding:26px 16px}.lnone .btn{width:100%}.lform{gap:18px 10px;margin-top:20px}.lsub{display:block}.lsub .btn{width:100%}.lsub p{margin-top:12px;text-align:center}.ldone nav .btn{width:100%}
+.lscrim{display:block;position:fixed;z-index:90;inset:0;background:rgba(22,14,9,.6);animation:lfade .2s}.lmenu{position:fixed;z-index:91;inset:auto 0 0;border:0;border-radius:20px 20px 0 0;animation:lup .28s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+.lmenu header{position:relative;display:flex;align-items:center;justify-content:space-between;padding:20px 8px 8px 18px;border-bottom:1px solid var(--line);font-size:19px;font-weight:700}.lmenu header::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#cdbda6}.lmenu header button{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--ink)}
+.lopts{grid-template-columns:1fr;padding:6px 8px 0}.lopts label{min-height:50px}.lmenu footer{padding:14px 16px 20px}}
+@media(min-width:600px) and (max-width:860px){.lgrid{grid-template-columns:1fr 1fr}.lst{columns:3}.lsub .btn,.ladd .btn,.lnone .btn{width:auto}}
+@media(max-width:480px){html main.mz.loc{padding-bottom:14px !important}.lfl.t{grid-column:span 3}.lfl.t.o{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.lmenu,.lscrim{animation:none}}
