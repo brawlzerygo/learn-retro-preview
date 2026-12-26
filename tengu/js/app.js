@@ -93,7 +93,7 @@ M('assailant','Night Assailant','effect','DARK',3,'Fiend',200,500,'FLIP: Destroy
 M('nimble','Gravekeeper\'s Spy','effect','DARK',4,'Spellcaster',1200,2000,'FLIP: Special Summon 1 "Gravekeeper\'s" monster with 1500 or less ATK from your Deck.');
 M('bestiari','Gladiator Beast Bestiari','effect','WIND',4,'Winged Beast',1500,800,'When Special Summoned by a "Gladiator Beast" effect, destroy 1 Spell or Trap.');
 
-// Classic cards used in Step 0
+// Classic cards used in the lessons
 M('warwolf','Gene-Warped Warwolf','normal','EARTH',4,'Beast-Warrior',2000,100,'A Normal Monster with no effect. A plain Level 4 beater: no Tribute needed, and a high ATK for its Level.');
 M('dmagician','Dark Magician','normal','DARK',7,'Spellcaster',2500,2100,'A Normal Monster with no effect. Level 7, so it needs 2 Tributes to Normal Summon.');
 ST('axe','Axe of Despair','spell','Equip','The equipped monster gains 1000 ATK. When this card is sent from the field to the GY, you can Tribute 1 monster to put it on top of your Deck.');
@@ -224,20 +224,19 @@ const call=(type,tag,html)=>`<div class="call ${type}"><b class="tag">${tag}</b>
 const dbLink=n=>`https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&sess=1&rp=10&keyword=${encodeURIComponent(n)}&request_locale=en`;
 
 /* ============ LESSONS ============
- Step 0, Tengu 101 and Tengu 201 live in data/lessons-step0.js, lessons-101.js and lessons-201.js. Each file sets a function
+ Tengu 101 and Tengu 201 live in data/lessons-101.js and lessons-201.js. Each file sets a function
  that gets the lesson helpers and returns its lessons: {n, title, sub, min, cards:[card names], html, flash:[[question, answer]]}.
  cn('Card Name') links any real card by its exact name; call(type, tag, html) makes a callout. */
 function cn(name,label){const r=BYNAME.get(name);if(!r){console.warn('Lesson card not found:',name);return esc(label||name)}return `<button type="button" class="cref" data-rid="${r.id}">${esc(label||name)}</button>`}
 function nameTile(name){if(C[name])return tile(C[name]);const r=BYNAME.get(name);if(!r){console.warn('Lesson card not found:',name);return ''}
   return `<button type="button" class="ctile pic" data-rid="${r.id}" aria-label="${esc(r.n)}" style="background-image:url('${artURL(r)}')"></button>`}
 const lessonHelpers={cn,call,esc};
-const B=(window.TENGU_STEP0||(()=>[]))(lessonHelpers);
 const L=(window.TENGU_LESSONS_101||(()=>[]))(lessonHelpers);
 const L2=((window.TENGU_LESSONS_201||(()=>[]))(lessonHelpers)).map(l=>Object.assign({lv:'201'},l));
 const L3=[];
-const levelOf=l=>typeof l.n==='string'?'0':L2.includes(l)?'201':'101';
-const ALL=[...B,...L,...L2,...L3];
-const lessonLabel=l=>typeof l.n==='string'?`Step ${l.n}`:`${TW().lesson} ${l.n}`;
+const levelOf=l=>L2.includes(l)?'201':'101';
+const ALL=[...L,...L2,...L3];
+const lessonLabel=l=>`${TW().lesson} ${l.n}`;
 
 const LOCKED=[];
 
@@ -349,7 +348,7 @@ function setMeta(title,desc,key){
   const c=document.querySelector('link[rel="canonical"]');if(c)c.setAttribute('href',SITE+keyToPath(key));
 }
 const PAGEMETA={home:['Learn Tengu Format: Yu-Gi-Oh! as It Was in 2011','A free course for Tengu format Yu-Gi-Oh!: lessons from your first summon to tournament decks, every Tengu-legal card, deck lists and the September 2011 banlist.'],
-  course:['The Tengu Format Course: Step 0, 101 and 201','Every lesson in order: the Yu-Gi-Oh! basics, the 2011 rules and cards, Xyz Monsters, the staples and a guide to each main deck of Tengu format.'],
+  course:['The Tengu Format Course: 101 and 201','Every lesson in order: the 2011 rules and cards, Xyz Monsters, the staples and a guide to each main deck of Tengu format.'],
   flashcards:['Tengu Format Flashcards','Every quiz question from the Tengu course, to drill until it sticks.'],
   glossary:['Tengu Format Glossary','Every Yu-Gi-Oh! term used in Tengu format, explained in plain words.'],
   rules:['Tengu Format Rules: How a Duel Works in 2011','The 2011 Yu-Gi-Oh! rules in plain words: deck building, the turn, summoning, Synchro and Xyz Monsters, battle and chains.'],
@@ -435,7 +434,7 @@ function fitTables(root){
 const COD_POOL=["Reborn Tengu","Tour Guide From the Underworld","Number 39: Utopia","Leviair the Sea Dragon","T.G. Hyper Librarian","Effect Veiler","Maxx \"C\"","Monster Reborn","Dark Hole","Solemn Warning","Pot of Duality","Master Hyperion","Thunder King Rai-Oh","Steelswarm Roach","Trishula, Dragon of the Ice Barrier","Glow-Up Bulb","Spore","Lonefire Blossom","Necrovalley","Miracle Fusion","Legendary Six Samurai - Shi En","XX-Saber Faultroll","Archlord Kristya","Formula Synchron","Orient Dragon","Exiled Force","Sangan","Dandylion","Mystical Space Typhoon","Heavy Storm"];
 function renderHome(){
   const d=done();const d101=L.filter(l=>d.includes(l.n)).length;const started=ALL.some(l=>d.includes(l.n));
-  const next=(d101?L.find(l=>!d.includes(l.n)):ALL.find(l=>!d.includes(l.n)))||L[0]||B[0];
+  const next=(d101?L.find(l=>!d.includes(l.n)):ALL.find(l=>!d.includes(l.n)))||L[0];
   const art=n=>{const r=BYNAME.get(n);return r?`style="background-image:url('${artURL(r)}')"`:''};
   const pool=COD_POOL.map(n=>BYNAME.get(n)).filter(Boolean);
   const cod=pool.length?pool[Math.floor(Date.now()/864e5)%pool.length]:null;
@@ -452,7 +451,7 @@ function renderHome(){
   </section>
   <h2 class="hh">Where to start</h2>
   <div class="hpath">
-    <a href="#lesson-0.1"><span class="hnum">1</span><b>Never played?</b><span>Step 0 walks you through the whole game in seven parts, from reading a card to your first Synchro Summon.</span></a>
+    <a href="/basics/"><span class="hnum">1</span><b>New to Yu-Gi-Oh!?</b><span>Learn the basics in eight short lessons: the turn, summoning, battle, Spells, Traps and Chains.</span></a>
     <a href="#lesson-1"><span class="hnum">2</span><b>Played before?</b><span>Tengu 101 covers Xyz Monsters, the 2011 rules, the cards most decks play and how to pick your first deck.</span></a>
     <a href="#decks"><span class="hnum">3</span><b>Want a deck?</b><span>Browse the deck lists, open one in the builder, and lay it out on the practice board.</span></a>
   </div>
@@ -472,22 +471,20 @@ function renderHome(){
 function renderCourse(){
   const d=done();const d101=L.filter(l=>d.includes(l.n)).length;
   const started=ALL.some(l=>d.includes(l.n));
-  const next=(d101?L.find(l=>!d.includes(l.n)):ALL.find(l=>!d.includes(l.n)))||L[0]||B[0];
+  const next=(d101?L.find(l=>!d.includes(l.n)):ALL.find(l=>!d.includes(l.n)))||L[0];
   const heroBtns=started&&next
-    ?`<a class="btn primary" href="#lesson-${next.n}">Continue: ${lessonLabel(next)}, ${next.title} →</a>${typeof next.n==='string'?`<a class="btn" href="#lesson-1">Skip to Tengu 101</a>`:''}`
-    :`<a class="btn primary" href="#lesson-0.1">Never played? Start with Step 0 →</a><a class="btn" href="#lesson-1">I know the game: start Tengu 101</a>`;
-  const lcard=l=>`<a class="lcard ${d.includes(l.n)?'done':''}" href="#lesson-${l.n}"><span class="lnum ${typeof l.n==='string'?'wide':''}">${d.includes(l.n)?'✓':l.n}</span><span><h3>${l.title}</h3><p>${l.sub}</p><span class="pill">${l.min} min · ${l.flash.length} flashcards</span></span></a>`;
+    ?`<a class="btn primary" href="#lesson-${next.n}">Continue: ${lessonLabel(next)}, ${next.title} →</a><a class="btn" href="/basics/">Learn the basics</a>`
+    :`<a class="btn primary" href="#lesson-1">Start Tengu 101 →</a><a class="btn" href="/basics/">New? Learn the basics</a>`;
+  const lcard=l=>`<a class="lcard ${d.includes(l.n)?'done':''}" href="#lesson-${l.n}"><span class="lnum">${d.includes(l.n)?'✓':l.n}</span><span><h3>${l.title}</h3><p>${l.sub}</p><span class="pill">${l.min} min · ${l.flash.length} flashcards</span></span></a>`;
   const lock=x=>`<div class="lcard locked"><span class="lnum">${x[0]}</span><span><h3>${x[2]}</h3><p>${x[3]}</p><span class="pill">Coming soon</span></span></div>`;
   const total=L.length+L2.length+LOCKED.filter(x=>!L2.some(l=>l.n===x[0])).length;
   app.innerHTML=`
   <section class="hero">
     <h1>Learn Tengu format, one step at a time.</h1>
-    <p>A course on Yu-Gi-Oh! as it was played in 2011. Brand new, or back after years away? Step 0 teaches the game from the ground up. Already know how to play? Jump to Tengu 101. Short lessons, plain words, flashcards and a practice board.</p>
+    <p>A course on Yu-Gi-Oh! as it was played in 2011. It starts with what makes Tengu different. Short lessons, plain words, flashcards and a practice board.</p>
     ${progressHTML(d101,L.length)}
     <div class="hero-btns">${heroBtns}</div>
   </section>
-  <section class="level-block"><div class="level-head"><span class="level-tag zero">Step 0</span><h2>How to play Yu-Gi-Oh!</h2><p>The whole game from scratch: the goal, the cards, the turn, summoning, battle, Spells and Traps, Chains, then Synchro Monsters. Know it already? <a href="#lesson-1">Skip to Tengu 101</a>.</p></div>
-  <div class="lessons">${B.map(lcard).join('')}</div></section>
   <section class="level-block"><div class="level-head"><span class="level-tag">101</span><h2>What makes Tengu, Tengu?</h2><p>What changed since Edison, Xyz Summoning, the 2011 rules, the cards most decks play, who can stop what, and picking a first deck.</p></div>
   <div class="lessons">${[...L.map(lcard),...LOCKED.filter(x=>x[1]==='101'&&!L.some(l=>l.n===x[0])).map(lock)].join('')}</div></section>
   <section class="level-block"><div class="level-head"><span class="level-tag">201</span><h2>How do I play each deck?</h2><p>A full guide to each main deck: its key cards, a turn played step by step, common mistakes and how to beat it.</p></div>
@@ -524,11 +521,13 @@ function renderOpponents(sel){
 }
 
 function renderLesson(key){
+  // Step 0 moved to its own page for every format, /basics/ (Zack, 2026-12-26). Old links go to the matching lesson there.
+  if(/^0\.\d$/.test(key)){const to=['the-goal-of-the-game','reading-a-card','the-field-and-the-turn','summoning-monsters','battle','spells-traps-and-chains','a-practice-turn'][key.slice(2)-1];location.replace('/basics/'+(to?to+'/':''));return}
   const idx=ALL.findIndex(x=>String(x.n)===key);if(idx<0){renderCourse();return}
-  const l=ALL[idx];const n=l.n;const basics=typeof n==='string';
+  const l=ALL[idx];const n=l.n;
   const isDone=done().includes(n);const prev=ALL[idx-1],next=ALL[idx+1];
   const sep=TW().sep;const lvl=levelOf(l);const grp=lvl==='201'?L2:lvl==='301'?L3:L;
-  const crumb=basics?`Step 0: The Basics${sep}Part ${B.indexOf(l)+1} of ${B.length}`:`Tengu ${lvl}${sep}${TW().lesson} ${n} (${grp.indexOf(l)+1} of ${grp.length})`;
+  const crumb=`Tengu ${lvl}${sep}${TW().lesson} ${n} (${grp.indexOf(l)+1} of ${grp.length})`;
   // Wide layout: the reading column on the left (kept to a comfortable line length), and a sticky sidebar
   // with the lesson's cards, its goals and an "On this page" list. On narrow screens the sidebar sits on top.
   app.innerHTML=`<article class="lesson wide">
@@ -597,14 +596,14 @@ function renderFlash(){
   app.innerHTML=`<div class="read"><h1 style="font-size:32px;margin-bottom:6px">Flashcards</h1>
   <p class="note">Every quiz question from the course. Mark the ones you know, and repeat the rest.</p>
   <div class="fc-top" style="margin:14px 0"><label for="fcsel"><b>Set</b></label>
-    <select id="fcsel"><option value="all">All lessons</option><option value="basics" ${sel==='basics'?'selected':''}>All of Step 0: The Basics</option>${ALL.map(l=>`<option value="${l.n}" ${String(sel)===String(l.n)?'selected':''}>${lessonLabel(l)}: ${l.title}</option>`).join('')}<option value="unknown" ${sel==='unknown'?'selected':''}>Only cards I don't know yet</option></select>
+    <select id="fcsel"><option value="all">All lessons</option>${ALL.map(l=>`<option value="${l.n}" ${String(sel)===String(l.n)?'selected':''}>${lessonLabel(l)}: ${l.title}</option>`).join('')}<option value="unknown" ${sel==='unknown'?'selected':''}>Only cards I don't know yet</option></select>
     <button class="btn small" id="shuf">Shuffle</button><button class="btn small" id="resetk">Reset known</button></div>
   <div id="fcmount"></div></div>`;
   const s=document.getElementById('fcsel');if(sel==='all')s.value='all';
   function load(shuffle){
     const v=s.value;store.set('fcset',v);const known=new Set(store.get('known',[]));
     let deck=allCards();
-    if(v==='unknown')deck=deck.filter(d=>!known.has(d.id));else if(v==='basics')deck=deck.filter(d=>typeof d.lesson==='string');else if(v!=='all')deck=deck.filter(d=>String(d.lesson)===v);
+    if(v==='unknown')deck=deck.filter(d=>!known.has(d.id));else if(v!=='all')deck=deck.filter(d=>String(d.lesson)===v);
     if(shuffle)deck=deck.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
     mountFlash(document.getElementById('fcmount'),deck,true);
   }
@@ -1959,7 +1958,7 @@ const TOOLBOX=["r50091196","r90953320","r26593852","r50321796","r73580471","r445
 const inst=(id,pos)=>({u:uid++,id,pos:pos||'atk'});
 const PRESETS={
   empty:{label:'Empty board',build(){}},
-  synchro:{label:'Step 0.7: Synchro Summon',build(s){s.you.m[1]=inst('r67441435');s.you.m[2]=inst('r10028593');s.opp.m[2]=inst('r70095154')}},
+  synchro:{label:'Synchro Summon',build(s){s.you.m[1]=inst('r67441435');s.you.m[2]=inst('r10028593');s.opp.m[2]=inst('r70095154')}},
   utopia:{label:'Lesson 2: Number 39: Utopia',build(s){s.you.m[1]=inst('r10028593');s.you.m[3]=inst('r10028593');s.opp.m[2]=inst('r71564252')}},
   tour:{label:'Lesson 4: Tour Guide and Sangan',build(s){s.you.m[1]=inst('r10802915');s.you.m[2]=inst('r26202165');s.opp.m[2]=inst('r70095154');s.you.ban=[inst('r10028593')]}},
 };

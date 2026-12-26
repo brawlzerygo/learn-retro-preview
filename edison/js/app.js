@@ -99,7 +99,7 @@ M('assailant','Night Assailant','effect','DARK',3,'Fiend',200,500,'FLIP: Destroy
 M('nimble','Gravekeeper\'s Spy','effect','DARK',4,'Spellcaster',1200,2000,'FLIP: Special Summon 1 "Gravekeeper\'s" monster with 1500 or less ATK from your Deck.');
 M('bestiari','Gladiator Beast Bestiari','effect','WIND',4,'Winged Beast',1500,800,'When Special Summoned by a "Gladiator Beast" effect, destroy 1 Spell or Trap.');
 
-// Classic cards used in Step 0
+// Classic cards used in the lessons
 M('warwolf','Gene-Warped Warwolf','normal','EARTH',4,'Beast-Warrior',2000,100,'A Normal Monster with no effect. A plain Level 4 beater: no Tribute needed, and a high ATK for its Level.');
 M('dmagician','Dark Magician','normal','DARK',7,'Spellcaster',2500,2100,'A Normal Monster with no effect. Level 7, so it needs 2 Tributes to Normal Summon.');
 ST('axe','Axe of Despair','spell','Equip','The equipped monster gains 1000 ATK. When this card is sent from the field to the GY, you can Tribute 1 monster to put it on top of your Deck.');
@@ -261,7 +261,7 @@ ${call('key','The big idea','<p>In Edison, almost every monster can become part 
 <p>You also ask: "What can my opponent <b>turn</b> their monsters into?"</p>
 <p>Two weak monsters on the field can be a real threat. That is the main way of thinking in Edison. Everything else in this course builds on it.</p>
 <h2>What Edison 101 covers</h2>
-<p>Edison 101 treats Edison as your first format. You learn how a match works and how to read card text, then Synchro Summoning, the Extra Deck and tokens, the staple cards you will meet in every game, the banlist, and finally a full first game, turn by turn. If you have never played at all, Step 0 teaches the basic rules first.</p>
+<p>Edison 101 treats Edison as your first format. You learn how a match works and how to read card text, then Synchro Summoning, the Extra Deck and tokens, the staple cards you will meet in every game, the banlist, and finally a full first game, turn by turn. If you have never played at all, <a href="/basics/">Learn the basics</a> teaches the rules first.</p>
 <div class="recap"><h2>Recap</h2><ul><li>A retro format freezes one moment of the game. Edison freezes April 2010.</li><li>It is named after the 75th Shonen Jump Championship, in Edison, New Jersey, the last one before the YCS.</li><li>Synchro Monsters are the big idea. They wait in the Extra Deck.</li><li>A small monster is worth its effect and its Level.</li><li>Always ask: what can my opponent turn their monsters into?</li></ul></div>`,
 flash:[
 ['Why is the format called "Edison"?','It copies the 75th Shonen Jump Championship, held in Edison, New Jersey, in April 2010. Players froze the cards and rules from that moment.'],
@@ -662,272 +662,6 @@ flash:[
 ['Green Gadget is summoned. What does it add?','Red Gadget.']
 ]});
 
-/* ============ STEP 0: THE BASICS ============
- For players who have never played, or forgot how. n is a string ('0.1'), so these never mix with the numbered Edison lessons. */
-const B=[];
-const skip=`<div class="skipbar"><span>Already know how to play? This part is optional.</span><a class="btn small" href="#lesson-1">Skip to Edison 101 →</a></div>`;
-
-B.push({n:'0.1',title:'The Goal and the Cards',sub:'How you win, what you start with, and how to read a card.',min:6,
-cards:['warwolf','sangan','mst','mirror'],
-html:`${skip}
-<div class="goals"><h4>What you will learn</h4><ul><li>How a game is won</li><li>What each player starts with</li><li>The three kinds of cards, and how to read a monster</li></ul></div>
-<h2>The goal</h2>
-<p>Yu-Gi-Oh! is a game for two players. Each player has a Deck of cards. You take turns playing cards to attack your opponent and to stop their plans.</p>
-<p>Each player starts with <b>8000 Life Points</b> (LP). You win when:</p>
-<ul><li>Your opponent's LP hits 0, or</li><li>Your opponent has to draw a card but their Deck is empty, or</li><li>A card says you win. The famous one is Exodia: hold all 5 pieces in your hand.</li></ul>
-<p>Almost every game is won the first way. You lower your opponent's LP with attacks and effects until it reaches 0.</p>
-<h2>What you start with</h2>
-<div class="tbl-wrap"><table><thead><tr><th>Deck</th><th>Size</th><th>Description</th></tr></thead><tbody>
-<tr><td>Main Deck</td><td>40 to 60 cards</td><td>The pile you draw from. Most players use exactly 40, so they draw their best cards more often.</td></tr>
-<tr><td>Extra Deck</td><td>0 to 15 cards</td><td>Special monsters that wait on the side. You never draw from it. Edison 101 covers it in Lesson 5.</td></tr>
-<tr><td>Side Deck</td><td>0 to 15 cards</td><td>Spare cards you can swap in between games of a match.</td></tr>
-</tbody></table></div>
-<p>At the start, both players shuffle and draw <b>5 cards</b>. That is your opening hand.</p>
-<p>You can have up to <b>3 copies</b> of any card, unless the banlist says fewer. Lesson 8 covers the banlist.</p>
-<h2>The three kinds of cards</h2>
-<p>You can tell them apart by the color of the frame.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Card type</th><th>Frame color</th><th>Description</th><th>Example</th></tr></thead><tbody>
-<tr><td>Monster</td><td>Yellow, orange, blue, purple or white</td><td>Attacks and defends on the field. Yellow is a Normal Monster, orange has an effect, blue is Ritual, purple is Fusion and white is Synchro.</td><td>${c('sangan')}</td></tr>
-<tr><td>Spell</td><td>Green</td><td>A one-time trick or a lasting bonus. Usually played on your own turn.</td><td>${c('mst')}</td></tr>
-<tr><td>Trap</td><td>Pink</td><td>A surprise. Set it face-down first, then spring it later, often on your opponent's turn.</td><td>${c('mirror')}</td></tr>
-</tbody></table></div>
-${call('analogy','Think of it like this','<p>Monsters are your soldiers. Spells are the orders you give on your turn. Traps are the ambush you set up and wait to spring.</p>')}
-<h2>How to read a monster</h2>
-<p>Tap ${c('warwolf')} above to see it big. Every monster has the same parts:</p>
-<ul>
-<li><b>Name</b> at the top.</li>
-<li><b>Attribute</b>, the symbol in the top right: DARK, LIGHT, EARTH, WATER, FIRE, or WIND.</li>
-<li><b>Level</b>, the stars under the name. Gene-Warped Warwolf has 4. The Level decides how hard a monster is to summon.</li>
-<li><b>Type</b>, in brackets above the text, like [Beast-Warrior] or [Fiend / Effect].</li>
-<li><b>Text</b>: either a bit of story (no effect) or its effect.</li>
-<li><b>ATK</b> (attack) and <b>DEF</b> (defense) at the bottom.</li>
-</ul>
-${call('rule','Old card words','<p>Cards from 2010 often say <b>"remove from play."</b> Newer cards say <b>"banish."</b> They mean the same thing: the card goes to a pile set apart from the Graveyard, and it is very hard to get back.</p>')}
-<div class="recap"><h2>Recap</h2><ul><li>Both players start with 8000 LP and 5 cards. Bring your opponent to 0.</li><li>The Main Deck is 40 to 60 cards. You may run up to 3 copies of a card.</li><li>Monsters fight, Spells are tricks you play on your turn, Traps are set and sprung later.</li><li>A monster has a Level, Attribute, Type, ATK, and DEF.</li></ul></div>`,
-flash:[
-['How many Life Points does each player start with?','8000.'],
-['Name the three ways to win.','Bring your opponent\'s LP to 0, they must draw from an empty Deck, or a card says you win (like Exodia).'],
-['How big is a Main Deck?','40 to 60 cards. Most players use exactly 40.'],
-['How many cards do you draw to start?','5.'],
-['What color frame does a Trap Card have?','Pink. Spells are green, and monsters are yellow, orange, blue, purple or white.'],
-['What does "remove from play" mean?','The same as "banish." The card goes to a separate pile, not the Graveyard.']
-]});
-
-B.push({n:'0.2',title:'The Field and the Turn',sub:'Where cards go, and the six phases of every turn.',min:7,
-cards:['warwolf','mst'],
-html:`${skip}
-<div class="goals"><h4>What you will learn</h4><ul><li>The zones on the field</li><li>The phases of a turn, in order</li><li>What you can do in each one</li></ul></div>
-<h2>The field</h2>
-<p>Each player has their own side of the table. It has these spots:</p>
-<div class="tbl-wrap"><table><thead><tr><th>Zone</th><th>Number</th><th>Description</th></tr></thead><tbody>
-<tr><td>Monster Zones</td><td>5</td><td>Your monsters, face-up or face-down</td></tr>
-<tr><td>Spell &amp; Trap Zones</td><td>5</td><td>Your Spells and Traps, face-up or set face-down</td></tr>
-<tr><td>Field Zone</td><td>1</td><td>A Field Spell. In 2010 there is only one for the whole table (Lesson 10).</td></tr>
-<tr><td>Deck</td><td>1 pile</td><td>Face-down. You draw from the top.</td></tr>
-<tr><td>Graveyard (GY)</td><td>1 pile</td><td>Face-up. Used and destroyed cards go here. Either player can look through it.</td></tr>
-<tr><td>Extra Deck</td><td>1 pile</td><td>Face-down. Only you can look at it.</td></tr>
-</tbody></table></div>
-<p>Banished cards sit face-up in their own pile, away from the Graveyard.</p>
-${call('analogy','Think of it like this','<p>The Graveyard is a discard pile, but a busy one. Many cards can pull things back out of it. A banished card is gone from the game, almost for good.</p>')}
-<h2>The six phases</h2>
-<p>Every turn goes through the same phases, in the same order.</p>
-<ol class="steps">
-<li><div><b>Draw Phase.</b> Draw 1 card.</div></li>
-<li><div><b>Standby Phase.</b> Usually nothing happens. Some cards say "during your Standby Phase" and act here.</div></li>
-<li><div><b>Main Phase 1.</b> Most of your turn. Summon monsters, play Spells, set Traps, use effects.</div></li>
-<li><div><b>Battle Phase.</b> Attack with your monsters. Optional: you can skip it.</div></li>
-<li><div><b>Main Phase 2.</b> Like Main Phase 1. Use it for anything you want to do after your attacks.</div></li>
-<li><div><b>End Phase.</b> "End of turn" effects happen. If you hold more than 6 cards, discard down to 6.</div></li>
-</ol>
-<p>Then your opponent takes a turn, through the same six phases.</p>
-${call('rule','The first turn','<p>The player who goes first <b>cannot attack</b> on their first turn. They skip the Battle Phase. In Edison, they still draw a card in their Draw Phase (modern rules skip that draw).</p>')}
-<h2>What you can do in Main Phase</h2>
-<ul>
-<li>Normal Summon or Set <b>one</b> monster (Lesson 0.3)</li>
-<li>Special Summon as many monsters as your cards allow</li>
-<li>Play Spells and set Spells and Traps, as many as you have zones for</li>
-<li>Change a monster's position, once per monster</li>
-<li>Use monster effects</li>
-</ul>
-${call('mistake','Common beginner mistakes','<ul><li>Attacking on the very first turn of the game. The first player cannot.</li><li>Forgetting Main Phase 2. A monster you summon after battle is safer, because your opponent has seen your attacks.</li><li>Ending your turn with 7 cards. Discard down to 6.</li></ul>')}
-<div class="recap"><h2>Recap</h2><ul><li>5 Monster Zones, 5 Spell &amp; Trap Zones, a Field Zone, a Deck, a Graveyard, and an Extra Deck.</li><li>Draw, Standby, Main 1, Battle, Main 2, End.</li><li>The first player cannot attack on turn 1.</li><li>Discard down to 6 in your End Phase.</li></ul></div>`,
-flash:[
-['Name the six phases in order.','Draw, Standby, Main Phase 1, Battle, Main Phase 2, End.'],
-['How many Monster Zones does each player have?','5. Each player also has 5 Spell & Trap Zones.'],
-['Can the first player attack on turn 1?','No. They skip the Battle Phase on their first turn.'],
-['What is the hand size limit?','6 cards. Discard down to 6 in your End Phase.'],
-['Who can look at your Graveyard?','Both players. It is public.'],
-['In which phases can you Normal Summon or Flip Summon?','Main Phase 1 and Main Phase 2. Card effects can Special Summon in other phases too.']
-]});
-
-B.push({n:'0.3',title:'Summoning Monsters',sub:'Normal Summon, Set, Tribute, Flip, and Special Summon.',min:8,
-cards:['warwolf','caius','dmagician','morphing','cyberdragon'],
-html:`${skip}
-<div class="goals"><h4>What you will learn</h4><ul><li>The once-per-turn Normal Summon</li><li>Tributes for bigger monsters</li><li>Positions, Flip Summons, and Special Summons</li></ul></div>
-<h2>The Normal Summon</h2>
-<p>Once per turn, in your Main Phase, you can put one monster from your hand onto the field. That is your <b>Normal Summon</b>.</p>
-<p>You choose how it goes down:</p>
-<ul><li><b>Summon it</b> face-up in <b>Attack Position</b> (card upright). It can attack.</li><li><b>Set it</b> face-down in <b>Defense Position</b> (card sideways). Your opponent cannot see it. Setting a monster uses your Normal Summon too.</li></ul>
-${call('key','The rule','<p>One Normal Summon or Set per turn. That is it.</p>')}
-<h2>Tribute Summons: bigger monsters cost more</h2>
-<p>A monster's Level decides what it costs to Normal Summon.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Level</th><th>Tributes needed</th><th>Example</th></tr></thead><tbody>
-<tr><td>1 to 4</td><td>None</td><td>${c('warwolf')} (Level 4)</td></tr>
-<tr><td>5 or 6</td><td>1 monster</td><td>${c('caius')} (Level 6)</td></tr>
-<tr><td>7 or higher</td><td>2 monsters</td><td>${c('dmagician')} (Level 7)</td></tr>
-</tbody></table></div>
-<p>To <b>Tribute</b>, you send monsters you control to the Graveyard. A Tribute Summon <b>is</b> your Normal Summon for the turn.</p>
-${call('analogy','Think of it like this','<p>A big monster is an expensive purchase. You pay for it with the monsters you already have on the field.</p>')}
-<h2>Positions</h2>
-<ul>
-<li><b>Attack Position</b>: face-up, upright. It can attack. If it is attacked, its ATK is used.</li>
-<li><b>Defense Position</b>: sideways. It cannot attack. If it is attacked, its DEF is used. It can be face-up or face-down.</li>
-</ul>
-<p>Once per turn, you can switch a monster's position. You cannot switch it the turn it was summoned, or after it attacked that turn.</p>
-<h2>Flip Summons</h2>
-<p>A Set (face-down) monster can be turned face-up into Attack Position. That is a <b>Flip Summon</b>. You cannot do it the turn you Set the monster. It does not use your Normal Summon.</p>
-<p>Some monsters have <b>FLIP</b> effects, like ${c('morphing')}. They work when the monster is flipped face-up, by a Flip Summon, by being attacked while face-down, or by a card effect.</p>
-<h2>Special Summons</h2>
-<p>A <b>Special Summon</b> is any summon that a card makes happen. There is <b>no limit</b> on how many you can do in a turn.</p>
-<ul><li>Some monsters summon themselves. ${c('cyberdragon')} can be Special Summoned from your hand if your opponent controls a monster and you control none.</li><li>Some cards bring monsters back from the Graveyard, or pull them from the Deck.</li></ul>
-<p>Edison's big new summon, the Synchro Summon, is a Special Summon. That is why it does not use your Normal Summon. Lesson 4 shows how it works.</p>
-${call('mistake','Common beginner mistakes','<ul><li>Normal Summoning, then also Setting a monster. That is two. You only get one.</li><li>Trying to Tribute Summon a Level 7 with one Tribute. It needs two.</li><li>Flip Summoning the turn you Set the monster.</li></ul>')}
-<div class="recap"><h2>Recap</h2><ul><li>One Normal Summon or Set per turn.</li><li>Level 5 and 6 need 1 Tribute. Level 7 and up need 2.</li><li>Attack Position uses ATK. Defense Position uses DEF and cannot attack.</li><li>Special Summons have no limit.</li></ul></div>`,
-flash:[
-['How many times per turn can you Normal Summon?','Once. Setting a monster counts as your Normal Summon too.'],
-['How many Tributes does a Level 6 monster need?','1.'],
-['How many Tributes does a Level 8 monster need?','2.'],
-['Does a Special Summon use your Normal Summon?','No. You can Special Summon as many times as your cards allow.'],
-['Can a monster in Defense Position attack?','No.'],
-['You Set a monster this turn. Can you Flip Summon it now?','No. Wait until a later turn.'],
-['When does a FLIP effect work?','When the monster is turned face-up: by a Flip Summon, by being attacked face-down, or by a card effect.']
-]});
-
-B.push({n:'0.4',title:'Battle and Life Points',sub:'How attacks work, and how damage is worked out.',min:8,
-cards:['warwolf','sangan','marshmallon'],
-html:`${skip}
-<div class="goals"><h4>What you will learn</h4><ul><li>How to declare an attack</li><li>The battle math, with examples</li><li>Direct attacks and face-down monsters</li></ul></div>
-<h2>Declaring an attack</h2>
-<p>In your Battle Phase, pick one of your face-up Attack Position monsters and pick a target: one of your opponent's monsters. Each monster can attack <b>once per turn</b>.</p>
-<p>If your opponent controls <b>no monsters</b>, you can attack them <b>directly</b>. They lose LP equal to your monster's ATK.</p>
-<h2>The battle math</h2>
-<p>Your attacking monster's ATK is compared with the target. Which number you compare against depends on the target's position.</p>
-<h3>Attacking a monster in Attack Position: ATK against ATK</h3>
-<div class="tbl-wrap"><table><thead><tr><th>Situation</th><th>What happens</th></tr></thead><tbody>
-<tr><td>Your ATK is higher</td><td>Their monster is destroyed. They lose the difference in LP.</td></tr>
-<tr><td>Your ATK is lower</td><td>Your monster is destroyed. You lose the difference.</td></tr>
-<tr><td>They are equal</td><td>Both monsters are destroyed. Nobody loses LP.</td></tr>
-</tbody></table></div>
-<p>Example: ${c('warwolf')} (2000 ATK) attacks ${c('sangan')} (1000 ATK) in Attack Position. Sangan is destroyed. Your opponent loses 2000 minus 1000 = <b>1000 LP</b>.</p>
-<h3>Attacking a monster in Defense Position: ATK against DEF</h3>
-<div class="tbl-wrap"><table><thead><tr><th>Situation</th><th>What happens</th></tr></thead><tbody>
-<tr><td>Your ATK is higher</td><td>Their monster is destroyed. <b>Nobody loses LP.</b></td></tr>
-<tr><td>Your ATK is lower</td><td>Nothing is destroyed. <b>You</b> lose the difference.</td></tr>
-<tr><td>They are equal</td><td>Nothing happens.</td></tr>
-</tbody></table></div>
-<p>Example: Warwolf (2000 ATK) attacks Sangan in Defense Position (600 DEF). Sangan is destroyed, but your opponent loses no LP.</p>
-${call('analogy','Think of it like this','<p>A monster in Defense Position is behind a shield. You can break the shield, but the hit does not reach the player behind it.</p>')}
-<h2>Attacking a face-down monster</h2>
-<p>When you attack a Set monster, it is flipped face-up first. Then the battle is worked out with its DEF. If it has a FLIP effect, that effect happens.</p>
-<p>You do not know what you are hitting. A face-down ${c('marshmallon')} cannot be destroyed in battle, and it costs you 1000 LP when you attack it face-down.</p>
-<h2>Life Points</h2>
-<ul><li>LP go down from battle damage and from card effects ("deal 500 damage").</li><li>Some cards also make you <b>pay</b> LP as a cost, like Solemn Judgment.</li><li>Some cards let you gain LP.</li><li>When a player's LP reach 0, they lose right away.</li></ul>
-${call('mistake','Common beginner mistakes','<ul><li>Taking damage when your monster destroys a Defense Position monster. Nobody takes damage then.</li><li>Attacking directly while your opponent still has a monster, even a face-down one.</li><li>Attacking twice with the same monster.</li></ul>')}
-<div class="recap"><h2>Recap</h2><ul><li>Each Attack Position monster can attack once per turn.</li><li>ATK against ATK: the loser is destroyed, and its controller takes the difference.</li><li>ATK against DEF: no damage to the defender. A wall that is too strong hurts the attacker.</li><li>No monsters to protect them? Attack directly.</li></ul></div>`,
-flash:[
-['Your 2000 ATK monster attacks a 1500 ATK monster in Attack Position. What happens?','Their monster is destroyed and they lose 500 LP.'],
-['Your 1800 ATK monster attacks a 2000 DEF monster in Defense Position. What happens?','Nothing is destroyed. You lose 200 LP.'],
-['Your 1900 ATK monster attacks a 1000 DEF monster in Defense Position. Does your opponent lose LP?','No. Their monster is destroyed, but Defense Position stops the damage.'],
-['Two monsters with 1800 ATK battle in Attack Position. What happens?','Both are destroyed. Nobody loses LP.'],
-['When can you attack your opponent directly?','When they control no monsters at all.'],
-['You attack a face-down monster. What happens first?','It is flipped face-up. Then the battle is worked out with its DEF.']
-]});
-
-B.push({n:'0.5',title:'Spells, Traps, and Effects',sub:'Each kind of Spell and Trap, and the kinds of monster effects.',min:9,
-cards:['avarice','axe','whirlwind','moon','mirror','call','judgment'],
-html:`${skip}
-<div class="goals"><h4>What you will learn</h4><ul><li>The kinds of Spells, and when you can play each</li><li>How Traps work</li><li>The kinds of monster effects, and costs</li></ul></div>
-<h2>Spells</h2>
-<p>You can play a Spell from your hand in your Main Phase. You can also Set it face-down to use later. The small icon on the card tells you its kind.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Spell type</th><th>Description</th><th>Example</th></tr></thead><tbody>
-<tr><td>Normal</td><td>Does its thing once, then goes to the Graveyard.</td><td>${c('avarice')}</td></tr>
-<tr><td>Equip</td><td>Attaches to a monster. It stays while that monster stays face-up on the field.</td><td>${c('axe')}</td></tr>
-<tr><td>Continuous</td><td>Stays on the field and keeps working.</td><td>${c('whirlwind')}</td></tr>
-<tr><td>Field</td><td>Goes in the Field Zone and changes the whole field.</td><td></td></tr>
-<tr><td>Ritual</td><td>Used to summon a Ritual Monster. Rare in Edison.</td><td></td></tr>
-<tr><td>Quick-Play</td><td>The fast Spell. Play it in any phase of your turn, or Set it to use on your opponent's turn.</td><td>${c('moon')}</td></tr>
-</tbody></table></div>
-<h2>Traps</h2>
-<p>A Trap must be <b>Set face-down first</b>. You cannot activate it the turn you Set it. From the next turn on, you can activate it on <b>either player's turn</b>, as soon as what it needs happens.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Trap type</th><th>Description</th><th>Example</th></tr></thead><tbody>
-<tr><td>Normal</td><td>Does its thing once, then goes to the Graveyard.</td><td>${c('mirror')}</td></tr>
-<tr><td>Continuous</td><td>Stays on the field and keeps working.</td><td>${c('call')}</td></tr>
-<tr><td>Counter</td><td>The fastest card in the game. Usually stops something.</td><td>${c('judgment')}</td></tr>
-</tbody></table></div>
-${call('analogy','Think of it like this','<p>A Spell is a move you make. A Trap is a tripwire. You lay it down, wait, and it goes off when your opponent steps on it.</p>')}
-<h2>Monster effects</h2>
-<p>Orange-framed monsters have effects. They come in five kinds. You do not need to memorize the names yet, but they explain when an effect can happen.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Effect type</th><th>When it works</th><th>Example</th></tr></thead><tbody>
-<tr><td>Continuous</td><td>Always on while the monster is face-up. Nothing to activate.</td><td>${c('marshmallon')} cannot be destroyed in battle</td></tr>
-<tr><td>Ignition</td><td>You choose to use it in your Main Phase.</td><td>${c('sorcerer')}</td></tr>
-<tr><td>Trigger</td><td>Happens when something specific happens.</td><td>${c('sangan')}, when it is sent from the field to the Graveyard</td></tr>
-<tr><td>Flip</td><td>Happens when the monster is flipped face-up.</td><td>${c('morphing')}</td></tr>
-<tr><td>Quick</td><td>Can be used on either player's turn, like a Trap.</td><td>${c('ddcrow')}</td></tr>
-</tbody></table></div>
-<h2>Costs and targets</h2>
-<p>Many cards say something like "<b>Pay 800 LP</b>" or "<b>discard 1 card</b>" before the main effect. That first part is the <b>cost</b>. You pay it when you activate the card. If the card is stopped, you still lost the cost.</p>
-<p>A card <b>targets</b> when it picks a specific card, like ${c('moon')} ("change 1 face-up monster"). A card that hits everything, like Mirror Force, does not target.</p>
-${call('mistake','Common beginner mistakes','<ul><li>Setting a Trap and using it the same turn.</li><li>Playing a Normal Spell on your opponent\'s turn. Only Quick-Play Spells can be used then, and only if they were Set before.</li><li>Expecting the cost back when your card gets stopped.</li></ul>')}
-<div class="recap"><h2>Recap</h2><ul><li>Spells: play them in your Main Phase. Quick-Plays are faster.</li><li>Traps: Set first, wait a turn, then use them on either turn.</li><li>Monster effects: Continuous, Ignition, Trigger, Flip, and Quick.</li><li>Costs are paid up front, even if the card gets stopped.</li></ul></div>`,
-flash:[
-['Can you activate a Trap the turn you Set it?','No. Wait until the next turn, yours or your opponent\'s.'],
-['Which kind of Spell can you use on your opponent\'s turn?','A Quick-Play Spell that you Set on an earlier turn.'],
-['What happens to a Normal Spell after it resolves?','It goes to the Graveyard.'],
-['What is the fastest kind of card?','Counter Traps.'],
-['Sangan\'s effect works when it is sent from the field to the Graveyard. What kind of effect is that?','A Trigger Effect.'],
-['Your card is negated. Do you get its cost back?','No. The cost was paid when you activated it.']
-]});
-
-B.push({n:'0.6',title:'Chains and Priority',sub:'What happens when both players respond to each other.',min:9,
-cards:['moon','mirror','mst','judgment','storm','call'],
-html:`${skip}
-<div class="goals"><h4>What you will learn</h4><ul><li>What a Chain is</li><li>Why Chains resolve backwards</li><li>Spell Speed, and who gets to act first</li></ul></div>
-<h2>The idea</h2>
-<p>When you activate a card, your opponent gets a chance to respond before it happens. Then you get a chance to respond to their response. Cards stack up like this into a <b>Chain</b>.</p>
-<ul><li>The first card is <b>Chain Link 1</b>.</li><li>A response to it is <b>Chain Link 2</b>, and so on.</li><li>When nobody wants to add anything, the Chain <b>resolves backwards</b>: the last card added happens first.</li></ul>
-${call('analogy','Think of it like this','<p>A stack of plates. Each new card goes on top. When you clear the stack, you take the top plate first.</p>')}
-<h2>An example</h2>
-<p>It is your turn. Gene-Warped Warwolf attacks. Your opponent has ${c('mirror')} set. You hold ${c('moon')}, a Quick-Play Spell.</p>
-<div class="timeline">
-<div class="tl"><b>Opponent</b><span>Your monster attacks. They activate Mirror Force (Chain Link 1).</span></div>
-<div class="tl"><b>You</b><span>You respond with Book of Moon on your own Warwolf (Chain Link 2).</span></div>
-<div class="tl"><b>Link 2</b><span>Book of Moon resolves first. Warwolf turns face-down in Defense Position.</span></div>
-<div class="tl"><b>Link 1</b><span>Mirror Force resolves. It destroys Attack Position monsters only, so Warwolf survives.</span></div>
-</div>
-${call('rule','Destroying a card does not stop it','<p>Once a Normal Spell or Trap is activated, it resolves even if it gets destroyed on the Chain. Chaining '+c('mst')+' to Mirror Force does <b>not</b> save your monsters. Only a card that <b>negates</b>, like '+c('judgment')+', stops it. Continuous Spells and Traps are different: they do need to stay on the field to work.</p>')}
-<h2>Spell Speed: who can respond to what</h2>
-<p>Every card and effect has a <b>Spell Speed</b> from 1 to 3. To respond on a Chain, your card must be Spell Speed 2 or higher, <b>and</b> at least as fast as the card it responds to.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Spell Speed</th><th>Cards</th><th>Can it respond?</th></tr></thead><tbody>
-<tr><td>1</td><td>Normal, Equip, Continuous, Field and Ritual Spells. Ignition, Trigger and Flip effects.</td><td>No. It can only start a Chain.</td></tr>
-<tr><td>2</td><td>Quick-Play Spells, Normal and Continuous Traps, Quick Effects</td><td>Yes, to Speed 1 or 2</td></tr>
-<tr><td>3</td><td>Counter Traps</td><td>Yes, to anything. Only another Counter Trap can respond to it.</td></tr>
-</tbody></table></div>
-<p>Example: your opponent activates ${c('storm')} (Speed 1). You can chain a set ${c('judgment')} (Speed 3) to negate it. Or you can chain a set Trap like ${c('call')} (Speed 2) to use it before Heavy Storm destroys it. You cannot chain Mirror Force, because nothing is attacking.</p>
-<h2>Priority: who acts first</h2>
-<p>The <b>turn player</b>, the one whose turn it is, always gets the first chance to act in each phase. After they do something, the opponent gets a chance to respond. Then it goes back and forth.</p>
-<p>In Edison there is one important extra: once your monster is summoned, you can use its Ignition Effect before your opponent can respond. A card that negates the summon itself, like Solemn Judgment, still comes first. Lesson 10 covers this in detail, along with "missing the timing" and the Damage Step.</p>
-${call('mistake','Common beginner mistakes','<ul><li>Resolving a Chain from the first link. Always start from the last one.</li><li>Trying to respond with a Normal Spell. Speed 1 cards cannot respond.</li><li>Answering a Counter Trap with a normal Trap. Only a Counter Trap can respond to a Counter Trap.</li></ul>')}
-<div class="recap"><h2>Recap</h2><ul><li>Responses stack up into a Chain.</li><li>A Chain resolves backwards: last in, first out.</li><li>Speed 1 starts Chains. Speed 2 and 3 can respond. Counter Traps are Speed 3.</li><li>The turn player acts first. You are ready for Edison 101.</li></ul></div>
-<p class="soon">You finished Step 0. Next: <a href="#lesson-1">Edison 101, Lesson 1</a>, where the 2010 format begins.</p>`,
-flash:[
-['In which order does a Chain resolve?','Backwards. The last card added resolves first.'],
-['Your opponent activates a Normal Spell. Can you respond with another Normal Spell?','No. Normal Spells are Spell Speed 1 and cannot respond.'],
-['What Spell Speed are Counter Traps?','3. Only another Counter Trap can respond to one.'],
-['Name two Spell Speed 2 kinds of cards.','Any two of: Quick-Play Spells, Normal Traps, Continuous Traps, Quick Effects.'],
-['Who gets the first chance to act in each phase?','The turn player.'],
-['Mirror Force is Chain Link 1 and MST destroys it as Chain Link 2. Does Mirror Force still work?','Yes. An activated Normal Trap resolves even if it is destroyed. Only negation stops it.']
-]});
-
 /* Edison 201 and 301 live in data/lessons-201.js and data/lessons-301.js. Each file sets a function that gets the
  lesson helpers and returns its lessons: {n, title, sub, min, cards:[card names], html, flash:[[question, answer]]}.
  cn('Card Name') links any real card by its exact name; call(type, tag, html) makes a callout. */
@@ -937,9 +671,9 @@ function nameTile(name){if(C[name])return tile(C[name]);const r=BYNAME.get(name)
 const lessonHelpers={cn,call,esc};
 const L2=((window.EDISON_LESSONS_201||(()=>[]))(lessonHelpers)).map(l=>Object.assign({lv:'201'},l));
 const L3=[...(window.EDISON_LESSONS_301||(()=>[]))(lessonHelpers),...(window.EDISON_LESSONS_301B||(()=>[]))(lessonHelpers)].sort((a,b)=>a.n-b.n).map(l=>Object.assign({lv:'301'},l));
-const levelOf=l=>typeof l.n==='string'?'0':L2.includes(l)?'201':L3.includes(l)?'301':'101';
-const ALL=[...B,...L,...L2,...L3];
-const lessonLabel=l=>typeof l.n==='string'?`Step ${l.n}`:`${TW().lesson} ${l.n}`;
+const levelOf=l=>L2.includes(l)?'201':L3.includes(l)?'301':'101';
+const ALL=[...L,...L2,...L3];
+const lessonLabel=l=>`${TW().lesson} ${l.n}`;
 
 const LOCKED=[
 [10,'201','Rules, Timing and Old Card Text','Priority, the Chain order, the Damage Step, 2010 card text, and answering a Synchro'],
@@ -1119,7 +853,7 @@ function setMeta(title,desc,key){
   const c=document.querySelector('link[rel="canonical"]');if(c)c.setAttribute('href',SITE+keyToPath(key));
 }
 const PAGEMETA={home:['Learn Edison Format: Yu-Gi-Oh! as It Was in April 2010',`A free course for Edison format Yu-Gi-Oh!: lessons from your first summon to tournament decks, every card's 2010 text and rulings, deck lists and the banlist.`],
-  course:['The Edison Format Course: Step 0, 101, 201 and 301','Every lesson in order: the Yu-Gi-Oh! basics, Synchro Summoning, the staples, how to think, the decks and how to win in Edison format.'],
+  course:['The Edison Format Course: 101, 201 and 301','Every lesson in order: how a match works, Synchro Summoning, the staples, how to think, the decks and how to win in Edison format.'],
   flashcards:['Edison Format Flashcards','Every quiz question from the Edison course, to drill until it sticks.'],
   glossary:['Edison Format Glossary','Every Yu-Gi-Oh! term used in Edison format, explained in plain words.'],
   rules:['Edison Format Rules: How a Duel Works in 2010','The April 2010 Yu-Gi-Oh! rules in plain words: deck building, the turn, summoning, battle, the Damage Step and chains.'],
@@ -1223,7 +957,7 @@ function renderHome(){
   </section>
   <h2 class="hh">Where to start</h2>
   <div class="hpath">
-    <a href="#lesson-0.1"><span class="hnum">1</span><b>New to Yu-Gi-Oh?</b><span>Step 0 teaches the basics in six short parts: summoning, battle, Spells, Traps and Chains.</span></a>
+    <a href="/basics/"><span class="hnum">1</span><b>New to Yu-Gi-Oh!?</b><span>Learn the basics in eight short lessons: the turn, summoning, battle, Spells, Traps and Chains.</span></a>
     <a href="#lesson-1"><span class="hnum">2</span><b>Know the basics?</b><span>Edison 101 teaches Edison as your first format: how a match works, reading card text, Synchros, the Extra Deck, tokens, the staples and the banlist.</span></a>
     <a href="#decks"><span class="hnum">3</span><b>Ready to play?</b><span>Pick a deck from All Decks, open it in the builder, then set it up on the practice board to get a feel for it.</span></a>
   </div>
@@ -1250,21 +984,19 @@ function renderCourse(){
   // Once any Edison 101 lesson is done, the player has skipped or finished the basics: point them at 101.
   const next=(d101?L.find(l=>!d.includes(l.n)):ALL.find(l=>!d.includes(l.n)))||L[0];
   const heroBtns=started
-    ?`<a class="btn primary" href="#lesson-${next.n}">Continue: ${lessonLabel(next)}, ${next.title} →</a>${typeof next.n==='string'?`<a class="btn" href="#lesson-1">Skip to Edison 101</a>`:''}`
-    :`<a class="btn primary" href="#lesson-0.1">New to Yu-Gi-Oh? Start with the basics →</a><a class="btn" href="#lesson-1">I know how to play: start Edison 101</a>`;
-  const lcard=l=>`<a class="lcard ${d.includes(l.n)?'done':''}" href="#lesson-${l.n}"><span class="lnum ${typeof l.n==='string'?'wide':''}">${d.includes(l.n)?'✓':l.n}</span><span><h3>${l.title}</h3><p>${l.sub}</p><span class="pill">${l.min} min · ${l.flash.length} flashcards</span></span></a>`;
+    ?`<a class="btn primary" href="#lesson-${next.n}">Continue: ${lessonLabel(next)}, ${next.title} →</a><a class="btn" href="/basics/">Learn the basics</a>`
+    :`<a class="btn primary" href="#lesson-1">Start Edison 101 →</a><a class="btn" href="/basics/">New? Learn the basics</a>`;
+  const lcard=l=>`<a class="lcard ${d.includes(l.n)?'done':''}" href="#lesson-${l.n}"><span class="lnum">${d.includes(l.n)?'✓':l.n}</span><span><h3>${l.title}</h3><p>${l.sub}</p><span class="pill">${l.min} min · ${l.flash.length} flashcards</span></span></a>`;
   const lock=x=>`<div class="lcard locked"><span class="lnum">${x[0]}</span><span><h3>${x[2]}</h3><p>${x[3]}</p><span class="pill">Coming soon</span></span></div>`;
   app.innerHTML=`
   <section class="hero">
     <h1>Learn Edison format, one step at a time.</h1>
-    <p>A course on the 2010 Synchro era of Yu-Gi-Oh!. New to the game, or rusty? Step 0 teaches the basics first. Already know how to play? Go straight to Edison 101. Short lessons, plain language, flashcards, and a practice board.</p>
+    <p>A course on Yu-Gi-Oh! as it was played in 2010, the Synchro era. It starts with what makes Edison different. Short lessons, plain language, flashcards, and a practice board.</p>
     ${progressHTML(d101,L.length)}
     <div class="hero-btns">${heroBtns}</div>
   </section>
   ${courseVideos().length?`<section class="level-block cvids"><div class="level-head"><span class="level-tag">▶</span><h2>Watch the course</h2><p>Prefer video? Each step is on the <a href="https://www.youtube.com/@LearnRetro" target="_blank" rel="noopener">Learn Retro YouTube channel</a>. Watch it, then do the lessons and quizzes below. All videos are in the <a href="#library">Library</a>.</p></div>
   <div class="vgrid">${courseVideos().map(v=>`<a class="vcard" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><span class="vthumb"><img loading="lazy" src="img/lib/${v.id}.jpg" alt=""><span class="vlen">${v.len}</span></span><b>${esc(v.step)}: ${esc(v.t)}</b><small>${esc(v.about||"")}</small></a>`).join('')}</div></section>`:''}
-  <section class="level-block"><div class="level-head"><span class="level-tag zero">Step 0</span><h2>The basics</h2><p>Never played, or forgot how? Start here: the goal, the turn, summoning, battle, Spells and Traps, and Chains. Already know them? <a href="#lesson-1">Skip to Edison 101</a>.${courseWatch('Step 0')}</p></div>
-  <div class="lessons">${B.map(lcard).join('')}</div></section>
   <section class="level-block"><div class="level-head"><span class="level-tag">101</span><h2>How do I play?</h2><p>Edison as your first format, explained slowly: how a match works, reading card text, Synchros, the Extra Deck, tokens, the staples, and the banlist.${courseWatch('101')}</p></div>
   <div class="lessons">${L.map(lcard).join('')}</div></section>
   <section class="level-block"><div class="level-head"><span class="level-tag">201</span><h2>What do these cards do?</h2><p>The cards you will see in almost every game, a few at a time.</p></div>
@@ -1405,11 +1137,13 @@ function oppPopover(){
 }
 
 function renderLesson(key){
+  // Step 0 moved to its own page for every format, /basics/ (Zack, 2026-12-26). Old links go to the matching lesson there.
+  if(/^0\.\d$/.test(key)){const to=['the-goal-of-the-game','the-field-and-the-turn','summoning-monsters','battle','spells-traps-and-chains','spells-traps-and-chains'][key.slice(2)-1];location.replace('/basics/'+(to?to+'/':''));return}
   const idx=ALL.findIndex(x=>String(x.n)===key);if(idx<0){renderCourse();return}
-  const l=ALL[idx];const n=l.n;const basics=typeof n==='string';
+  const l=ALL[idx];const n=l.n;
   const isDone=done().includes(n);const prev=ALL[idx-1],next=ALL[idx+1];
   const sep=TW().sep;const lvl=levelOf(l);const grp=lvl==='201'?L2:lvl==='301'?L3:L;
-  const crumb=basics?`Step 0: The Basics${sep}Part ${B.indexOf(l)+1} of ${B.length}`:`Edison ${lvl}${sep}${TW().lesson} ${n} (${grp.indexOf(l)+1} of ${grp.length})`;
+  const crumb=`Edison ${lvl}${sep}${TW().lesson} ${n} (${grp.indexOf(l)+1} of ${grp.length})`;
   // Wide layout: the reading column on the left (kept to a comfortable line length), and a sticky sidebar
   // with the lesson's cards, its goals and an "On this page" list. On narrow screens the sidebar sits on top.
   app.innerHTML=`<article class="lesson wide">
@@ -1478,14 +1212,14 @@ function renderFlash(){
   app.innerHTML=`<div class="read"><h1 style="font-size:32px;margin-bottom:6px">Flashcards</h1>
   <p class="note">Every quiz question from the course. Mark the ones you know, and repeat the rest.</p>
   <div class="fc-top" style="margin:14px 0"><label for="fcsel"><b>Set</b></label>
-    <select id="fcsel"><option value="all">All lessons</option><option value="basics" ${sel==='basics'?'selected':''}>All of Step 0: The Basics</option>${ALL.map(l=>`<option value="${l.n}" ${String(sel)===String(l.n)?'selected':''}>${lessonLabel(l)}: ${l.title}</option>`).join('')}<option value="unknown" ${sel==='unknown'?'selected':''}>Only cards I don't know yet</option></select>
+    <select id="fcsel"><option value="all">All lessons</option>${ALL.map(l=>`<option value="${l.n}" ${String(sel)===String(l.n)?'selected':''}>${lessonLabel(l)}: ${l.title}</option>`).join('')}<option value="unknown" ${sel==='unknown'?'selected':''}>Only cards I don't know yet</option></select>
     <button class="btn small" id="shuf">Shuffle</button><button class="btn small" id="resetk">Reset known</button></div>
   <div id="fcmount"></div></div>`;
   const s=document.getElementById('fcsel');if(sel==='all')s.value='all';
   function load(shuffle){
     const v=s.value;store.set('fcset',v);const known=new Set(store.get('known',[]));
     let deck=allCards();
-    if(v==='unknown')deck=deck.filter(d=>!known.has(d.id));else if(v==='basics')deck=deck.filter(d=>typeof d.lesson==='string');else if(v!=='all')deck=deck.filter(d=>String(d.lesson)===v);
+    if(v==='unknown')deck=deck.filter(d=>!known.has(d.id));else if(v!=='all')deck=deck.filter(d=>String(d.lesson)===v);
     if(shuffle)deck=deck.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
     mountFlash(document.getElementById('fcmount'),deck,true);
   }

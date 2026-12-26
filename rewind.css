@@ -389,6 +389,10 @@ html[data-rw] .lrfoot .lrf-cols{display:grid;grid-template-columns:1.4fr 1fr 1fr
    and on phones two: Learn and Play, then Buy and Follow. */
 @media (min-width:1000px){html[data-rw] .lrfoot .lrf-cols:has(.lrf-buy){grid-template-columns:1.4fr 1fr 1fr 1fr 1.2fr}}
 @media (min-width:701px) and (max-width:999px){html[data-rw] .lrfoot .lrf-cols:has(.lrf-buy){grid-template-columns:1fr 1fr 1fr}html[data-rw] .lrfoot .lrf-cols:has(.lrf-buy)>:is(.lrf-brand,.lrf-follow){grid-column:1/-1}}
+/* With the Community column too (2026-12-26): six columns on wide screens, four on tablets, and two on phones with Follow on its own row. */
+@media (min-width:1000px){html[data-rw] .lrfoot .lrf-cols:has(.lrf-buy):has(.lrf-com){grid-template-columns:1.3fr 1fr 1.3fr 1.3fr .8fr .85fr;gap:20px}}
+@media (min-width:701px) and (max-width:999px){html[data-rw] .lrfoot .lrf-cols:has(.lrf-buy):has(.lrf-com){grid-template-columns:repeat(4,1fr)}}
+@media (max-width:700px){html[data-rw] .lrfoot .lrf-cols:has(.lrf-buy):has(.lrf-com)>.lrf-follow{grid-column:1/-1}}
 html[data-rw] .lrfoot .lrf-logo{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 html[data-rw] .lrfoot .lrpill{display:inline-flex;align-items:center;font:700 11px/1 "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:5px;border:1px solid}
 html[data-rw] .lrfoot .lrpill-edison{color:#ff7a3d;border-color:#ff7a3d}

@@ -5,7 +5,7 @@
   var root = document.documentElement;
   var seg = location.pathname.split('/')[1];
   // /buy/ (the Buy page and the card marketplace, 2026-12-02) wears the light Build & buy look under the hub's header.
-  var fmt = seg === 'goat' || seg === 'edison' ? seg : seg === 'buy' || seg === 'locals' || seg === 'contact' || seg === 'tengu' || seg === 'redu' || seg === 'hat' || seg === 'perfect-circle' ? 'edison' : seg === 'blog' || seg === 'privacy' ? 'blog' : 'hub';
+  var fmt = seg === 'goat' || seg === 'edison' ? seg : seg === 'buy' || seg === 'locals' || seg === 'contact' || seg === 'basics' || seg === 'tengu' || seg === 'redu' || seg === 'hat' || seg === 'perfect-circle' ? 'edison' : seg === 'blog' || seg === 'privacy' ? 'blog' : 'hub';
   root.setAttribute('data-rw', fmt);
   function mark() {
     var p = location.pathname, home = p === '/' || p === '/' + fmt + '/' || (/^(tengu|redu|hat|perfect-circle)$/.test(seg) && p === '/' + seg + '/'); // the newer formats' own sites have Goat's dark home page
