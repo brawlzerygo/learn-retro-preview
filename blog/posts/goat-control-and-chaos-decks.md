@@ -1,6 +1,7 @@
 ---
 title: Goat Control vs Chaos: Yu-Gi-Oh! Goat Format's Top Decks
 date: 2026-12-02
+updated: 2026-12-25
 description: Goat Control, Chaos Control and Chaos Turbo explained: what each deck does, the key cards in their lists, and how they differ, from the deck lists on our site.
 cards: goat/Chaos Sorcerer | goat/Thousand-Eyes Restrict | goat/Thunder Dragon
 ---
@@ -56,6 +57,12 @@ Our [Goat matchup chart](/goat/opponents/) has a cell for each pairing:
 - **Goat Control vs Chaos Turbo:** the chart gives Chaos Turbo the edge, because its lead builds early, before Goat Control settles in.
 - **Goat Control vs Chaos Control:** the chart calls it about even.
 - **Chaos Turbo vs Chaos Control:** our own read from the cards favors Chaos Control, whose Scapegoat and Thousand-Eyes Restrict can stop Turbo's attacks.
+
+## The Goat Control deck list and what it costs
+
+@@buy goat/goat-control | Goat Control
+
+The other three decks have their own pages: [Chaos Turbo](/buy/goat/chaos-turbo/), [Chaos Control](/buy/goat/chaos-control/) and [Thunder Dragon Chaos Control](/buy/goat/thunder-dragon-chaos-control/).
 
 ## Where to go next
 

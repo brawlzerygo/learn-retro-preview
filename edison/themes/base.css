@@ -1523,3 +1523,6 @@ html #app.dkwide{padding-bottom:10px!important;margin-bottom:10px!important}
 .azlist li{break-inside:avoid}
 .azlist a{display:flex;align-items:center;min-height:34px}
 @media(max-width:760px){.azlist{columns:1}.azlist a{min-height:44px;border-bottom:1px solid var(--line)}.azh{font-size:26px}.cmnav{grid-template-columns:1fr 1fr}.cmnav>:nth-child(2){grid-column:1/-1;grid-row:2;justify-self:center}}
+
+/* the "Read the ... deck guide" link in a deck page: a full tap height on phones (2026-12-24) */
+@media(max-width:900px){.dkguide a{display:inline-flex;align-items:center;min-height:44px}}

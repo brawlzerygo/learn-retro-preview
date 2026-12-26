@@ -1,6 +1,7 @@
 ---
 title: Blackwing Deck Guide for Yu-Gi-Oh! Edison Format
 date: 2026-12-02
+updated: 2026-12-25
 description: How the Blackwing deck works in Edison format, the cards that make it run, the Synchros it makes, and the cards that beat it.
 cards: edison/Black Whirlwind | edison/Blackwing - Shura the Blue Flame | edison/Blackwing - Kalut the Moon Shadow
 ---
@@ -39,6 +40,10 @@ The Extra Deck holds 2 **Blackwing Armed Wing** (Level 6, 2300 ATK, piercing, pl
 **Blackwing - Vayu the Emblem of Honor** is a second way in. From the Graveyard it banishes itself and a non-Tuner Blackwing, then Special Summons a Blackwing Synchro whose Level equals their total, with its effects negated. Vayu (1) and Sirocco (5) make Armed Wing (6).
 
 The Hybrid list keeps the birds and Black Whirlwind, and also runs 3 Dark Grepher, 3 Vayu, Burial from a Different Dimension, 2 Royal Oppression and 2 Dark Bribe.
+
+## The Blackwing deck list and what it costs
+
+@@buy edison/blackwing | Blackwing
 
 ## How to beat Blackwings
 

@@ -1,0 +1,31 @@
+/* The deck panel on deck guides (guide-buy.js), on the blog's cream sheet. */
+.gb{color-scheme:light;margin:28px 0;padding:18px;background:#fffdf8;border:1px solid #d9cdb8;border-radius:10px;color:#221a14;font-size:16px;line-height:1.4;font-family:"Space Grotesk",sans-serif}
+.gb *{box-sizing:border-box}.gb small{font-weight:400;font-size:14px;color:#6b5d50}
+.gb button{font:inherit;color:inherit;cursor:pointer;margin:0}
+.gb-seg{display:grid;grid-template-columns:repeat(3,1fr);background:#efe6d5;border:1px solid #d9cdb8;border-radius:8px;padding:3px}
+.gb-seg button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:54px;justify-content:center;border:0;border-radius:6px;background:none;padding:6px 4px}
+.gb-seg span{font-size:14px}.gb-seg b{font-size:18px}
+.gb-seg button[aria-pressed=true]{background:#e8561c;color:#fff}
+.gb .gb-note{margin:8px 0 14px;font-size:15px;color:#6b5d50}
+.gb-bar{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.gb .gb-edit{min-height:44px;padding:0 16px;border:1px solid #d9cdb8;border-radius:6px;background:#f3ead9;font-weight:700;font-size:15px;box-shadow:0 3px 0 #d9cdb8}
+.gb .gb-edit:active{transform:translateY(2px);box-shadow:0 1px 0 #d9cdb8}
+.gb-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:0 0 14px}
+.gb .gb-grid img{width:100%;height:auto;aspect-ratio:421/614;border-radius:3px;display:block;margin:0}
+.gb .gb-list{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid #e6dcc8}
+.gb .gb-list li{display:flex;align-items:center;gap:12px;margin:0;padding:6px 0;border-bottom:1px solid #e6dcc8}
+.gb-list img{flex:none;width:36px;height:auto;aspect-ratio:421/614;border-radius:3px;margin:0}
+.gb-list li.off img,.gb-list li.off .gb-n{opacity:.45}
+.gb-n{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.25}.gb-n small{display:block}
+.gb-q{flex:none;display:flex;align-items:center;border:1px solid #d9cdb8;border-radius:6px;background:#f3ead9}
+.gb-q button{width:44px;height:44px;border:0;background:none;font-size:20px;font-weight:700}.gb-q button:disabled{opacity:.3;cursor:default}
+.gb-q b{width:18px;text-align:center}
+.gb-add{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;border-top:1px solid #e6dcc8;cursor:pointer}
+.gb-add input{width:22px;height:22px;margin:0;accent-color:#e8561c;flex:none}.gb-add b{flex:1}.gb-add span{font-weight:700}
+.gb-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0 8px;border-top:1px solid #d9cdb8;position:sticky;bottom:0;background:#fffdf8;z-index:1}
+.gb-foot div b{display:block;font-size:26px;line-height:1.1}
+.post .gb a.gb-buy{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:7px;background:#e8561c;color:#fff;font-weight:700;font-size:17px;text-decoration:none;box-shadow:0 4px 0 #a8390d}
+.post .gb a.gb-buy:active{transform:translateY(3px);box-shadow:0 1px 0 #a8390d}.gb a[aria-disabled]{pointer-events:none;opacity:.45}
+.gb .gb-fine{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;justify-content:space-between;margin:8px 0 0;font-size:13.5px;color:#6b5d50}.gb-fine a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+@media(max-width:560px){.gb{margin:22px -8px;padding:14px 12px}.gb-grid{gap:3px}.gb-seg b{font-size:16px}.gb-foot{flex-direction:column;align-items:stretch;gap:10px}.gb-foot div{display:flex;align-items:baseline;gap:10px}}
+.gb :focus-visible{outline:2px solid #221a14;outline-offset:2px}

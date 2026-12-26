@@ -59,3 +59,6 @@ header nav .soc{display:inline-flex;align-items:center;justify-content:center;mi
 /* Phones: the header links fit beside the logo (the logo overlapped "Formats" before, 2026-11-23). */
 @media (max-width:560px){header .wrap{gap:10px}header nav{gap:12px}header nav a{font-size:14.5px}header nav a[href="/"]{display:none}.brand{font-size:20px;flex:none}}
 header .brand{flex:none}
+
+/* Deck guides by format on the blog page (2026-12-25) */
+.dgs{margin-top:24px;scroll-margin-top:16px}.dgs h2{margin-top:0}.dgl{display:flex;flex-wrap:wrap;gap:0 20px}.dgl a{display:inline-flex;align-items:center;min-height:44px}

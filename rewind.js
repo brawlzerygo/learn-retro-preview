@@ -5,7 +5,7 @@
   var root = document.documentElement;
   var seg = location.pathname.split('/')[1];
   // /buy/ (the Buy page and the card marketplace, 2026-12-02) wears the light Build & buy look under the hub's header.
-  var fmt = seg === 'goat' || seg === 'edison' ? seg : seg === 'buy' ? 'edison' : seg === 'blog' || seg === 'privacy' ? 'blog' : 'hub';
+  var fmt = seg === 'goat' || seg === 'edison' ? seg : seg === 'buy' || seg === 'locals' || seg === 'contact' ? 'edison' : seg === 'blog' || seg === 'privacy' ? 'blog' : 'hub';
   root.setAttribute('data-rw', fmt);
   function mark() {
     var p = location.pathname, home = p === '/' || p === '/' + fmt + '/';

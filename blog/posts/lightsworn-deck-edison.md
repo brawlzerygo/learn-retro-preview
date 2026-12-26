@@ -1,6 +1,7 @@
 ---
 title: Lightsworn Deck Guide for Yu-Gi-Oh! Edison Format
 date: 2026-12-09
+updated: 2026-12-25
 description: How Lightsworn works in Edison format, why it sends its own cards to the Graveyard, how Judgment Dragon comes out, and the cards that beat it.
 cards: edison/Judgment Dragon | edison/Wulf, Lightsworn Beast | edison/Lyla, Lightsworn Sorceress
 ---
@@ -45,6 +46,10 @@ One ruling to know: Garoth only reacts to milling done by the effect of another 
 Lightsworn plays steadily: summon a Lightsworn, mill at the End Phase, and dig with Solar Recharge and Charge. Once four different Lightsworn names are in the Graveyard, Judgment Dragon comes out of the hand, clears the field for 1000 LP and attacks for 3000.
 
 There is a cost. A 40-card Deck shrinks fast: Lyla and Judgment Dragon together mill 7 cards a turn. In a long game, a Lightsworn player can run out of cards to draw.
+
+## The Lightsworn deck list and what it costs
+
+@@buy edison/lightsworn | Lightsworn
 
 ## How to beat Lightsworn
 

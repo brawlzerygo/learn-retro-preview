@@ -1,6 +1,7 @@
 ---
 title: Quickdraw Plant Deck Guide for Yu-Gi-Oh! Edison Format
 date: 2026-12-06
+updated: 2026-12-25
 description: How Quickdraw Plants work in Edison format, the Synchro Level math behind them, the Volcanic version, and the cards that stop the combo.
 cards: edison/Quickdraw Synchron | edison/Dandylion | edison/Debris Dragon
 ---
@@ -46,6 +47,10 @@ Three cards became two Synchros and 3 Fluff Tokens. Fluff Tokens are Plants, so 
 ## The Volcanic version
 
 The [Quickdraw Volcanic list](/edison/decks/quickdraw-volcanic/), in the Contender tier, swaps the Plants for Pyros. Quickdraw sends **Volcanic Shell** to the Graveyard, where Shell can pay 500 LP to add another Shell from the Deck. **Blaze Accelerator** sends a Pyro with 500 or less ATK from your hand to destroy a monster, and Volcanic Rocket adds Blaze Accelerator when it is summoned. The list also runs 2 Royal Decree.
+
+## The Quickdraw Plant deck list and what it costs
+
+@@buy edison/quickdraw-plant | Quickdraw Plant
 
 ## How to beat Quickdraw
 

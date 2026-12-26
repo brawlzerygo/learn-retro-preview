@@ -37,7 +37,7 @@ Our total is still an estimate. Prices and sellers change, and your optimized ca
 
 ## 6. Buy only what you're missing
 
-If you already own part of the deck, remove those cards from the list before you send it. To grab a few staples on their own, the [card marketplace](/buy/cards/) has the most-played Goat and Edison cards with their prices.
+If you already own part of the deck, remove those cards from the list before you send it. To grab a few staples on their own, the [card marketplace](/buy/marketplace/) has the most-played Goat and Edison cards with their prices.
 
 For what each deck costs, see [Goat deck prices](/blog/goat-deck-cost/), [Edison deck prices](/blog/edison-deck-cost/) and the [cheapest competitive decks](/blog/cheapest-goat-edison-decks/).
 

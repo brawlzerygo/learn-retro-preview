@@ -45,7 +45,7 @@ In Edison you also need an Extra Deck for your Synchro monsters. At Budget price
 
 ## Cheaper still: buy only what you're missing
 
-These totals assume you own nothing. If you already have some of the cards, remove them from the list on Build & buy, or pick up the missing staples one by one on the [card marketplace](/buy/cards/). Our full price lists are in [what a Goat deck costs](/blog/goat-deck-cost/) and [what an Edison deck costs](/blog/edison-deck-cost/).
+These totals assume you own nothing. If you already have some of the cards, remove them from the list on Build & buy, or pick up the missing staples one by one on the [card marketplace](/buy/marketplace/). Our full price lists are in [what a Goat deck costs](/blog/goat-deck-cost/) and [what an Edison deck costs](/blog/edison-deck-cost/).
 
 *Build & buy sends your cart to TCGplayer through an affiliate link: Learn Retro may earn a commission on TCGplayer orders, at no extra cost to you.*
 

@@ -1159,11 +1159,14 @@ function dkWire(o){document.getElementById('dopen').onclick=()=>{loadIntoBuilder
   document.getElementById('dydk').onclick=()=>downloadText(o.name+'.ydk',toYDK(o));if(DECK_BUY)document.getElementById('dbuy').onclick=()=>{buyLoad(o,o.name);go('buy')}}
 // the list on the left of every Goat Decks page, by tier
 function gtGroups(){return TIERS.map(([tag,title])=>[title,DECKS.filter(d=>d.tier===tag).map(d=>({name:d.name,key:'deck-'+encodeURIComponent(d.name),poster:(coverCard(d)||{}).id}))])}
+// the blog guide for a deck (posts made by build/deck_guides.mjs); one line under the deck's credit
+const DECK_GUIDES={"Warrior":"warrior-deck-goat","Chaos Recruiter":"chaos-recruiter-deck-goat","Burn":"burn-deck-goat","Lockdown Burn":"lockdown-burn-deck-goat","Empty Jar":"empty-jar-deck-goat","Reasoning Gate":"reasoning-gate-deck-goat","Zombie":"zombie-deck-goat","Panda Burn":"panda-burn-deck-goat","Chaos Return":"chaos-return-deck-goat","Chaos Warrior Turbo":"chaos-warrior-turbo-deck-goat","Earth Beat":"earth-beat-deck-goat","Cat OTK":"cat-otk-deck-goat","Stein Gate Turbo":"stein-gate-turbo-deck-goat","Relinquished":"relinquished-deck-goat","Flip Control":"flip-control-deck-goat","Cat Burn":"cat-burn-deck-goat","Flip Warrior":"flip-warrior-deck-goat","Dimension Fusion Turbo":"dimension-fusion-turbo-deck-goat","Tiger Stun":"tiger-stun-deck-goat","Drain Burn":"drain-burn-deck-goat","Chaos Warrior":"warrior-deck-goat","Goat Control":"goat-control-and-chaos-decks","Chaos Turbo":"goat-control-and-chaos-decks","Chaos Control":"goat-control-and-chaos-decks","Thunder Dragon Chaos Control":"goat-control-and-chaos-decks"};
+const guideLine=n=>DECK_GUIDES[n]?`<p class="dkcred dkguide"><a href="/blog/${DECK_GUIDES[n]}/">Read the ${esc(n)} deck guide</a></p>`:'';
 function renderDeck(name){
   const d=DECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const o={name:d.name,main:[...d.main],extra:[...d.extra],side:[...d.side]},tier=TIERS.find(t=>t[0]===d.tier);
   const about=`<div class="dkk">About this list</div><p class="dknote">${esc(d.by||'')}${d.src?`. From <a href="${esc(d.src)}" target="_blank" rel="noopener">${esc(d.src.replace(/^https:\/\/(www\.)?/,''))}</a>`:''}.${d.note?' '+esc(d.note):''}${d.tier==='T'?'':' Tiers follow goatformat.com’s 2020 tier list.'}</p>`;
-  deckPage({groups:gtGroups(),cur:'deck-'+encodeURIComponent(d.name),title:d.name,tag:tier?`<span class="dktier">${esc(tier[1])}</span>`:'',acts:dkActs(),main:d.main,extra:d.extra,side:d.side,xl:'Fusion Deck',side2:about});
+  deckPage({groups:gtGroups(),cur:'deck-'+encodeURIComponent(d.name),title:d.name,tag:tier?`<span class="dktier">${esc(tier[1])}</span>`:'',acts:dkActs(),main:d.main,extra:d.extra,side:d.side,xl:'Fusion Deck',side2:guideLine(d.name)+about});
   dkWire(o);
 }
 function testHand(main){

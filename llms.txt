@@ -12,6 +12,12 @@ Prices on Learn Retro come from TCGplayer's daily price data and are dated on ev
 - [Goat vs Edison](https://learnretro.com/blog/goat-vs-edison/)
 - [Yu-Gi-Oh! formats explained](https://learnretro.com/blog/yugioh-formats-explained/)
 
+- Four more formats, each with its decks, banlist, prices and a place to duel:
+  - Perfect Circle format (September 2007): [decks and guides](https://learnretro.com/blog/perfect-circle-format-decks/), [banlist](https://learnretro.com/blog/perfect-circle-format-banlist/), [prices](https://learnretro.com/buy/perfect-circle/)
+  - Tengu format (September 2011): [decks and guides](https://learnretro.com/blog/tengu-format-decks/), [banlist](https://learnretro.com/blog/tengu-format-banlist/), [prices](https://learnretro.com/buy/tengu/)
+  - REDU format (October 2012): [decks and guides](https://learnretro.com/blog/redu-format-decks/), [banlist](https://learnretro.com/blog/redu-format-banlist/), [prices](https://learnretro.com/buy/redu/)
+  - HAT format (July 2014): [decks and guides](https://learnretro.com/blog/hat-format-decks/), [banlist](https://learnretro.com/blog/hat-format-banlist/), [prices](https://learnretro.com/buy/hat/)
+
 ## Learn
 - [Goat course](https://learnretro.com/goat/course/)
 - [Edison course](https://learnretro.com/edison/course/)
@@ -19,6 +25,7 @@ Prices on Learn Retro come from TCGplayer's daily price data and are dated on ev
 - [Edison banlist](https://learnretro.com/edison/banlist/)
 - [Goat tier list](https://learnretro.com/blog/goat-format-tier-list/)
 - [Edison tier list](https://learnretro.com/blog/edison-format-tier-list/)
+- [Deck guides](https://learnretro.com/blog/#deck-guides): 130+ guides with the deck list, key cards, how to play it, how to beat it and its price
 - [Blog](https://learnretro.com/blog/): guides, deck breakdowns and rules explainers
 
 ## Decks and cards
@@ -28,13 +35,13 @@ Prices on Learn Retro come from TCGplayer's daily price data and are dated on ev
 - [Edison card search](https://learnretro.com/edison/cards/): every card page shows its 2010 text, rulings, banlist status and TCGplayer price
 
 ## Buy
-- [Build & buy](https://learnretro.com/buy/): what every Goat and Edison deck costs, in Budget, Tournament and Collector builds, sent to TCGplayer in one tap
+- [Build & buy](https://learnretro.com/buy/): what every deck in six retro formats costs, in Budget, Tournament and Collector builds, sent to TCGplayer in one tap
 - [Build & buy an Edison deck](https://learnretro.com/edison/buy/)
 - [Build & buy a Goat deck](https://learnretro.com/goat/buy/)
-- [Card marketplace](https://learnretro.com/buy/cards/): prices of every Goat and Edison staple and single card
+- [Card marketplace](https://learnretro.com/buy/marketplace/): prices of every Goat and Edison staple and single card
 
 ## Play
-- [Learn Retro duel game](https://play.learnretro.com/): free browser duel simulator for Goat and Edison against the computer at four levels, plus online play
+- [Learn Retro duel game](https://play.learnretro.com/): free browser duel simulator for Goat, Perfect Circle, Edison, Tengu, REDU and HAT against the computer at four levels, plus online play
 
 ## Optional
 - [Roadmap](https://learnretro.com/roadmap/)

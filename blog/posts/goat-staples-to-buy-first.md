@@ -33,7 +33,7 @@ How many copies you need depends on the banlist and the deck: a Limited card is 
 
 ## Where to buy them
 
-The [card marketplace](/buy/cards/) lists every Goat card TCGplayer sells, sorted by how many decks play it, with a Staples filter. Add what you need from both formats to one cart and send it to TCGplayer in one tap. If you already know which deck you want, the [Goat deck buy pages](/buy/goat/) price every list in full.
+The [card marketplace](/buy/marketplace/) lists every Goat card TCGplayer sells, sorted by how many decks play it, with a Staples filter. Add what you need from both formats to one cart and send it to TCGplayer in one tap. If you already know which deck you want, the [Goat deck buy pages](/buy/goat/) price every list in full.
 
 ## Sources
 

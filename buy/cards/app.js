@@ -1,4 +1,4 @@
-/* The card marketplace, learnretro.com/buy/cards/. Layout (Zack, 2026-12-08: "the layout of B with the filters on the left
+/* The card marketplace, learnretro.com/buy/marketplace/ (its files stay in /buy/cards/). Layout (Zack, 2026-12-08: "the layout of B with the filters on the left
    but like the cart from A"; mock-ups in design/mockups/market-layout-2026-12-08/): edge to edge, filters in a left column
    (format, build, card type, rarity, condition), search and sort above the cards, a slim cart column on the right. Every card
    has a print menu with all its rarities and prices, and shows the condition. Handwritten; its data, market.js, is built by
@@ -43,6 +43,55 @@
     var n = getComputedStyle(g).gridTemplateColumns.split(' ').length || 1, p = n * Math.ceil(48 / n);
     if (p !== PAGE) { var first = S.pg * PAGE; PAGE = p; S.pg = Math.floor(first / PAGE); render(); }
   }
+  // Phones and tablets (Zack, 2026-12-26: "the drop downs on card marketplace don't work at all on mobile"): every menu, the cart and
+  // the print list open as a sheet from the bottom of the screen, outside the bar. Never put a menu inside a row that scrolls: iPhone
+  // Safari cuts it off, so it opens but can't be seen.
+  var MQ = matchMedia('(max-width:860px)'), PH = function () { return MQ.matches && S.bar; };
+  if (MQ.addEventListener) MQ.addEventListener('change', function () { S.menu = null; S.pop = null; render(); });
+  // Update the page in place: only what changed is touched, so card pictures don't reload, a sheet keeps its scroll and the phone
+  // keyboard stays up while someone types
+  var cls = function (e) { return (e.getAttribute('class') || '').split(' ')[0]; };
+  function morph(a, b) {
+    var x = a.firstChild, y = b.firstChild, nx, ny;
+    while (y) {
+      ny = y.nextSibling;
+      if (!x) a.appendChild(y);
+      else {
+        nx = x.nextSibling;
+        if (x.nodeName !== y.nodeName || (x.nodeType === 1 && (x.id !== y.id || cls(x) !== cls(y) || (x.nodeName === 'IMG' && x.getAttribute('src') !== y.getAttribute('src'))))) a.replaceChild(y, x);
+        else if (x.nodeType !== 1) { if (x.data !== y.data) x.data = y.data; }
+        else if (!x.isEqualNode(y)) {
+          Array.from(x.attributes).forEach(function (t) { if (!y.hasAttribute(t.name)) x.removeAttribute(t.name); });
+          Array.from(y.attributes).forEach(function (t) { if (x.getAttribute(t.name) !== t.value) x.setAttribute(t.name, t.value); });
+          morph(x, y);
+        }
+        x = nx;
+      }
+      y = ny;
+    }
+    while (x) { nx = x.nextSibling; a.removeChild(x); x = nx; }
+  }
+  var root = null;
+  function paint(html) {
+    if (!root) { host.innerHTML = ''; root = document.createElement('div'); host.appendChild(root); }
+    var t = document.createElement('div'); t.innerHTML = html; morph(root, t);
+    [['mq', S.q], ['mdq', S.dq], ['mcap', S.cap], ['mcond', cond()], ['msort', S.sort]].forEach(function (v) { var e = document.getElementById(v[0]); if (e && e.value !== String(v[1])) e.value = v[1]; });
+    document.documentElement.classList.toggle('mlock', !!(S.view || (PH() && (S.pop || S.menu))));
+  }
+  // Sheets slide down to close, by the X, a tap outside, or a swipe down from the top (DESIGN_LANGUAGE.md, bottom sheets)
+  function shutSheet() {
+    var o = host.querySelector('.mshov'); if (!o || o.classList.contains('out')) return;
+    o.classList.add('out'); setTimeout(function () { S.menu = null; S.pop = null; render(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 200);
+  }
+  var sw = null;
+  host.addEventListener('touchstart', function (e) { var h = e.target.closest('.mshb'), c = e.target.closest('.mshc'); sw = h && e.touches.length === 1 && !e.target.closest('input,select') && !(c && c.scrollTop > 0) ? { h: h, x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0 } : null; }, { passive: true });
+  host.addEventListener('touchmove', function (e) {
+    if (!sw) return; var d = e.touches[0].clientY - sw.y;
+    if (!sw.d && (d < 6 || Math.abs(e.touches[0].clientX - sw.x) > d)) { if (d < 0) sw = null; return; }
+    if (e.cancelable) e.preventDefault(); sw.d = Math.max(0, d); sw.h.style.transition = 'none'; sw.h.style.transform = 'translateY(' + sw.d + 'px)';
+  }, { passive: false });
+  var swEnd = function () { if (!sw) return; var w = sw; sw = null; if (!w.d) return; w.h.style.transition = ''; if (w.d > 90) { w.h.style.transform = ''; w.h.style.setProperty('--from', w.d + 'px'); shutSheet(); } else w.h.style.transform = ''; };
+  host.addEventListener('touchend', swEnd); host.addEventListener('touchcancel', swEnd);
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(fit, 150); });
   var CAPS = [5, 10, 15, 20, 25, 30, 0];
   var get = function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
@@ -64,7 +113,7 @@
     try { history.replaceState(null, '', location.pathname); } catch (e) {} })();
   // ?fmt=tengu opens on one format (the links from each format's own page)
   (function () { var m = /[?&]fmt=([a-z]+)/.exec(location.search); if (m && M[m[1]]) { S.fmt = m[1]; try { history.replaceState(null, '', location.pathname); } catch (e) {} } })();
-  var shareUrl = function () { return location.origin + '/buy/cards/?cart=' + S.items.map(function (x) { return x.f.charAt(0) + x.i + 'x' + x.q; }).join(','); };
+  var shareUrl = function () { return location.origin + '/buy/marketplace/?cart=' + S.items.map(function (x) { return x.f.charAt(0) + x.i + 'x' + x.q; }).join(','); };
   // Card text for the preview, one file per format, loaded the first time a card is opened
   var TX = {};
   var text = function (f, id) { if (!TX[f]) { TX[f] = fetch('/buy/cards/text-' + f + '.json?v=' + M.date).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (j) { TX[f] = j; render(); }); return null; } return TX[f].then ? null : (TX[f][id] || ['', '']); };
@@ -122,8 +171,8 @@
     var cur = S.pg, b = function (i, t, lab) { return '<button type="button" class="mpg' + (i === cur && !t ? ' on' : '') + '" data-pg="' + i + '"' + (i === cur && !t ? ' aria-current="page"' : '') + (lab ? ' aria-label="' + lab + '"' : '') + '>' + (t || (i + 1)) + '</button>'; };
     var out = cur > 0 ? b(cur - 1, '&lsaquo; Prev', 'Previous page') : '', last = -1;
     for (var i = 0; i < n; i++) {
-      var w0 = Math.max(0, Math.min(cur - 2, n - 5));
-      if (i === 0 || i === n - 1 || (i >= w0 && i < w0 + 5)) { if (last > -1 && i - last > 1) out += '<span class="mpgx">…</span>'; out += b(i); last = i; }
+      var wn = PH() ? 3 : 5, w0 = Math.max(0, Math.min(cur - (wn >> 1), n - wn));
+      if (i === 0 || i === n - 1 || (i >= w0 && i < w0 + wn)) { if (last > -1 && i - last > 1) out += '<span class="mpgx">…</span>'; out += b(i); last = i; }
     }
     if (cur < n - 1) out += b(cur + 1, 'Next &rsaquo;', 'Next page');
     return '<nav class="mpager" aria-label="Pages">' + out + '</nav>';
@@ -144,7 +193,7 @@
   function render() {
     var k = ti(), T = TIERS[k], tot = totals(), list = shown(), pages = Math.max(1, Math.ceil(list.length / PAGE)), fname = fmtName(S.fmt);
     var all = base(), count = function (fn) { return all.filter(fn).length; };
-    var focus = document.activeElement && document.activeElement.id;
+    var ph = PH();
     var menu = function (c) {
       var ps = prints(c.f, c.i), cur = pk(c.f, c.i);
       if (!ps) { need(c.f, c.i); return '<div class="mmenu" role="listbox"><p class="note">Loading prints…</p></div>'; }
@@ -157,7 +206,7 @@
     };
     var since = function (c) { var d = M[c.f].since; return d ? fmtDate(d).replace(/, \d{4}$/, '') : 'last week'; };
     var chg = function (c) { return c.ch ? '<em class="mchg ' + (c.ch > 0 ? 'up' : 'dn') + '" title="Cheapest copy, ' + (c.ch > 0 ? 'up' : 'down') + ' ' + Math.abs(c.ch) + '% since ' + since(c) + '">' + (c.ch > 0 ? '&#9650;' : '&#9660;') + Math.abs(c.ch) + '%</em>' : ''; };
-    var stepper = function (c, on) { return on ? '<div class="tq" role="group" aria-label="Copies of ' + esc(c.n) + '"><button type="button" data-minus="' + c.f + ':' + c.i + '" aria-label="One fewer">&minus;</button><b>' + on.q + ' in cart</b><button type="button" data-plus="' + c.f + ':' + c.i + '" aria-label="One more">+</button></div>'
+    var stepper = function (c, on) { return on ? '<div class="tq" role="group" aria-label="Copies of ' + esc(c.n) + '"><button type="button" data-minus="' + c.f + ':' + c.i + '" aria-label="One fewer">&minus;</button><b>' + on.q + '<span class="tqw"> in cart</span></b><button type="button" data-plus="' + c.f + ':' + c.i + '" aria-label="One more">+</button></div>'
       : '<button type="button" class="btn primary add" data-add="' + c.f + ':' + c.i + '">+ Add to cart</button>'; };
     // Card preview (Zack, 2026-12-08: "add preview to read card and add to cart from it"): the art large, its text, price and copies
     var viewer = function () {
@@ -174,7 +223,7 @@
     var tile = function (c) {
       var row = pk(c.f, c.i), p = price(c.f, c, row), on = inCart(c.f, c.i), open = S.menu === c.f + ':' + c.i;
       return '<div class="it"><button type="button" class="mview" data-view="' + c.f + ':' + c.i + '" aria-label="Open ' + esc(c.n) + '"><img loading="lazy" src="' + img(c.f, c.i) + '" alt=""></button><small>IN ' + c.s + '% OF DECKS</small><b title="' + esc(c.n) + '">' + esc(c.n) + '</b>'
-        + '<div class="mprint"><button type="button" class="msel" data-menu="' + c.f + ':' + c.i + '" aria-haspopup="listbox" aria-expanded="' + open + '">' + esc(label(c, row)) + '</button>' + (open ? menu(c) : '') + '</div>'
+        + '<div class="mprint"><button type="button" class="msel" data-menu="' + c.f + ':' + c.i + '" aria-haspopup="listbox" aria-expanded="' + open + '">' + esc(label(c, row)) + '</button>' + (open && !ph ? menu(c) : '') + '</div>'
         + '<div class="pr"><span class="mcond" title="Condition, set once for the whole cart">' + esc(condName()) + '</span><span>' + chg(c) + (p == null ? '–' : money(p)) + '</span></div>'
         // Copies (Zack, 2026-12-08: "need to be able to add multiple copies"): once in the cart, the button becomes a - N + stepper
         + stepper(c, on) + '</div>';
@@ -197,7 +246,7 @@
       + ((S.kinds.length || S.rar.length) ? '<button type="button" class="linkish" id="mreset">Clear filters</button>' : '')
       + '</aside>';
     var cartIn = '<div class="mch"><h2>Your cart</h2><small>' + tot.n + ' ' + (tot.n === 1 ? 'CARD' : 'CARDS') + '</small></div>'
-      + (tot.its.length ? '<div class="mcl">' + tot.its.map(cl).join('') + '</div><div class="mshare"><button type="button" class="linkish" id="mclr">Clear cart</button><button type="button" class="linkish" id="mshare">' + (S.copied ? '&#10003; Link copied' : 'Copy a link to this cart') + '</button></div>' : '<p class="note" style="margin:0">Your cart is empty. Tap + Add on any card.</p>')
+      + (tot.its.length ? '<div class="mcl">' + tot.its.map(cl).join('') + '</div><div class="mshare"><button type="button" class="linkish" id="mclr">Clear cart</button><button type="button" class="linkish" id="mshare">' + (S.copied ? '&#10003; Link copied' : 'Copy a link to this cart') + '</button></div>' : '<p class="note" style="margin:0">Your cart is empty. Tap + Add to cart on any card.</p>')
       + (tot.n ? '<div class="bline"><span>Card prices</span><b>' + money(tot.t) + '</b></div><div class="bline"><span>Shipping (est.)</span><b>' + money(tot.ship) + '</b></div><div class="btot"><span>Estimated total</span><b>' + money(tot.t + tot.ship) + '</b></div>' : '')
       + '<button type="button" class="btn primary bgo" id="mgo"' + (tot.n ? '' : ' disabled') + '>Send to TCGplayer &#8599;</button>'
       // Estimate line right under the Send button (Zack, 2026-12-08)
@@ -220,27 +269,48 @@
           + fs.map(function (f) { var ds = DECKS.filter(function (d) { return d.f === f && (!q || d.n.toLowerCase().indexOf(q) > -1); }); return ds.length ? '<p class="mdh">' + FN[f] + ' decks</p>' + ds.map(function (d) { var id = d.f + ':' + d.n, on = S.deck === id; return '<button type="button" class="mrad' + (on ? ' on' : '') + '" data-deck="' + esc(id) + '"><i></i>' + esc(d.n) + '<small>' + esc(d.t) + '</small></button>'; }).join('') : ''; }).join('') + '</div></div>';
       };
       var opts = function (list, cur, attr) { return '<div class="mf mchips">' + list.map(function (x) { var on = x[0] === cur; return '<button type="button" class="mrad' + (on ? ' on' : '') + '" ' + attr + '="' + x[0] + '" aria-pressed="' + on + '"><i></i>' + x[1] + '</button>'; }).join('') + '</div>'; };
-      var barH = '<div class="mbar"><div class="mbrow"><div class="mbf">'
+      var condSec = sec(5).replace(/<small class="note">[^<]*<\/small>/, '').replace(/<button[^>]*id="mreset"[^>]*>[^<]*<\/button>/, '');
+      var ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>';
+      // The phone bar: search and cart, then four equal buttons. Nothing scrolls sideways
+      var pbtn = function (id, k, v, on) { return '<button type="button" class="mpb' + (on ? ' act' : '') + '" data-pop="' + id + '" aria-haspopup="dialog" aria-expanded="' + (S.pop === id) + '"><small>' + k + '</small><span>' + v + '</span></button>'; };
+      var fn = nf + (S.tier !== 'all' ? 1 : 0) + (cond() !== 'any' ? 1 : 0);
+      var phoneBar = function () { return '<div class="mbar mph"><div class="mpr1"><input type="search" id="mq" placeholder="Search a card name" aria-label="Search a card name" autocomplete="off" enterkeyhint="search" value="' + esc(S.q) + '">'
+        + '<button type="button" class="mpcb' + (tot.n ? ' act' : '') + '" data-pop="cart" aria-haspopup="dialog" aria-label="Cart, ' + tot.n + (tot.n === 1 ? ' card' : ' cards') + '"><span class="mbcart">' + ICON + '<b>' + tot.n + '</b></span></button></div>'
+        + '<div class="mpr2">' + pbtn('fmt', 'Format', S.fmt === 'all' ? 'All' : FN[S.fmt], S.fmt !== 'all') + pbtn('deck', 'Deck', deckOf() ? esc(deckOf().n) : 'Any', !!deckOf())
+        + pbtn('filt', 'Filters', fn ? fn + ' on' : 'None', fn) + pbtn('sort', 'Sort', SORTS.find(function (x) { return x[0] === S.sort; })[1].replace('Name: ', '').replace('Price: low to high', 'Low price').replace('Price: high to low', 'High price').replace('Price went ', 'Price ').replace('Most played', 'Popular'), S.sort !== 'played') + '</div></div>'; };
+      var sheet = function () {
+        if (!ph || !(S.pop || S.menu)) return '';
+        var title, sub = '', body, foot = '', id = S.pop || 'print';
+        if (S.menu) { var mk = S.menu.split(':'), mc = BY[mk[0]][+mk[1]]; title = 'Pick a print'; sub = esc(mc.n); body = menu(mc); }
+        else if (S.pop === 'fmt') { title = 'Format'; body = opts(FMTS, S.fmt, 'data-fmt'); }
+        else if (S.pop === 'deck') { title = 'Deck'; body = deckMenu(); }
+        else if (S.pop === 'sort') { title = 'Sort by'; body = opts(SORTS, S.sort, 'data-sort'); }
+        else if (S.pop === 'cart') { title = 'Your cart'; sub = tot.n + (tot.n === 1 ? ' card' : ' cards'); body = '<div class="mcart">' + cartIn.replace(/<div class="mch">.*?<\/div>/, '').replace(/<button[^>]*id="mgo"[^>]*>.*?<\/button>/, '') + '</div>';
+          if (tot.n) foot = '<div class="mshtot"><small>Estimated total</small><b>' + money(tot.t + tot.ship) + '</b></div><button type="button" class="btn primary" id="mgo">Send to TCGplayer &#8599;</button>'; }
+        else { title = 'Filters'; body = sec(2) + sec(3) + sec(4) + condSec; foot = (fn ? '<button type="button" class="linkish" id="mreset">Clear</button>' : '') + '<button type="button" class="btn primary" data-shut="1">Show ' + list.length + (list.length === 1 ? ' card' : ' cards') + '</button>'; }
+        return '<div class="mshov" id="msh-' + id + '" role="dialog" aria-modal="true" aria-label="' + title + '"><div class="mshb"><div class="mshg" aria-hidden="true"></div><div class="mshh"><h2>' + title + (sub ? ' <small>' + sub + '</small>' : '') + '</h2><button type="button" class="mshx" data-shut="1" aria-label="Close">&times;</button></div>'
+          + '<div class="mshc">' + body + '</div>' + (foot ? '<div class="mshf">' + foot + '</div>' : '') + '</div></div>';
+      };
+      var barH = ph ? phoneBar() : '<div class="mbar"><div class="mbrow"><div class="mbf">'
         + pop('fmt', '<small>Format</small>' + (S.fmt === 'all' ? 'All' : fmtName(S.fmt)), S.fmt !== 'all', opts(FMTS, S.fmt, 'data-fmt'))
         + pop('deck', '<small>Deck</small><span class="mdk">' + (deckOf() ? esc(deckOf().n) : 'Any') + '</span>', !!deckOf(), deckMenu())
         + pop('build', '<small>Build</small>' + T.name + (S.tier === 'tournament' ? (S.cap ? ' · up to $' + S.cap : ' · no cap') : ''), true, sec(2))
         + pop('show', '<small>Show</small>' + esc(showLab), S.staples || S.kinds.length, sec(3))
         + pop('rar', esc(rarLab), S.rar.length, sec(4))
-        + pop('cond', '<small>Condition</small>' + esc(condName()), true, sec(5).replace(/<small class="note">[^<]*<\/small>/, '').replace(/<button[^>]*id="mreset"[^>]*>[^<]*<\/button>/, ''))
+        + pop('cond', '<small>Condition</small>' + esc(condName()), true, condSec)
         + pop('sort', '<small>Sort</small>' + SORTS.find(function (x) { return x[0] === S.sort; })[1].replace('Name: ', '').replace('Price: ', 'Price '), S.sort !== 'played', opts(SORTS, S.sort, 'data-sort'))
         + '</div>'
         + pop('cart', '<span class="mbcart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Cart <b>' + tot.n + '</b>' + (tot.n ? ' · ' + money(tot.t + tot.ship) : '') + '</span>', tot.n, '<div class="bpanel buysum mcart">' + cartIn + '</div>', true)
         + '</div></div>';
       var dk = deckOf();
       var head2 = dk ? list.length + ' cards in ' + dk.n + ' (' + FN[dk.f] + ')' : searching() ? list.length + ' matching ' + fname + ' cards' : list.length + ' ' + fname + (S.staples ? ' staples' : ' cards') + (pages > 1 ? ' · page ' + (S.pg + 1) + ' of ' + pages : '');
-      host.innerHTML = '<div class="mkt mkbar">' + barH
-        + (S.shared ? '<p class="mshared">This cart came from a shared link. <button type="button" class="linkish" id="mshok">OK</button></p>' : '') + '<div class="mrow2"><p class="mcount">' + esc(head2) + '<span class="mbdate" title="TCGplayer prices, refreshed every day">Prices updated ' + fmtDate(M.date).replace(/, \d{4}$/, '') + '</span>' + (S.kinds.length || S.rar.length || S.staples || S.deck ? ' <button type="button" class="linkish mbclr" id="mreset">Clear filters</button>' : '') + '</p><input type="search" id="mq" placeholder="Search a card name" autocomplete="off" value="' + esc(S.q) + '">' + (dk ? '<button type="button" class="btn primary mdeckadd" id="mdeckadd">+ Add the whole deck</button>' : '') + '</div>'
-        + '<section class="mgrid">' + (list.length ? '<div class="mcards">' + list.slice(S.pg * PAGE, S.pg * PAGE + PAGE).map(tile).join('') + '</div>' + pager(pages) : '<p class="note">No ' + fname + ' card matches. Try clearing a filter.</p>') + '</section></div>' + viewer();
-      if (focus === 'mq') { var q0 = document.getElementById('mq'); if (q0) { q0.focus(); try { q0.setSelectionRange(q0.value.length, q0.value.length); } catch (er) {} } }
+      paint('<div class="mkt mkbar">' + barH
+        + (S.shared ? '<p class="mshared">This cart came from a shared link. <button type="button" class="linkish" id="mshok">OK</button></p>' : '') + '<div class="mrow2"><p class="mcount">' + esc(head2) + '<span class="mbdate" title="TCGplayer prices, refreshed every day">Prices updated ' + fmtDate(M.date).replace(/, \d{4}$/, '') + '</span>' + (S.kinds.length || S.rar.length || S.staples || S.deck ? ' <button type="button" class="linkish mbclr" id="mreset">Clear filters</button>' : '') + '</p>' + (ph ? '' : '<input type="search" id="mq" placeholder="Search a card name" autocomplete="off" value="' + esc(S.q) + '">') + (dk ? '<button type="button" class="btn primary mdeckadd" id="mdeckadd">+ Add the whole deck</button>' : '') + '</div>'
+        + '<section class="mgrid">' + (list.length ? '<div class="mcards">' + list.slice(S.pg * PAGE, S.pg * PAGE + PAGE).map(tile).join('') + '</div>' + pager(pages) : '<p class="note">No ' + fname + ' card matches. Try clearing a filter.</p>') + '</section></div>' + sheet() + viewer());
       banner(); fit(); return;
     }
     var heading = searching() ? list.length + ' matching ' + fname + ' cards' : list.length + ' ' + fname + (S.staples ? ' staples' : ' cards') + (pages > 1 ? ' · page ' + (S.pg + 1) + ' of ' + pages : '');
-    host.innerHTML = '<div class="mkt">' + side
+    paint('<div class="mkt">' + side
       + '<section class="mgrid"><div class="mtools"><input type="search" id="mq" placeholder="Search a card name" autocomplete="off" value="' + esc(S.q) + '">'
       + '<button type="button" class="btn mfbtn" id="mfbtn" aria-controls="mside" aria-expanded="' + S.side + '">Filters · ' + T.name + (S.kinds.length + S.rar.length ? ' · ' + (S.kinds.length + S.rar.length) : '') + '</button>'
       + '<select id="msort" aria-label="Sort">' + SORTS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === S.sort ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></div>'
@@ -249,16 +319,18 @@
         : '<p class="note">No ' + fname + ' card matches. Try clearing a filter.</p>')
       + '</section>'
       + '<aside class="bpanel buysum mcart">' + cartIn + '</aside></div>'
-      + '<div class="buybar"><div><b>' + (tot.n ? money(tot.t + tot.ship) : tot.n + ' cards') + '</b><small>' + (tot.n ? 'est. · ' + tot.n + ' cards · ' + T.name : T.name) + '</small></div><button type="button" class="btn primary" id="mgo2"' + (tot.n ? '' : ' disabled') + '>Send to TCGplayer &#8599;</button></div>';
-    if (focus === 'mq') { var q = document.getElementById('mq'); if (q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (er) {} } }
+      + '<div class="buybar"><div><b>' + (tot.n ? money(tot.t + tot.ship) : tot.n + ' cards') + '</b><small>' + (tot.n ? 'est. · ' + tot.n + ' cards · ' + T.name : T.name) + '</small></div><button type="button" class="btn primary" id="mgo2"' + (tot.n ? '' : ' disabled') + '>Send to TCGplayer &#8599;</button></div>');
     banner(); fit();
   }
   var toggle = function (a, v) { var i = a.indexOf(v); if (i > -1) a.splice(i, 1); else a.push(v); };
   host.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b && S.view && e.target.classList.contains('mvov')) { S.view = null; render(); return; }
+    if (!b && e.target.classList.contains('mshov')) { shutSheet(); return; }
+    if (!b && e.target.closest('.mshb')) return;
+    if (b && b.dataset.shut) { shutSheet(); return; }
     if (!b) { if ((S.menu && !e.target.closest('.mmenu')) || (S.pop && !e.target.closest('.mpop'))) { if (!e.target.closest('.mmenu')) S.menu = null; if (!e.target.closest('.mpop')) S.pop = null; render(); } return; }
-    if (S.pop && !b.closest('.mpop') && !b.dataset.pop) S.pop = null;
+    if (S.pop && !b.closest('.mpop,.mshb') && !b.dataset.pop) S.pop = null;
     if (b.dataset.pop) { S.pop = S.pop === b.dataset.pop ? null : b.dataset.pop; render(); return; }
     if (b.dataset.menu) { var key = b.dataset.menu; S.menu = S.menu === key ? null : key; render(); return; }
     if (b.dataset.print) {
@@ -272,7 +344,7 @@
     if (b.dataset.deck != null) { S.deck = b.dataset.deck || null; S.pg = 0; S.pop = null; render(); return; }
     if (b.id === 'mdeckadd') { var dk2 = deckOf(); if (dk2) { dk2.c.forEach(function (e) { var x = inCart(dk2.f, e[0]); if (x) x.q = Math.max(x.q, e[1]); else { var o2 = { f: dk2.f, i: e[0], q: e[1] }, r2 = pk(dk2.f, e[0]); if (r2) o2.pr = r2; S.items.push(o2); } }); save(); S.pop = 'cart'; render(); } return; }
     if (b.dataset.sort) { S.sort = b.dataset.sort; S.pg = 0; S.pop = null; render(); return; }
-    if (b.dataset.tier) { S.tier = b.dataset.tier; S.pick = {}; S.pop = null; save(); render(); return; }
+    if (b.dataset.tier) { S.tier = b.dataset.tier; S.pick = {}; if (!PH()) S.pop = null; save(); render(); return; }
     if (b.dataset.view) { S.view = b.dataset.view; S.menu = null; S.pop = null; render(); var x0 = document.getElementById('mvx'); if (x0) x0.focus(); return; }
     if (b.id === 'mvx') { S.view = null; render(); return; }
     if (b.id === 'mshok') { S.shared = false; render(); return; }
@@ -285,11 +357,11 @@
     var pm = b.dataset.plus || b.dataset.minus;
     if (pm) { var p2 = pm.split(':'), x = inCart(p2[0], +p2[1]); if (x) { x.q = Math.max(0, Math.min(9, x.q + (b.dataset.plus ? 1 : -1))); S.items = S.items.filter(function (y) { return y.q > 0; }); save(); render(); } return; }
     if (b.id === 'mfbtn') { S.side = !S.side; render(); return; }
-    if (b.id === 'mreset') { S.kinds = []; S.rar = []; S.deck = null; if (S.bar) S.staples = false; S.pg = 0; render(); return; }
+    if (b.id === 'mreset') { S.kinds = []; S.rar = []; if (S.pop === 'filt') { S.tier = 'all'; S.cond = 'any'; S.pick = {}; } else S.deck = null; if (S.bar) S.staples = false; S.pg = 0; render(); return; }
     if (b.dataset.pg != null) { S.pg = +b.dataset.pg; render(); var g = document.querySelector('.mgrid'); if (g && g.getBoundingClientRect().top < 0) g.scrollIntoView({ block: 'start' }); return; }
     if (b.dataset.all) { S.staples = false; S.kinds = []; S.q = ''; S.pg = 0; save(); render(); return; }
     if (b.id === 'mclr') { S.items = []; save(); render(); return; }
-    if (b.id === 'mgo' || b.id === 'mgo2') { if (totals().n) nudge(); return; }
+    if (b.id === 'mgo' || b.id === 'mgo2') { if (totals().n) { if (PH()) { S.pop = null; render(); } nudge(); } return; }
     render();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (S.menu || S.pop || S.view)) { S.menu = null; S.pop = null; S.view = null; render(); } });
@@ -302,7 +374,7 @@
   });
   var qt;
   host.addEventListener('input', function (e) {
-    if (e.target.id === 'mdq') { S.dq = e.target.value; render(); var d0 = document.getElementById('mdq'); if (d0) { d0.focus(); d0.setSelectionRange(d0.value.length, d0.value.length); } return; }
+    if (e.target.id === 'mdq') { S.dq = e.target.value; render(); return; }
     if (e.target.id !== 'mq') return;
     S.q = e.target.value; S.pg = 0; clearTimeout(qt); qt = setTimeout(render, 150);
   });
@@ -327,14 +399,17 @@
     if (!S.sent || document.getElementById('bkban')) return; var h = host.querySelector('.mkt'); if (!h) return;
     var b = document.createElement('div'); b.id = 'bkban'; b.className = 'bkban'; b.setAttribute('role', 'status');
     b.innerHTML = '<div><b>Step 2: Optimize your cart</b><span>Back from TCGplayer? Tap Optimize to get close to our ' + esc(S.sent) + ' estimate. Skipping it can double what you pay.</span></div><a data-out href="' + tcgOut('https://www.tcgplayer.com/cart/optimizer') + '" target="_blank" rel="noopener sponsored">Optimize my cart &#8599;</a><button type="button" aria-label="Close">&times;</button>';
-    h.before(b); b.querySelector('button').onclick = function () { S.sent = null; b.remove(); };
+    host.prepend(b); b.querySelector('button').onclick = function () { S.sent = null; b.remove(); };
   }
   render();
+  // Staple price lists under the marketplace: on phones each shows 10 cards and a button for the rest (every line stays in the page)
+  Array.from(document.querySelectorAll('.spseo .spl')).forEach(function (l) { if (l.children.length < 13) return; l.classList.add('spfold');
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small spmore'; b.textContent = 'Show all ' + l.children.length; b.onclick = function () { l.classList.remove('spfold'); b.remove(); }; l.after(b); });
   // Guided tour (Zack, 2026-12-11: "we should do a guided tour of both marketplace and deck pages"): once per browser
   // (/tour.js, lr:tour:mkt); the Tour button by the heading runs it again
   if (window.LRTour) {
     var K = 'Marketplace tour', steps = [
-      { el: '.mbar', kicker: K, title: 'Find your cards', text: 'Pick a format, a build and the rarity you want. Staples is on by default; turn it off to see every legal card.' },
+      { el: '.mbar', kicker: K, title: 'Find your cards', text: '' + (PH() ? 'Search a card, or pick a format, a deck and filters. Staples is on by default; turn it off in Filters to see every legal card.' : 'Pick a format, a build and the rarity you want. Staples is on by default; turn it off to see every legal card.') },
       { el: '.mcards > .it', kicker: K, title: 'Pick a print and add it', text: 'Each card shows its cheapest print for the build. Open the menu to pick another print, then tap Add to cart.' },
       { el: '.mbcart', kicker: K, title: 'Send your cart', text: 'Your cart stays here while you shop. When you&#39;re done, send it to TCGplayer in one tap.' }];
     var h1 = document.querySelector('.pagehead h1');

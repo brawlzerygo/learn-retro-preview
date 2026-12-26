@@ -2046,6 +2046,9 @@ function renderSDeck(name){
 }
 /* A tournament deck's page. Its versions are tabs, with All on the far left showing every version side by side, three
    wide, as text lists; a card not in every version is marked (Zack, 2026-12-03). */
+// the blog guide for a deck (posts made by build/deck_guides.mjs); one line under the deck's credit
+const DECK_GUIDES={"Vayu Turbo":"vayu-turbo-deck-edison","Gladiator Beasts":"gladiator-beast-deck-edison","Hero Frog":"hero-frog-deck-edison","Hybrid Blackwings":"hybrid-blackwings-deck-edison","Diva Hero":"diva-hero-deck-edison","Jinzo OTK":"jinzo-otk-deck-edison","Twilightsworn":"twilightsworn-deck-edison","Frog OTK":"frog-otk-deck-edison","Zombie Turbo":"zombie-turbo-deck-edison","Ancient Gear Machina":"ancient-gear-machina-deck-edison","Frog Monarch":"frog-monarch-deck-edison","Machina Gadget":"machina-gadget-deck-edison","GigaVise":"gigavise-deck-edison","Valhalla Fairy":"valhalla-fairy-deck-edison","KristyaSworn":"kristyasworn-deck-edison","Hero":"hero-beat-deck-edison","Disaster Dragon":"disaster-dragon-deck-edison","Machina Hero":"machina-hero-deck-edison","Machina Cat":"machina-cat-deck-edison","Dragon Turbo":"dragon-turbo-deck-edison","Six Samurai":"six-samurai-deck-edison","Blackwing":"blackwing-deck-edison","Lightsworn":"lightsworn-deck-edison","Plants":"quickdraw-plant-deck-edison","Quickdraw Dandy":"quickdraw-plant-deck-edison"};
+const guideLine=n=>DECK_GUIDES[n]?`<p class="dkcred dkguide"><a href="/blog/${DECK_GUIDES[n]}/">Read the ${esc(n)} deck guide</a></p>`:'';
 function renderTDeck(name){
   const d=TDECKS.find(x=>x.name===name);if(!d){renderDecks();return}
   const sel=tdSel(d),all=sel==='all',vi=all?0:sel,v=d.versions[vi],multi=d.versions.length>1;
@@ -2073,7 +2076,7 @@ function renderTDeck(name){
       return `<section class="tdcol">${vline(x,i)}${sec('Monsters',part(isMonR))}${sec('Spells',part(r=>r.k==='spell'))}${sec('Traps',part(r=>r.k==='trap'))}${sec('Extra Deck',grouped(x.extra))}${sec('Side Deck',grouped(x.side))}</section>`};
     body=`<p class="tdnote">Every version side by side. <span class="tddiffkey">Orange</span> cards aren't in every version. Tap a card to see it.</p><div class="tdcols">${d.versions.map(col).join('')}</div>${credit}`;
   }
-  deckPage({groups:edGroups(),cur:'tdeck-'+encodeURIComponent(d.name),title:d.name,tag:tdTag(d.tier),bar,acts:dkActs(),main:v.main,extra:v.extra,side:v.side,side2:credit,body,src:'<p class="srcnote">Deck list sourced from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a>. Card text and images are © Konami.</p>'});
+  deckPage({groups:edGroups(),cur:'tdeck-'+encodeURIComponent(d.name),title:d.name,tag:tdTag(d.tier),bar,acts:dkActs(),main:v.main,extra:v.extra,side:v.side,side2:guideLine(d.name)+credit,body,src:'<p class="srcnote">Deck list sourced from <a href="https://topdeck.gg" data-out target="_blank" rel="noopener">TopDeck.gg</a>. Card text and images are © Konami.</p>'});
   tdWire(app);
   const vb=app.querySelector('.dkvchip');if(vb)vb.onclick=e=>{e.stopPropagation();if(document.querySelector('.tdpop')&&TDPOPBY===vb){tdClose();return}tdVersions(d,vb,()=>{renderTDeck(name);app.querySelector('.dkvchip')?.focus({preventScroll:true})})};
   dkWire(o);

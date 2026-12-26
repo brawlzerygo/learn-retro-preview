@@ -151,7 +151,7 @@ Our post on [1st Edition and reprints](/blog/collector-yugioh-deck-cost/) goes t
 
 ## How to buy one
 
-Open any deck on [Build & buy](/edison/buy/), pick Budget, Tournament or Collector, add the Extra Deck or Side Deck if you want them, and send the list to TCGplayer in one tap. If you already own some cards, remove them from the list first, or buy only what you're missing from the [card marketplace](/buy/cards/). Our guide to [buying on TCGplayer without overpaying](/blog/buy-retro-yugioh-deck-tcgplayer/) walks through the cart.
+Open any deck on [Build & buy](/edison/buy/), pick Budget, Tournament or Collector, add the Extra Deck or Side Deck if you want them, and send the list to TCGplayer in one tap. If you already own some cards, remove them from the list first, or buy only what you're missing from the [card marketplace](/buy/marketplace/). Our guide to [buying on TCGplayer without overpaying](/blog/buy-retro-yugioh-deck-tcgplayer/) walks through the cart.
 
 *Build & buy sends your cart to TCGplayer through an affiliate link: Learn Retro may earn a commission on TCGplayer orders, at no extra cost to you.*
 
