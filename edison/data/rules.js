@@ -144,7 +144,7 @@ window.EDISON_RULES = {
 <tr><td>3</td><td>Counter Traps</td><td>Anything. Only another Counter Trap can respond to it.</td></tr></table>
 <p><b>Example:</b> you activate Heavy Storm (Chain Link 1). They respond with a Set Trap (Chain Link 2). You could answer with Solemn Judgment (Chain Link 3). Solemn resolves first and negates their Trap, then Heavy Storm resolves.</p>
 <h3>Priority</h3>
-<p>The turn player always gets the first chance to act in each phase and step, and after their own card is activated. Moving to the next phase passes the chance to the opponent, who can still say "before you leave this phase, I activate this".</p>
+<p>The turn player always gets the first chance to act in each phase and step. After a player activates a card, the other player gets the next chance to respond. Moving to the next phase passes the chance to the opponent, who can still say "before you leave this phase, I activate this".</p>
 <div class="call rule"><b class="tag">Ignition priority (2010)</b>Right after a summon that didn't start a Chain, the turn player can activate an Ignition Effect as Chain Link 1 before the opponent responds. Summon Chaos Sorcerer and you can banish with it before Bottomless Trap Hole. If the summon started a Chain (Synchro Summoning with Sangan, whose effect triggers), you lose that window. (Time Wizard rule 6)</div>
 <h3>Effects that trigger together (SEGOC)</h3>
 <p>When several Trigger Effects activate at the same moment, they go on one Chain in this order: the turn player's mandatory ones, the opponent's mandatory ones, the turn player's optional ones, then the opponent's optional ones. Example: Tribute Sangan to summon Caius the Shadow Monarch. Sangan is Chain Link 1, Caius is Chain Link 2. (Time Wizard rule 7)</p>
