@@ -1,20 +1,18 @@
-/* The side bar's menus and search, and the new home pages (build/side/side.mjs). */
+/* The top bar's menus and search, and the new home pages (build/side/side.mjs). */
 (function () {
   var D = document, W = window, $ = function (s, r) { return (r || D).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || D).querySelectorAll(s)); };
   function here() { // which links are the page you are on
     var p = location.pathname, best = function (links, sub) { var b = null, n = 0; links.forEach(function (a) { a.classList.remove('on'); var h = a.getAttribute('href'); if (h[0] !== '/' || h.indexOf('#') > -1) return; /* the Decks link points into the blog page, which has its own */
       var root = h === '/' || /^\/(goat|edison|tengu)\/$/.test(h); if ((root ? p === h : p.indexOf(h) === 0) && h.length > n) { b = a; n = h.length; } }); if (b) { b.classList.add('on'); } return b; };
     var f = p.split('/')[1], alias = { lessons: 'course' }, q = p; if (alias[p.split('/')[2]]) p = '/' + f + '/' + alias[p.split('/')[2]] + '/';
-    $$('.lrs-rail nav>a').forEach(function (a) { a.classList.remove('open'); });
-    best($$('.lrs-bot a')); var m = best($$('.lrs-rail nav>a')), s = best($$('.lrs-sub a')); if (s) { if (m) m.classList.remove('on'); m = s.parentNode.previousElementSibling; }
-    if (m) m.classList.add('open'); D.documentElement.toggleAttribute('data-side-home', q === '/' || (/^\/(goat|edison|tengu)\/$/.test(q)));
+    best($$('.lrs-up .lrs-more a')); $$('.lrs-dd').forEach(function (b) { b.classList.remove('on'); }); var cur = best($$('.lrnv nav a')), dd = cur && cur.closest('.lrnv-mn'); if (dd) $('.lrs-dd', dd).classList.add('on'); D.documentElement.toggleAttribute('data-side-home', q === '/' || (/^\/(goat|edison|tengu)\/$/.test(q)));
   }
   ['pushState', 'replaceState'].forEach(function (m) { var was = history[m]; history[m] = function () { var r = was.apply(this, arguments); if (D.body) { here(); close(); } return r; }; });
   addEventListener('popstate', here);
 
   /* menus */
   var last;
-  function close(back) { $$('.lrs-pick,.lrs-ib').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); ['#lrs-l1', '#lrs-up', '.lrs-shade', '#lrs-sp'].forEach(function (s) { var e = $(s); if (e) e.hidden = true; }); $$('.lrs-res').forEach(function (r) { r.hidden = true; }); D.documentElement.classList.remove('lrs-lock'); if (back && last) last.focus(); }
+  function close(back) { $$('.lrs-pick,.lrs-ib,.lrs-dd').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); $$('.lrnv-drop').forEach(function (d) { d.hidden = true; }); [ '#lrs-up', '.lrs-shade', '#lrs-sp'].forEach(function (s) { var e = $(s); if (e) e.hidden = true; }); $$('.lrs-res').forEach(function (r) { r.hidden = true; }); D.documentElement.classList.remove('lrs-lock'); if (back && last) last.focus(); }
   function toggle(b) { var open = b.getAttribute('aria-expanded') === 'true', t = D.getElementById(b.getAttribute('aria-controls')); close(); if (open) return; last = b; b.setAttribute('aria-expanded', 'true'); t.hidden = false;
     if (t.id === 'lrs-up') { $('.lrs-shade').hidden = false; D.documentElement.classList.add('lrs-lock'); $('.lrs-x').focus({ preventScroll: true }); } if (t.id === 'lrs-sp') $('input', t).focus(); }
 
@@ -32,7 +30,7 @@
 
   /* the home pages: monsters stand on their card's spot on the tilted board */
   function pins() { var ph = innerWidth < 1024; $$('.lrh .lrh-stage').forEach(function (st) { var ps = $$('.pin', st); if (!ps.length) return; $$('.mon', st).forEach(function (m) { m.remove(); }); var b = st.getBoundingClientRect(); if (!b.width) return;
-    ps.forEach(function (p) { var q = p.getBoundingClientRect(), d = p.dataset, z = (ph ? d.ph : d.web).split(','), m = D.createElement('div'); m.className = 'soft' in d ? 'mon soft' : 'mon'; m.style.cssText = 'left:' + (q.left - b.left + +z[1]) + 'px;top:' + (q.top - b.top + 14) + 'px;height:' + z[0] + 'px;--c:' + d.c; m.innerHTML = '<i class="ring"></i><i class="beam"></i><img src="' + d.src + '" alt="">'; st.append(m); }); }); }
+    ps.forEach(function (p) { var q = p.getBoundingClientRect(), d = p.dataset, z = (ph ? d.ph : d.web).split(','), m = D.createElement('div'); m.className = 'soft' in d ? 'mon soft' : 'mon'; m.style.cssText = 'left:' + (q.left - b.left + +z[1]) + 'px;top:' + (q.top - b.top + 7) + 'px;height:' + z[0] + 'px;--c:' + d.c; m.innerHTML = '<i class="ring"></i><i class="beam"></i><img src="' + d.src + '" alt="">'; st.append(m); }); }); }
   var SAY = { goat: ['Right. Chain Scapegoat.', 'Heavy Storm still destroys your Spells and Traps, but Scapegoat resolves first. You keep four Sheep Tokens on the field. Mirror Force can only be activated when an attack is declared.'],
     force: ['Not Mirror Force.', 'Mirror Force can only be activated when an opponent’s monster declares an attack. Scapegoat is a Quick-Play Spell, so you could have chained it and kept four Sheep Tokens.'],
     none: ['You lose both cards.', 'Heavy Storm destroys Scapegoat and Mirror Force. Scapegoat is a Quick-Play Spell, so you could have chained it and kept four Sheep Tokens.'] };
@@ -41,9 +39,9 @@
 
   function ready() {
     here(); pins(); addEventListener('load', pins); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(pins, 80); });
-    D.addEventListener('click', function (e) { var b = e.target.closest('.lrs-pick,.lrs-ib'); if (b) return toggle(b); if (e.target.closest('.lrs-x,.lrs-shade')) return close(true); if (e.target.closest('.lrh .ch button')) return answer(e.target.closest('button'));
-      if (!e.target.closest('.lrs-up,.lrs-sp,.lrs-sw,#lrs-l1') || e.target.closest('.lrs-up a,.lrs-res a,#lrs-l1 a')) close(); });
-    D.addEventListener('keydown', function (e) { var inp = e.target.matches && e.target.matches('.lrs-sw input,.lrs-sp input') ? e.target : null; if (e.key === 'Escape') { if ($('.lrs-pick[aria-expanded=true],.lrs-ib[aria-expanded=true]')) close(true); else close(); return; }
+    D.addEventListener('click', function (e) { var b = e.target.closest('.lrs-pick,.lrs-ib,.lrs-dd'); if (b) return toggle(b); if (e.target.closest('.lrs-x,.lrs-shade')) return close(true); if (e.target.closest('.lrh .ch button')) return answer(e.target.closest('button'));
+      if (!e.target.closest('.lrs-up,.lrs-sp,.lrs-sw,.lrnv-drop') || e.target.closest('.lrs-up a,.lrs-res a,.lrnv-drop a')) close(); });
+    D.addEventListener('keydown', function (e) { var inp = e.target.matches && e.target.matches('.lrs-sw input,.lrs-sp input') ? e.target : null; if (e.key === 'Escape') { if ($('[aria-expanded=true]:is(.lrs-pick,.lrs-ib,.lrs-dd)')) close(true); else close(); return; }
       if (!inp) return; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(inp, e.key === 'ArrowDown' ? 1 : -1); } else if (e.key === 'Enter') { var a = $('#' + inp.getAttribute('aria-controls') + ' a.on') || $('#' + inp.getAttribute('aria-controls') + ' a'); if (a) a.click(); } });
     $$('.lrs-sw input,.lrs-sp input').forEach(function (i) { i.addEventListener('focus', function () { load().catch(function () {}); if (i.value) look(i); }); i.addEventListener('input', function () { look(i); }); });
   }
