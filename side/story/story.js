@@ -7,7 +7,9 @@
   var cl = function (v, a, b) { return v < a ? a : v > b ? b : v; }, mix = function (a, b, k) { return a + (b - a) * k; };
   var ss = function (k) { return k * k * (3 - 2 * k); }, out = function (k) { return 1 - Math.pow(1 - k, 3); };
   var seg = function (t, a, b) { return cl((t - a) / (b - a), 0, 1); };
-  function im(n) { return W.ST_F && W.ST_F[n] || DATA.img + n + '.webp'; }
+  /* the cards shown large have a sharper copy (L + number), for screens that can show the difference; phones keep the small files */
+  var BIG = innerWidth > 1023 && innerWidth / 1440 * 330 * (W.devicePixelRatio || 1) > 440 ? DATA.big || [] : [];
+  function im(n) { return W.ST_F && W.ST_F[n] || DATA.img + (BIG.indexOf(n) < 0 ? '' : 'L') + n + '.webp'; }
   function key(ks, t) { if (t <= ks[0][0]) return ks[0][1]; for (var i = 1; i < ks.length; i++) if (t <= ks[i][0]) { var a = ks[i - 1], b = ks[i], k = ss((t - a[0]) / (b[0] - a[0])); return a[1].map(function (v, n) { return mix(v, b[1][n], k); }); } return ks[ks.length - 1][1]; }
 
   var vw, vh, U, H, web, X = [622, 750, 900, 1050, 1197, 1348, 1475].map(function (x) { return x - 1050; }), Y = [533, 680, 908, 1055].map(function (y) { return y - 720; });
@@ -114,13 +116,13 @@
     var gap = ss(seg(t, 5.85, 6.2)), hand = function (i) { var o = i - 2 + (i < 2 ? .5 : i > 2 ? -.5 : 0) * gap, a = o * 6.5, r = a * Math.PI / 180, R = web ? 800 : 400; return flat((web ? 300 : 0) + Math.sin(r) * R, (web ? H * .5 - 118 : H * .02 - 12) + (1 - Math.cos(r)) * R, web ? 1.56 : .8, a); }, HN = [3, 11, DATA.star, 17, 26];
     /* scene 6: the same deck comes back as real cards, face up, then goes along to the shop */
     var real = function (n) { var d = ss(seg(t, 12 + n * .014, 12.4 + n * .014)), S = slot(n), p = S; if (d < 1) { var a = deckAt(n); a.ry = 180; p = lerp(a, S, d); } return pile(p, n); }, back = seg(t, 11.9, 12);
-    dk.forEach(function (e, n) { if (!e) return; if (late) { if (!show(e, back)) return; var q = real(n); put(e, { x: q.x, y: q.y, z: q.z, rx: q.rx, rz: q.rz, ry: q.ry, s: q.s * CW / (n === DATA.star ? 220 : 110) }); face(e, DATA.deck[n], q.ry); e.style.zIndex = 10 + n; return; } var d = ss(seg(t, 2.85 + n * .014, 3.2 + n * .014)), star = n === DATA.star, gone = star ? seg(t, 7.55, 7.7) : seg(t, 6.6, 6.95); if (!show(e, d > .001 && t < 7.8 ? Math.min(1, d * 6) * (1 - gone) : 0)) return;
+    dk.forEach(function (e, n) { if (!e) return; if (late) { if (!show(e, back)) return; var q = real(n); face(e, DATA.deck[n], q.ry); put(e, { x: q.x, y: q.y, z: q.z, rx: q.rx, rz: q.rz, ry: q.ry, s: q.s * CW / (n === DATA.star ? 220 : 110) }); e.style.zIndex = 10 + n; return; } var d = ss(seg(t, 2.85 + n * .014, 3.2 + n * .014)), star = n === DATA.star, gone = star ? seg(t, 7.55, 7.7) : seg(t, 6.6, 6.95); if (!show(e, d > .001 && t < 7.8 ? Math.min(1, d * 6) * (1 - gone) : 0)) return;
       var S = slot(n), p = d < 1 ? lerp(P, S, d) : S; if (d < 1) p.ry = 0; if (t > 4.15) p = pile(S, n); var hi = HN.indexOf(n), hk = hi < 0 ? 0 : ss(seg(t, 5.15 + hi * .07, 5.5 + hi * .07)); if (hk) { p = lerp(p, hand(hi), hk); if (!star) p.y += seg(t, 6.35, 6.8) * 260; }
       var pk = star ? ss(seg(t, 5.8, 6.15)) : 0; if (pk) { p = lerp(p, on(X[3], Y[2], 2), pk); p.z += Math.sin(pk * Math.PI) * 90; }
-      var w = star ? 220 : 110; put(e, { x: p.x, y: p.y, z: p.z, rx: p.rx, rz: p.rz, ry: p.ry, s: p.s * CW / w }); face(e, DATA.deck[n], p.ry); e.style.zIndex = star && t > 6.15 ? 4 : hk ? 30 + hi + (star && t > 5.82 ? 9 : 0) : t > 4.15 ? 10 + n % 40 : 10; });
+      var w = star ? 220 : 110; face(e, DATA.deck[n], p.ry); put(e, { x: p.x, y: p.y, z: p.z, rx: p.rx, rz: p.rz, ry: p.ry, s: p.s * CW / w }); e.style.zIndex = star && t > 6.15 ? 4 : hk ? 30 + hi + (star && t > 5.82 ? 9 : 0) : t > 4.15 ? 10 + n % 40 : 10; });
     if (t > 4.15 && !late) P = pile(hs, DATA.hero);
     if (late) P = real(DATA.hero);
-    var ho = late ? back : 1 - seg(t, 6.6, 6.95); if (show(hero, ho)) { put(hero, { x: P.x, y: P.y, z: P.z, rx: P.rx, rz: P.rz, ry: P.ry, s: P.s * CW / HW }); face(hero, DATA.deck[DATA.hero], P.ry); hero.style.zIndex = t < 2.8 ? 20 : t < 4.15 ? 12 : 10 + DATA.hero; }
+    var ho = late ? back : 1 - seg(t, 6.6, 6.95); if (show(hero, ho)) { face(hero, DATA.deck[DATA.hero], P.ry); put(hero, { x: P.x, y: P.y, z: P.z, rx: P.rx, rz: P.rz, ry: P.ry, s: P.s * CW / HW }); hero.style.zIndex = t < 2.8 ? 20 : t < 4.15 ? 12 : 10 + DATA.hero; }
     /* the card's parts, pinned to the real spots on the card */
     if (t > 1.75 && t < 2.75) { var zz = root.currentCSSZoom || 1, g0 = go.getBoundingClientRect(), hr = hero.getBoundingClientRect(), edge0 = (hr.right - g0.left) / zz + (web ? 30 : 5); L.forEach(function (e, i) { var q = seg(t, 1.8 + i * .13, 1.98 + i * .13) * (1 - seg(t, 2.6, 2.7)); e.style.opacity = q; if (!q) return;
       var a = pins[i].getBoundingClientRect(), x = (a.left - g0.left) / zz, y = (a.top - g0.top) / zz; e.style.transform = 'translate(' + (x - 4.5) + 'px,' + (y - e.offsetHeight / 2) + 'px)'; e.children[0].style.width = Math.max(8, edge0 - x) * q + 'px'; }); }
@@ -139,6 +141,7 @@
     dot.classList.toggle('up', t > 6.75 && t < 11.9); far();
   }
   function stand(e, p, s, o, z) { if (!show(e, o)) return; e.style.zIndex = z; e.style.transform = 'perspective(' + 1500 * U + 'px) translate3d(' + p.x * U + 'px,' + p.y * U + 'px,' + p.z * U + 'px) scale(' + s + ')'; }
+  /* always before put(): put mirrors a card whose back is showing, so the face has to be settled first */
   function face(e, id, ry) { var a = Math.abs(ry) % 360, f = a > 90 && a < 270 ? 'back' : id; if (e._f !== f) { e._f = f; e.style.backgroundImage = 'url(' + im(f) + ')'; } }
 
   rb.forEach(function (b, i) { b.addEventListener('click', function () { foot(false); run1(YR[i], Math.min(3600, 1600 + 500 * Math.abs(YR[i] - t))); }); });
