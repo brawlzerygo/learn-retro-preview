@@ -122,3 +122,4 @@ html[data-side]:not([data-side-home])[data-rw][data-rw] main .dkslot{background:
 @media(min-width:1024px) and (max-height:960px){html[data-side]:not([data-side-home])[data-rw][data-rw] main .dkslot{display:none}}
 html[data-side] .lrt:before{display:none}
 html[data-side]:not([data-side-home])[data-rw][data-rw] main .pagehead :is(h1,.hmC,div){border-bottom:0}
+html[data-side]:not([data-side-home])[data-rw][data-rw] main p.blead{border-top:0}
