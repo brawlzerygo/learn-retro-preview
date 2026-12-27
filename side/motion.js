@@ -34,7 +34,7 @@
   }
   /* the band behind the title of every other page */
   function band() { var l = $('.lrp'); if (!l || !l.offsetHeight) return; var y = scrollY; if (y > 420) return; var p = clamp(y / 330, 0, 1), pl = $('.pl', l), mo = $('.mo', l);
-    tilt(pl, tx * 3, -ty * 2 - p * 12); pl.style.translate = '0 ' + p * 60 + 'px'; if (mo) mo.style.transform = 'translate(' + tx * 12 + 'px,' + (ty * 5 + p * 46) + 'px)'; }
+    tilt(pl, tx * 3, -ty * 2 - p * 12); pl.style.translate = '0 ' + p * 60 + 'px'; var q = mo && mo.dataset.x && $('.pin', l); if (q) { var r = q.getBoundingClientRect(), o = l.getBoundingClientRect(), k = o.width / l.offsetWidth; mo.style.transform = 'translate(' + ((r.left - o.left) / k - mo.dataset.x + tx * 6) + 'px,' + ((r.top - o.top) / k - mo.dataset.y - p * 14) + 'px)'; } }
 
   function frame() { run = 0; tx += (mx - tx) * .09; ty += (my - ty) * .09; sy += (scrollY - sy) * .2; boards(); deal(); band(); if (Math.abs(mx - tx) + Math.abs(my - ty) > .004 || Math.abs(scrollY - sy) > .5) go(); }
   function go() { if (!run && !D.hidden) run = requestAnimationFrame(frame); }

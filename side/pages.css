@@ -123,3 +123,50 @@ html[data-side]:not([data-side-home])[data-rw][data-rw] main .dkslot{background:
 html[data-side] .lrt:before{display:none}
 html[data-side]:not([data-side-home])[data-rw][data-rw] main .pagehead :is(h1,.hmC,div){border-bottom:0}
 html[data-side]:not([data-side-home])[data-rw][data-rw] main p.blead{border-top:0}
+
+/* the card on the field, its monster over it (Zack, 2026-12-26: "similar to the home page, card on the field with the art hovering it") */
+.lrp .pl{transform:translate3d(calc(260px + var(--dx,0px)),calc(-60px + var(--dy,0px)),0) rotateX(52deg) rotateZ(-13deg) scale(.95)}
+@media(max-width:1023px){.lrp .pl{transform:translate3d(calc(60px + var(--dx,0px)),calc(-40px + var(--dy,0px)),0) rotateX(52deg) rotateZ(-13deg) scale(.62)}}
+.lrp .fc{position:absolute;top:908px;left:1050px;width:110px;height:160px;margin:-80px 0 0 -55px;border-radius:3px;box-shadow:0 0 0 3px #ffc46b,0 0 34px 8px rgba(255,177,74,.55);opacity:0}.lrp.on .fc{opacity:1}.lrp .pin{position:absolute;top:908px;left:1050px;width:0;height:0}
+.lrp:after{background:linear-gradient(transparent 62%,#120c09 98%),linear-gradient(90deg,rgba(18,12,9,.94) 14%,rgba(18,12,9,.55) 48%,rgba(18,12,9,.1) 78%)}
+@media(max-width:1023px){.lrp:after{background:linear-gradient(transparent 58%,#120c09 97%),linear-gradient(90deg,rgba(18,12,9,.86) 20%,rgba(18,12,9,.35))}.lrp .mo{opacity:0}.lrp .mo.on{opacity:.9}}
+/* menus, pop-ups, hover, picked and pressed states the older styles set for a light page (Zack, 2026-12-26: "the format dropdown is messed up") */
+html[data-side]:not([data-side-home])[data-rw][data-rw] .lmenu,html[data-side]:not([data-side-home])[data-rw][data-rw] .lhits,html[data-side]:not([data-side-home])[data-rw][data-rw] .wk.wkopen .wk-side,html[data-side]:not([data-side-home])[data-rw][data-rw] .bkbox,html[data-side]:not([data-side-home])[data-rw][data-rw] .bftin,html[data-side]:not([data-side-home])[data-rw][data-rw] .mbar,html[data-side]:not([data-side-home])[data-rw][data-rw] .gb-foot,html[data-side]:not([data-side-home])[data-rw][data-rw] .mpop,html[data-side]:not([data-side-home])[data-rw][data-rw] .fmtmenu{background:#1d140f;color:#f6ecda;border-color:#3d2d22}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .lmenu header,html[data-side]:not([data-side-home])[data-rw][data-rw] .lmenu header b,html[data-side]:not([data-side-home])[data-rw][data-rw] .lopts label,html[data-side]:not([data-side-home])[data-rw][data-rw] .lhits li,html[data-side]:not([data-side-home])[data-rw][data-rw] .wk-side :is(a,b,h2,h3,p,label){color:#f6ecda}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .wk-side :is(summary,small){color:#c9b8a1}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .lopts i{background:#33251b;border-color:#8a6a52}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .lopts input:checked~i,html[data-side]:not([data-side-home])[data-rw][data-rw] .lopts input:checked+i{background:#e8561c;border-color:#e8561c}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .lopts label:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .lhits li:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .lhits li[aria-selected=true],html[data-side]:not([data-side-home])[data-rw][data-rw] .llist a:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] a.lcard:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .fmtmenu a:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .wk-nav li a:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .wk-home:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .dkvchip:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .bx:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .mchk:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .mrad:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .mopt:hover{background:#281b13;color:#f6ecda}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .llist a:hover :is(b,span),html[data-side]:not([data-side-home])[data-rw][data-rw] a.lcard:hover :is(b,h3),html[data-side]:not([data-side-home])[data-rw][data-rw] .wk-nav li a:hover :is(b,span){color:#f6ecda}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .llist a:hover :is(small,em),html[data-side]:not([data-side-home])[data-rw][data-rw] .wk-nav li a:hover small{color:#c9b8a1}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .lsel.on,html[data-side]:not([data-side-home])[data-rw][data-rw] .lpick,html[data-side]:not([data-side-home])[data-rw][data-rw] .mopt.on,html[data-side]:not([data-side-home])[data-rw][data-rw] .wk-nav li a.on,html[data-side]:not([data-side-home])[data-rw][data-rw] .wk-home.on{background:#3a2013;color:#f6ecda}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .mopt.on :is(b,span),html[data-side]:not([data-side-home])[data-rw][data-rw] .lpick :is(b,span){color:#f6ecda}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .mopt .mct{background:#17351f;color:#a8e8bd}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .bad :is(.lin,.lsel,.lplace){background:#2c130d;color:#f6ecda;border-color:#ff9d8a}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .mchk.on i,html[data-side]:not([data-side-home])[data-rw][data-rw] .mrad.on i{background:#e8561c;border-color:#e8561c}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .mchips .mchk.on,html[data-side]:not([data-side-home])[data-rw][data-rw] .bimpbtn.pri,html[data-side]:not([data-side-home])[data-rw][data-rw] .bftseg button[aria-checked=true],html[data-side]:not([data-side-home])[data-rw][data-rw] .bftsw button.on,html[data-side]:not([data-side-home])[data-rw][data-rw] .bftqp.on{background:#e8561c;color:#fff;border-color:#e8561c}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .mpop .mchips .mchk.on{background:#3a2013;color:#f6ecda}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .bftqp:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .bstep button,html[data-side]:not([data-side-home])[data-rw][data-rw] .dgrp,html[data-side]:not([data-side-home])[data-rw][data-rw] .bkban a,html[data-side]:not([data-side-home])[data-rw][data-rw] .wk-nav li i,html[data-side]:not([data-side-home])[data-rw][data-rw] .dkstats div,html[data-side]:not([data-side-home])[data-rw][data-rw] .gb-q,html[data-side]:not([data-side-home])[data-rw][data-rw] .gb-seg button{background:#33251b;color:#f6ecda;border-color:#5a4231}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .gb-seg button.on,html[data-side]:not([data-side-home])[data-rw][data-rw] .gb-seg button[aria-pressed=true],html[data-side]:not([data-side-home])[data-rw][data-rw] .gb-seg button[aria-checked=true]{background:#e8561c;color:#fff;border-color:#e8561c}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .bkwarn,html[data-side]:not([data-side-home])[data-rw][data-rw] .skipbar{background:#3a2013;color:#f6ecda;border-color:#5a4231}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .btn:not(.primary):hover{background:#33251b;color:#f6ecda}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .btn.primary:hover{color:#fff}
+html[data-side]:not([data-side-home])[data-rw][data-rw] :is(.mcol,.mrow).even :is(h3,b),html[data-side]:not([data-side-home])[data-rw][data-rw] .mcol.even>*{color:#dccbb3}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .mcol.unf>:is(h3,b),html[data-side]:not([data-side-home])[data-rw][data-rw] .mcol.unf>h3 *{color:#ffb7a5}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .mcol.fav>h3,html[data-side]:not([data-side-home])[data-rw][data-rw] .mcol.fav>h3 *{color:#a8e8bd}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .mwhy2:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .mwhy:hover{background:#281b13;color:#f6ecda}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .mcol a:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .mcol li:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .mcol button:hover{background:#281b13;color:#f6ecda}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .qa small,html[data-side]:not([data-side-home])[data-rw][data-rw] .qa>span{color:#ffe9dc}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .post .tablewrap{background:#1d140f;border-color:#3d2d22}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .post blockquote{background:#281b13;color:#eadcc6;border-color:#5a4231}
+html[data-side] .lrs-up h2{color:#f6ecda}
+/* buying: every deck button is the same orange, face and edge (Zack, 2026-12-26: "needs to be consistent colors") */
+html[data-side]:not([data-side-home])[data-rw][data-rw] .btier.door .btn.primary,html[data-side]:not([data-side-home])[data-rw][data-rw] .fdgo .btn,html[data-side]:not([data-side-home])[data-rw][data-rw] .fdgo .fdg,html[data-side]:not([data-side-home])[data-rw][data-rw] .fdgo .fde{background:#e8561c;border-color:#e8561c;color:#fff;box-shadow:0 4px 0 #8a2f0c}
+html[data-side]:not([data-side-home])[data-rw][data-rw] .btier.door:hover,html[data-side]:not([data-side-home])[data-rw][data-rw] .btier.door:focus-visible{border-color:#ffb14a}
+html[data-side]:not([data-side-home])[data-rw][data-rw] main .call:not(.analogy) b.tag{color:#fff}
+html[data-side]:not([data-side-home])[data-rw][data-rw] main .mcol.fav h3 *{color:#1d5c33}
+html[data-side]:not([data-side-home])[data-rw][data-rw] main .mcol.even h3 *{color:#3b352b}
+html[data-side]:not([data-side-home])[data-rw][data-rw] main .mcol.unf h3 *{color:#9b1c13}
+/* phones: the title wraps around a spot for the monster and its card */
+@media(max-width:767px){html[data-side]:not([data-side-home]):not([data-nomo])[data-rw][data-rw] main:not(.dkwide) h1:not(.post h1):before{content:"";float:right;width:112px;height:112px;background:none;margin:0;position:static;display:block}
+html[data-side]:not([data-side-home]):not([data-nomo])[data-rw][data-rw] main :has(>h1)+*{clear:right}html[data-side]:not([data-side-home]):not([data-nomo])[data-rw][data-rw] main h1~:not(p){clear:right}}
