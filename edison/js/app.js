@@ -940,6 +940,7 @@ function fitTables(root){
 function renderHome(){
   const d=done();const d101=L.filter(l=>d.includes(l.n)).length;const started=ALL.some(l=>d.includes(l.n));
   const next=(d101?L.find(l=>!d.includes(l.n)):ALL.find(l=>!d.includes(l.n)))||L[0];
+  if(window.LRHome&&LRHome(app,started&&next?['#lesson-'+next.n,'Continue: '+lessonLabel(next)]:null))return;
   const art=n=>{const r=BYNAME.get(n);return r?`style="background-image:url('${artURL(r)}')"`:''};
   // Card of the day: one of the course's cards that has Edison rulings, changing daily.
   const pool=Object.values(C).filter(c=>c.rid&&BYID.get(c.rid)?.ru);

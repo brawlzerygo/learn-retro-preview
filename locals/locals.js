@@ -95,5 +95,6 @@
     else if ('ms' in d) { var o = isForm() ? F : S; o.open = !o.open; keep(o.open ? '.lopts input' : '[data-ms]', draw); } else if ('shut' in d) shut(); else { F = { fm: [], v: {}, er: {}, open: false, mode: '', q: '', on: 0 }; draw(); scrollTo(0, 0); } });
   document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (F.open || S.open) shut(); else if (F.list) { paint(false); } });
   draw();
+  var at = new URLSearchParams(location.search).get('place'); if (at && !isForm()) go(at.slice(0, 80)); // the home page's shop box
   if (!isForm()) ask('/locals').then(function (j) { D.shops = j.shops; loading = false; draw(); }, function () { loading = false; D.fail = !D.shops.length; draw(); });
 })();

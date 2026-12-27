@@ -476,6 +476,7 @@ const COD_POOL=['Scapegoat','Metamorphosis','Thousand-Eyes Restrict','Black Lust
 function renderHome(){
   const d=done();const d101=L.filter(l=>d.includes(l.n)).length;const started=ALL.some(l=>d.includes(l.n));
   const next=(d101?L.find(l=>!d.includes(l.n)):ALL.find(l=>!d.includes(l.n)))||L[0];
+  if(window.LRHome&&LRHome(app,started&&next?['#lesson-'+next.n,'Continue: '+lessonLabel(next)]:null))return;
   const art=n=>{const r=BYNAME.get(n);return r?`style="background-image:url('${artURL(r)}')"`:''};
   const pool=COD_POOL.map(n=>BYNAME.get(n)).filter(Boolean);
   const cod=pool.length?pool[Math.floor(Date.now()/864e5)%pool.length]:null;
