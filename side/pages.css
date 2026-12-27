@@ -172,8 +172,7 @@ html[data-side]:not([data-side-home])[data-rw][data-rw] main .mcol.unf h3 *{colo
 html[data-side]:not([data-side-home]):not([data-nomo])[data-rw][data-rw] main :has(>h1)+*{clear:right}html[data-side]:not([data-side-home]):not([data-nomo])[data-rw][data-rw] main h1~:not(p){clear:right}}
 
 /* the monster covers its card's picture, and the card shows a glowing opening there, so the art is never seen twice (Zack, 2026-12-26) */
-.lrp .lrfld{background-size:100% 100%}.lrp .lrfld:after{content:"";position:absolute;left:11%;top:17.500%;width:78%;height:54%;background:radial-gradient(75% 70% at 50% 45%,#ffd08a,#7a3a12 58%,#1c0e07)}
-.lrp .lrfld{width:94px;height:137px;margin:-68px 0 0 -47px}
+.lrp .lrfld{background-size:100% 100%}.lrp .lrfld{width:94px;height:137px;margin:-68px 0 0 -47px}
 .lrp .mo img{-webkit-mask:linear-gradient(#000 88%,transparent 99%);mask:linear-gradient(#000 88%,transparent 99%)}
 .lrp[data-soft] .mo img{-webkit-mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(#000 88%,transparent 99%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(#000 88%,transparent 99%);mask-composite:intersect}
 
@@ -183,3 +182,10 @@ html[data-side]:not([data-side-home])[data-rw][data-rw] main.loc :is(.lin,.lplac
 html[data-side]:not([data-side-home])[data-rw][data-rw] main.loc :is(.lin,.lplace,.lsel):hover{border-color:#8a6a52}
 html[data-side]:not([data-side-home])[data-rw][data-rw] main.loc :is(.lin,.lplace,.lsel):focus-within{border-color:#ff9257;box-shadow:0 0 0 3px rgba(255,146,87,.28)}
 html[data-side]:not([data-side-home])[data-rw][data-rw] main.loc .lin.lq button:focus-visible{outline:3px solid #ff9257!important;outline-offset:-6px}
+
+/* phones and tablets: everything you tap is at least 44 px tall (Zack, 2026-12-26: "optimized on all size screens") */
+@media(max-width:1023px){
+html[data-side]:not([data-side-home])[data-rw][data-rw] :is(.tdtab,.dkacts .btn,.dkbar .btn,.lrt-skip,.lrt-b,.lrtour-btn,.seeit,.fixbtn),html[data-side]:not([data-side-home])[data-rw][data-rw] main :is(select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not(.lhp),button.btn){min-height:44px}
+html[data-side] :is(.lrt-skip,.lrt-b,.lrtour-btn){min-height:44px}
+html[data-side]:not([data-side-home]) .lcs-sw{position:relative}html[data-side]:not([data-side-home]) .lcs-sw:after{content:"";position:absolute;inset:-8px -6px}
+}

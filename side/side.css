@@ -289,4 +289,31 @@ html[data-rw] .lrh .lrh-hero h1{font-size:35px;line-height:1.08}html[data-rw] .l
 @media(min-width:1024px){.lrh-pin{height:calc(100vh + 620px)}.lrh-pin .in{position:sticky;top:max(60px,calc(50vh - 250px))}}
 @media(prefers-reduced-motion:reduce){.lrh-pin{height:auto}.lrh-pin .in{position:static}}
 
-.lrh .hole{position:absolute;width:77px;height:76px;margin:-38px 0 0 -38px;background:radial-gradient(75% 70% at 50% 45%,var(--c),#7a3a12 58%,#1c0e07)}
+
+/* Wide monitors (Zack, 2026-12-26). --zz is how much the page is scaled up, so sizes taken from the window can be divided by it:
+   vw and vh are not scaled down by zoom. Pages that fill the window by themselves (the practice boards) scale only the bar. */
+html{--zz:1}
+@media(min-width:1700px){html{--zz:1.15}}
+@media(min-width:1950px){html{--zz:1.25}}
+@media(min-width:2300px){html{--zz:1.35}}
+@media(min-width:2300px) and (min-height:1100px){html{--zz:1.5}}
+@media(min-width:2800px){html{--zz:1.6}}
+@media(min-width:2800px) and (min-height:1300px){html{--zz:1.8}}
+@media(min-width:3400px){html{--zz:1.8}}
+@media(min-width:3400px) and (min-height:1700px){html{--zz:2.1}}
+@media(min-width:1700px){
+html[data-side][data-side]:not(:has(.arena,.board)){zoom:var(--zz)}
+html[data-side]:has(.arena,.board) .lrnv{zoom:var(--zz)}
+.lrnv .lrs-res{max-height:min(520px,calc(100vh/var(--zz) - 90px))}
+.lrh .lrh-hero{height:clamp(560px,calc(100svh/var(--zz) - 186px),690px)}
+.lrh-pin{height:calc(100vh/var(--zz) + 620px)}.lrh-pin .in{top:max(60px,calc(50vh/var(--zz) - 250px))}
+html[data-side] .mz :is(.mside,.mcart){max-height:calc(100vh/var(--zz) - 24px)}
+html[data-side] .mz .mcl{max-height:max(150px,calc(100vh/var(--zz) - 420px))}
+html[data-side] .mz :is(.mpop,.mpw.r .mpop){max-height:calc(70vh/var(--zz))}
+html[data-side] .mz .mvbox{max-height:calc(100vh/var(--zz) - 40px)}
+html[data-side] .wk:not(.wklock) .wk-nav{max-height:calc(100vh/var(--zz) - 104px)}
+html[data-side] .wk:not(.wklock) .wk-right.dkview{max-height:calc(100vh/var(--zz) - 96px)}
+html[data-side] .wk-right .dkframe{max-height:calc(100vh/var(--zz) - 290px)}
+html[data-side] .builder .bres{max-height:calc(68vh/var(--zz))}
+html[data-side] :is(.tdpop,.tdpop.center){max-height:calc(86vh/var(--zz))}
+}

@@ -29,8 +29,8 @@
   function move(inp, d) { var as = $$('a', D.getElementById(inp.getAttribute('aria-controls'))); if (!as.length) return; var i = as.findIndex(function (a) { return a.classList.contains('on'); }); if (i > -1) as[i].classList.remove('on'); i = (i + d + as.length) % as.length; as[i].classList.add('on'); as[i].scrollIntoView({ block: 'nearest' }); }
 
   /* the home pages: monsters stand on their card's spot on the tilted board */
-  function pins() { var ph = innerWidth < 1024; $$('.lrh .lrh-stage').forEach(function (st) { var ps = $$('.pin', st); if (!ps.length) return; $$('.mon', st).forEach(function (m) { m.remove(); }); var b = st.getBoundingClientRect(); if (!b.width) return;
-    ps.forEach(function (p) { var q = p.getBoundingClientRect(), d = p.dataset, z = (ph ? d.ph : d.web).split(','), m = D.createElement('div'); m.className = 'soft' in d ? 'mon soft' : 'mon'; m.style.cssText = 'left:' + (q.left - b.left + +z[1]) + 'px;top:' + (q.top - b.top + 7) + 'px;height:' + z[0] + 'px;--c:' + d.c; m.innerHTML = '<i class="ring"></i><i class="beam"></i><img src="' + d.src + '" alt="">'; st.append(m); }); }); }
+  function pins() { var ph = innerWidth < 1024; $$('.lrh .lrh-stage').forEach(function (st) { var ps = $$('.pin', st); if (!ps.length) return; $$('.mon', st).forEach(function (m) { m.remove(); }); var b = st.getBoundingClientRect(), k = b.width / st.offsetWidth; /* big screens zoom the page */ if (!b.width) return;
+    ps.forEach(function (p) { var q = p.getBoundingClientRect(), d = p.dataset, z = (ph ? d.ph : d.web).split(','), m = D.createElement('div'); m.className = 'soft' in d ? 'mon soft' : 'mon'; m.style.cssText = 'left:' + ((q.left - b.left) / k + +z[1]) + 'px;top:' + ((q.top - b.top) / k + 7) + 'px;height:' + z[0] + 'px;--c:' + d.c; m.innerHTML = '<i class="ring"></i><i class="beam"></i><img src="' + d.src + '" alt="">'; st.append(m); }); }); }
   var SAY = { goat: ['Right. Chain Scapegoat.', 'Heavy Storm still destroys your Spells and Traps, but Scapegoat resolves first. You keep four Sheep Tokens on the field. Mirror Force can only be activated when an attack is declared.'],
     force: ['Not Mirror Force.', 'Mirror Force can only be activated when an opponent’s monster declares an attack. Scapegoat is a Quick-Play Spell, so you could have chained it and kept four Sheep Tokens.'],
     none: ['You lose both cards.', 'Heavy Storm destroys Scapegoat and Mirror Force. Scapegoat is a Quick-Play Spell, so you could have chained it and kept four Sheep Tokens.'] };
@@ -49,7 +49,7 @@
 
   /* slide the field so one of its own card zones is under the monster, and lay the card there */
   function lay(l, mo, b, x, y, h) { var pl = l.querySelector('.pl'), fc = l.querySelector('.lrfld'), pin = l.querySelector('.pin'); if (!pin) return; var X = [750, 900, 1050, 1197, 1348], n, q, near = null, dx = 0, dy = 0, z = b.width / l.offsetWidth;
-    var k = Math.max(.62, Math.min(1, h / (innerWidth > 1023 ? 190 : 150))); fc.style.scale = k; pin.style.top = 908 + 29 * k + 'px'; /* a small monster gets a small card, and stands at the bottom edge of its picture */
+    var k = Math.max(.62, Math.min(1, h / z / (innerWidth > 1023 ? 190 : 150))); fc.style.scale = k; pin.style.top = 908 + 29 * k + 'px'; /* a small monster gets a small card, and stands at the bottom edge of its picture */
     mo.style.transform = ''; pl.style.setProperty('--dx', '0px'); pl.style.setProperty('--dy', '0px');
     X.forEach(function (c) { pin.style.left = c + 'px'; var d = Math.abs(pin.getBoundingClientRect().left - x); if (!near || d < near.d) near = { d: d, c: c }; }); pin.style.left = fc.style.left = near.c + 'px';
     for (n = 0; n < 4; n++) { q = pin.getBoundingClientRect(); dx += (x - q.left) / z; dy += (y - q.top) / z; pl.style.setProperty('--dx', dx + 'px'); pl.style.setProperty('--dy', dy + 'px'); }
@@ -61,9 +61,9 @@
     var b = l.getBoundingClientRect(), a = im.naturalWidth / im.naturalHeight, web = innerWidth > 1023, R = [], r = D.createRange(), q = [m], e, i;
     while ((e = q.shift())) { if (e.nodeType === 3) { if (e.data.trim()) { r.selectNodeContents(e); R.push.apply(R, r.getClientRects()); } continue; } if (e.nodeType !== 1) continue; var x = e.getBoundingClientRect(); if (x.top > b.bottom || !x.width) continue; var c = getComputedStyle(e); if (c.visibility === 'hidden' || c.opacity === '0') continue;
       if (e !== m && (/^(IMG|INPUT|SELECT|BUTTON|svg|CANVAS)$/i.test(e.tagName) || !/, 0\)$|transparent/.test(c.backgroundColor) || parseFloat(c.borderTopWidth) && !/, 0\)$/.test(c.borderTopColor))) R.push(x); else for (i = 0; i < e.childNodes.length; i++) q.push(e.childNodes[i]); }
-    var best = null, T = b.top + (web ? 10 : 6), pad = web ? 14 : 8, max = web ? 206 : 132, min = web ? 104 : 74, foot = web ? 40 : 24, right = Math.min(innerWidth - 8, innerWidth / 2 + 640);
+    var z = b.width / l.offsetWidth; /* big screens zoom the page */ var best = null, T = b.top + (web ? 10 : 6) * z, pad = (web ? 14 : 8) * z, max = (web ? 206 : 132) * z, min = (web ? 104 : 74) * z, foot = (web ? 40 : 24) * z, right = Math.min(innerWidth - 8, innerWidth / 2 + 640 * z);
     for (var X = right; X > innerWidth * .45; X -= 16) { var h = max; for (; h >= min; h -= 6) { var w = h * a, L = X - w, B = T + h, hit = R.some(function (o) { return o.left < X + pad && o.right > L - pad && o.top < B + foot && o.bottom > T; }); if (!hit) break; } if (h >= min && (!best || h > best.h + 24)) best = { h: h, x: X - h * a }; }
-    mo.classList.toggle('on', !!best); if (best) { var z = b.width / l.offsetWidth; /* big screens zoom the page */ mo.style.height = best.h / z + 'px'; mo.style.left = (best.x - b.left) / z + 'px'; mo.style.top = (T - b.top) / z + 'px'; lay(l, mo, b, best.x + best.h * a / 2, T + best.h - 7, best.h); }
+    mo.classList.toggle('on', !!best); if (best) { mo.style.height = best.h / z + 'px'; mo.style.left = (best.x - b.left) / z + 'px'; mo.style.top = (T - b.top) / z + 'px'; lay(l, mo, b, best.x + best.h * a / 2, T + best.h - 7 * z, best.h); }
     l.classList.toggle('on', !!best);
     if (!best && !web) D.documentElement.setAttribute('data-nomo', ''); /* no room here: give the title its full line back */
   }

@@ -14,13 +14,13 @@
   function boards() {
     $$('.lrh .lrh-stage').forEach(function (st) {
       var b = st.getBoundingClientRect(); if (b.bottom < -40 || b.top > innerHeight + 40) return;
-      var pl = $('.plane', st), z = st.classList.contains('z'), k = wide() ? 1 : .6;
+      var pl = $('.plane', st), z = st.classList.contains('z'), k = wide() ? 1 : .6, zm = b.width / st.offsetWidth; /* big screens zoom the page */
       var p = z ? clamp((b.top + b.height * .35) / innerHeight, -.25, 1) : clamp(-(b.top - 74) / b.height, 0, 1);
       tilt(pl, tx * 5 * k, -ty * 3.6 * k + (z ? clamp(p, 0, 1) * 26 * k : p * -24 * k));
       pl.style.scale = z ? 1 - clamp(p, 0, 1) * .16 : 1 + p * .16;
       var pins = $$('.pin', st), ms = $$('.mon', st);
       ms.forEach(function (m, i) { var q = pins[i] && pins[i].getBoundingClientRect(); if (!q) return; var off = (pins[i].dataset[wide() ? 'web' : 'ph'] || '0,0').split(',');
-        var x = q.left - b.left + +off[1], y = q.top - b.top + 7, d = i ? 1.5 : .7; m.style.transform = 'translate(' + (x - parseFloat(m.style.left) + tx * 14 * d) + 'px,' + (y - parseFloat(m.style.top) - p * 62 * d * (z ? 0 : 1)) + 'px)'; });
+        var x = (q.left - b.left) / zm + +off[1], y = (q.top - b.top) / zm + 7, d = i ? 1.5 : .7; m.style.transform = 'translate(' + (x - parseFloat(m.style.left) + tx * 14 * d) + 'px,' + (y - parseFloat(m.style.top) - p * 62 * d * (z ? 0 : 1)) + 'px)'; });
     });
   }
   /* the two cards of the last row: Dark Magician turns over, then its labels point at it; the deck deals out of one pile */
@@ -29,7 +29,7 @@
     var p = run2 ? clamp((innerHeight * .55 - run2.top) / (run2.height - b.height + innerHeight * .45), 0, 1) : clamp((innerHeight * .92 - b.top) / (innerHeight * .8), 0, 1);
     var c = $('.av .lrcd', s), t = clamp(p / .5, 0, 1); if (c) { c.style.transform = 'perspective(900px) rotateY(' + ((1 - ease(t)) * 180) + 'deg)'; c.style.content = ease(t) < .5 ? 'url(/side/img/back.webp)' : ''; }
     $$('.av i', s).forEach(function (i, n) { var q = clamp((p - .42 - n * .07) / .12, 0, 1); i.style.opacity = q; i.style.translate = (1 - q) * -18 + 'px 0'; });
-    var cs = $$('.sv .lrcd', s); if (!cs.length) return; if (!deal.at || deal.w !== innerWidth || deal.el !== cs[0]) { cs.forEach(function (x) { x.style.transform = ''; }); var o = $('.sv', s).getBoundingClientRect(); deal.at = cs.map(function (x) { var r = x.getBoundingClientRect(); return [o.left + o.width * .32 - r.left - r.width / 2, o.top + o.height * .5 - r.top - r.height / 2]; }); deal.w = innerWidth; deal.el = cs[0]; }
+    var cs = $$('.sv .lrcd', s); if (!cs.length) return; if (!deal.at || deal.w !== innerWidth || deal.el !== cs[0]) { cs.forEach(function (x) { x.style.transform = ''; }); var o = $('.sv', s).getBoundingClientRect(), zm = o.width / $('.sv', s).offsetWidth; deal.at = cs.map(function (x) { var r = x.getBoundingClientRect(); return [(o.left + o.width * .32 - r.left - r.width / 2) / zm, (o.top + o.height * .5 - r.top - r.height / 2) / zm]; }); deal.w = innerWidth; deal.el = cs[0]; }
     cs.forEach(function (x, n) { var q = ease(clamp((p - .06 - n * .013) / .26, 0, 1)), a = deal.at[n]; x.style.transform = q > .999 ? '' : 'translate(' + a[0] * (1 - q) + 'px,' + a[1] * (1 - q) + 'px) rotate(' + (1 - q) * ((n % 7) * 5 - 15) + 'deg) scale(' + (1 + (1 - q) * 1.5) + ')'; x.style.zIndex = q > .999 ? '' : 60 - n; });
   }
   /* the band behind the title of every other page */

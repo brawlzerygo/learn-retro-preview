@@ -1117,6 +1117,7 @@ function deckPage(o){
 // cards size to the window height (86 px at most), and the middle column narrows with them so both side columns stay equal
 function dkFit(){
   const fx=app.querySelector('.dkfx'),wk=app.querySelector('.wk');if(!wk||!wk.classList.contains('wk3'))return;
+  const Z=document.documentElement.currentCSSZoom||1,box=e=>{const r=e.getBoundingClientRect();return{top:(r.top+scrollY)/Z,bottom:(r.bottom+scrollY)/Z,height:r.height/Z}}; // big screens zoom the page: work in its own sizes
   const phone=innerWidth<861,G=phone?3:4;
   const three=wk.classList.contains('wk3')&&matchMedia('(min-width:1341px)').matches;
   const cs=getComputedStyle(app),inner=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
@@ -1125,7 +1126,7 @@ function dkFit(){
   const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px');wk.style.setProperty('--dw',(10*w+9*G)+'px')};
   // three panes: the whole thing is one screen tall, locked in place (Zack, 2026-12-03: "all this needs to be locked in place")
   wk.classList.toggle('wklock',three);
-  if(three){const top=wk.getBoundingClientRect().top+scrollY;wk.style.setProperty('--wkh',Math.max(420,innerHeight-top-12)+'px')}
+  if(three){const top=box(wk).top;wk.style.setProperty('--wkh',Math.max(420,innerHeight/Z-top-12)+'px')}
   if(!fx){wk.style.setProperty('--dw',Math.max(560,maxMid)+'px');return}
   fx.style.setProperty('--g',G+'px');
   // locked layout: the deck pane takes all the width between the list and the narrow viewer; cards fit its real width
@@ -1133,17 +1134,17 @@ function dkFit(){
   let w=Math.max(20,Math.min(112,Math.floor((avW-9*G)/10)));set(w);
   if(phone)return;
   // measured from the top of the page, so it fits the same whatever the scroll position
-  const bottom=()=>fx.getBoundingClientRect().bottom+scrollY;
-  const limit=three?wk.getBoundingClientRect().bottom+scrollY-2:innerHeight-8;
+  const bottom=()=>box(fx).bottom;
+  const limit=three?box(wk).bottom-2:innerHeight/Z-8;
   while(w>30&&bottom()>limit){w--;set(w)}
   // The three panes are the SAME size on every deck (Zack, 2026-12-03): they are sized from a fixed reference, a 40-card
   // Main Deck (4 rows) plus a 15-card Extra and Side Deck row. A deck with more rows only shrinks its own cards to fit
   // inside that same middle pane; the panes never move.
   if(three){
-    const row=fx.querySelector('.dk10'),r=row?row.getBoundingClientRect().height/w:1.46;
+    const row=fx.querySelector('.dk10'),r=row?box(row).height/w:1.46;
     const mainRows=fx.querySelectorAll('.dk10').length,oneRows=fx.querySelectorAll('.dk15').length,w2=(10*w-5*G)/15;
-    const over=fx.getBoundingClientRect().height-mainRows*(r*w+G)-oneRows*(r*w2+G);
-    const avail=limit-(fx.getBoundingClientRect().top+scrollY);
+    const over=box(fx).height-mainRows*(r*w+G)-oneRows*(r*w2+G);
+    const avail=limit-box(fx).top;
     const wRef=Math.max(30,Math.min(112,Math.floor((avW-9*G)/10),Math.floor((avail-over-6*G+r*2*G/3)/(r*16/3))));
     const dw=10*wRef+9*G,left=Math.max(0,inner-dw-2*16);
     wk.style.setProperty('--dw',dw+'px');

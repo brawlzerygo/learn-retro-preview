@@ -6,17 +6,17 @@
 (function () {
   if (window.LRTour) return;
   var css = ''
-    + '.lrt-hole{position:fixed;z-index:9001;border-radius:12px;box-shadow:0 0 0 3px #ff5b1f,0 0 0 9999px rgba(10,7,6,.62);pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}'
+    + '.lrt-hole{position:fixed;z-index:9001;border-radius:12px;box-shadow:0 0 0 2px #ff5b1f,0 0 0 9999px rgba(10,7,6,.62);pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}'
     + '.lrt-cover{position:fixed;inset:0;z-index:9000}'
-    + '.lrt{position:fixed;z-index:9002;width:min(340px,calc(100vw - 24px));background:#16110e;color:#f3ead9;border-radius:12px;overflow:hidden;box-shadow:0 18px 44px -10px rgba(0,0,0,.7);font-family:"Space Grotesk",system-ui,sans-serif;text-align:left}'
-    + '.lrt::before{content:"";display:block;height:8px;background:linear-gradient(#ff5b1f 0 3px,transparent 3px 4px,#f59e0b 4px 7px,transparent 7px)}'
-    + '.lrt-in{padding:14px 16px 14px}.lrt-k{display:flex;justify-content:space-between;font:700 10.5px "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#ff5b1f}.lrt-k span{color:#a89c8d}'
-    + '.lrt h3{margin:6px 0 6px;font-size:19px;line-height:1.2;color:#f3ead9}.lrt p{margin:0 0 12px;font-size:14px;line-height:1.5;color:#d8ccbb}'
-    + '.lrt-dots{display:flex;gap:5px;margin-bottom:12px}.lrt-dots i{width:18px;height:4px;border-radius:2px;background:#4a3c31}.lrt-dots i.on{background:#ff5b1f}'
-    + '.lrt-row{display:flex;align-items:center;gap:8px}.lrt-skip{margin-right:auto;background:none;border:0;color:#a89c8d;font:600 13px "Space Grotesk",sans-serif;min-height:36px;padding:0;cursor:pointer}.lrt-skip:hover{color:#f3ead9}'
-    + '.lrt-b{min-height:38px;padding:0 14px;border-radius:8px;border:1px solid #4a3c31;background:#241b16;color:#f3ead9;font:700 12px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}'
-    + '.lrt-b.pri{background:#ff5b1f;border-color:#ff5b1f;color:#140a04;box-shadow:0 3px 0 #8a2e0a}.lrt-b.pri:hover{background:#ff7a3d}'
-    + '.lrt :focus-visible{outline:3px solid #f59e0b;outline-offset:2px}'
+    + '.lrt{position:fixed;z-index:9002;width:min(340px,calc(100vw - 24px));background:#fdf6ea;color:#221a14;border-radius:12px;overflow:hidden;box-shadow:0 18px 44px -6px rgba(0,0,0,.75);font-family:"Space Grotesk",system-ui,sans-serif;text-align:left}'
+    + ''
+    + '.lrt-in{padding:14px 16px 14px}.lrt-k{display:flex;justify-content:space-between;font:700 10.5px "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#b23c08}.lrt-k span{color:#6b5b49}'
+    + '.lrt h3{margin:6px 0 6px;font-size:19px;line-height:1.2;color:#221a14}.lrt p{margin:0 0 12px;font-size:15px;line-height:1.5;color:#3d3027}'
+    + '.lrt-dots{display:flex;gap:5px;margin-bottom:12px}.lrt-dots i{width:18px;height:4px;border-radius:2px;background:#dccdb6}.lrt-dots i.on{background:#e8561c}'
+    + '.lrt-row{display:flex;align-items:center;gap:8px}.lrt-skip{margin-right:auto;background:none;border:0;color:#5b4a3b;font:600 14px "Space Grotesk",sans-serif;min-height:44px;padding:0 6px 0 0;cursor:pointer}.lrt-skip:hover{color:#221a14;text-decoration:underline}'
+    + '.lrt-b{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #cbbda5;background:#fffdf8;color:#221a14;font:700 12px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}'
+    + '.lrt-b.pri{background:#e8561c;border-color:#e8561c;color:#fff;box-shadow:0 3px 0 #8a2f0c}.lrt-b.pri:hover{background:#f2672d}'
+    + '.lrt :focus-visible{outline:2px solid #221a14;outline-offset:2px}'
     + '.lrtour-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #f3c9a8;background:#fff3e8;color:#c2410c;font:700 11px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;vertical-align:middle}'
     + '.lrtour-btn:hover{background:#ffe6d1}@media(max-width:700px){.lrtour-btn{min-height:44px}}';
   var cur = null;
@@ -33,9 +33,10 @@
   function place() {
     if (!cur) return;
     if (!cur.el.isConnected) { var e2 = find(cur.steps[cur.i]); if (e2) cur.el = e2; }
-    var el = cur.el, r = el.getBoundingClientRect(), pad = 8, vw = innerWidth, vh = innerHeight;
+    var el = cur.el, z = document.documentElement.currentCSSZoom || 1, q = el.getBoundingClientRect(), pad = 2, vw = innerWidth / z, vh = innerHeight / z; // big screens zoom the page
+    var r = { left: q.left / z, right: q.right / z, top: q.top / z, bottom: q.bottom / z, width: q.width / z, height: q.height / z }, rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 10; // the outline hugs what it points at (Zack, 2026-12-26)
     var top = Math.max(r.top - pad, 4), bot = Math.min(r.bottom + pad, vh - 4);
-    cur.hole.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + top + 'px;width:' + (r.width + pad * 2) + 'px;height:' + Math.max(0, bot - top) + 'px';
+    cur.hole.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + top + 'px;width:' + (r.width + pad * 2) + 'px;height:' + Math.max(0, bot - top) + 'px;border-radius:' + (rad + pad) + 'px';
     var t = cur.box, w = t.offsetWidth, h = t.offsetHeight, x, y;
     if (r.bottom + pad + 14 + h < vh) y = r.bottom + pad + 14; else if (r.top - pad - 14 - h > 0) y = r.top - pad - 14 - h; else y = Math.max(12, vh - h - 12);
     x = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), vw - w - 12);
