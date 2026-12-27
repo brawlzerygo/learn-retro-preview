@@ -41,7 +41,7 @@
   function fit() {
     var g = host.querySelector('.mcards'); if (!g) return;
     var n = getComputedStyle(g).gridTemplateColumns.split(' ').length || 1, p = n * Math.ceil(48 / n);
-    if (p !== PAGE) { var first = S.pg * PAGE; PAGE = p; S.pg = Math.floor(first / PAGE); render(); }
+    if (p !== PAGE) { var had = S.pg * PAGE; PAGE = p; S.pg = Math.floor(had / PAGE); render(); }
   }
   // Phones and tablets (Zack, 2026-12-26: "the drop downs on card marketplace don't work at all on mobile"): every menu, the cart and
   // the print list open as a sheet from the bottom of the screen, outside the bar. Never put a menu inside a row that scrolls: iPhone
@@ -164,18 +164,16 @@
     if (dk) return dk.c.map(function (e) { return BY[dk.f][e[0]]; }).filter(function (c) { return c && (!searching() || c.n.toLowerCase().indexOf(q) > -1); });
     return cardsOf().filter(function (c) { return searching() ? c.n.toLowerCase().indexOf(q) > -1 : !S.staples || c.s >= 25; });
   }
-  // Numbered pages: Prev, 1 … 4 5 6 … 76, Next
-  function pager(n) {
-    if (n < 2) return '';
-    if (S.pg > n - 1) S.pg = n - 1;
-    var cur = S.pg, b = function (i, t, lab) { return '<button type="button" class="mpg' + (i === cur && !t ? ' on' : '') + '" data-pg="' + i + '"' + (i === cur && !t ? ' aria-current="page"' : '') + (lab ? ' aria-label="' + lab + '"' : '') + '>' + (t || (i + 1)) + '</button>'; };
-    var out = cur > 0 ? b(cur - 1, '&lsaquo; Prev', 'Previous page') : '', last = -1;
-    for (var i = 0; i < n; i++) {
-      var wn = PH() ? 3 : 5, w0 = Math.max(0, Math.min(cur - (wn >> 1), n - wn));
-      if (i === 0 || i === n - 1 || (i >= w0 && i < w0 + wn)) { if (last > -1 && i - last > 1) out += '<span class="mpgx">…</span>'; out += b(i); last = i; }
-    }
-    if (cur < n - 1) out += b(cur + 1, 'Next &rsaquo;', 'Next page');
-    return '<nav class="mpager" aria-label="Pages">' + out + '</nav>';
+  // The grid keeps loading as you scroll (Zack, 2026-12-26: infinite scrolling, no page numbers). S.pg is how many extra batches are showing.
+  var io = null, wasPg = 0, draw1 = null;
+  function pager(n) { if (S.pg > n - 1) S.pg = n - 1; return '<p class="mmore note">' + (S.pg < n - 1 ? 'Loading more cards' : '') + '</p>'; }
+  function more() {
+    if (io) io.disconnect(); var el = host.querySelector('.mmore'), g = host.querySelector('.mcards'); if (!el || !g || !el.textContent) return;
+    io = new IntersectionObserver(function (l) {
+      if (!l.some(function (e) { return e.isIntersecting; })) return; io.disconnect(); var list = shown(); S.pg++; wasPg = S.pg;
+      g.insertAdjacentHTML('beforeend', list.slice(S.pg * PAGE, S.pg * PAGE + PAGE).map(draw1).join('')); if ((S.pg + 1) * PAGE >= list.length) el.textContent = ''; more();
+    }, { rootMargin: '1200px 0px' }); io.observe(el);
+    if (wasPg > 0 && S.pg === 0) { var q = host.querySelector('.mgrid'); if (q.getBoundingClientRect().top < 0) q.scrollIntoView({ block: 'start' }); } wasPg = S.pg; // a new filter starts from the top
   }
   function shown() {
     var list = base().filter(function (c) {
@@ -303,24 +301,24 @@
         + pop('cart', '<span class="mbcart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Cart <b>' + tot.n + '</b>' + (tot.n ? ' · ' + money(tot.t + tot.ship) : '') + '</span>', tot.n, '<div class="bpanel buysum mcart">' + cartIn + '</div>', true)
         + '</div></div>';
       var dk = deckOf();
-      var head2 = dk ? list.length + ' cards in ' + dk.n + ' (' + FN[dk.f] + ')' : searching() ? list.length + ' matching ' + fname + ' cards' : list.length + ' ' + fname + (S.staples ? ' staples' : ' cards') + (pages > 1 ? ' · page ' + (S.pg + 1) + ' of ' + pages : '');
+      var head2 = dk ? list.length + ' cards in ' + dk.n + ' (' + FN[dk.f] + ')' : searching() ? list.length + ' matching ' + fname + ' cards' : list.length + ' ' + fname + (S.staples ? ' staples' : ' cards');
       paint('<div class="mkt mkbar">' + barH
         + (S.shared ? '<p class="mshared">This cart came from a shared link. <button type="button" class="linkish" id="mshok">OK</button></p>' : '') + '<div class="mrow2"><p class="mcount">' + esc(head2) + '<span class="mbdate" title="TCGplayer prices, refreshed every day">Prices updated ' + fmtDate(M.date).replace(/, \d{4}$/, '') + '</span>' + (S.kinds.length || S.rar.length || S.staples || S.deck ? ' <button type="button" class="linkish mbclr" id="mreset">Clear filters</button>' : '') + '</p>' + (ph ? '' : '<input type="search" id="mq" placeholder="Search a card name" autocomplete="off" value="' + esc(S.q) + '">') + (dk ? '<button type="button" class="btn primary mdeckadd" id="mdeckadd">+ Add the whole deck</button>' : '') + '</div>'
-        + '<section class="mgrid">' + (list.length ? '<div class="mcards">' + list.slice(S.pg * PAGE, S.pg * PAGE + PAGE).map(tile).join('') + '</div>' + pager(pages) : '<p class="note">No ' + fname + ' card matches. Try clearing a filter.</p>') + '</section></div>' + sheet() + viewer());
-      banner(); fit(); return;
+        + '<section class="mgrid">' + (list.length ? '<div class="mcards">' + list.slice(0, (S.pg + 1) * PAGE).map(tile).join('') + '</div>' + pager(pages) : '<p class="note">No ' + fname + ' card matches. Try clearing a filter.</p>') + '</section></div>' + sheet() + viewer());
+      draw1 = tile; banner(); fit(); more(); return;
     }
-    var heading = searching() ? list.length + ' matching ' + fname + ' cards' : list.length + ' ' + fname + (S.staples ? ' staples' : ' cards') + (pages > 1 ? ' · page ' + (S.pg + 1) + ' of ' + pages : '');
+    var heading = searching() ? list.length + ' matching ' + fname + ' cards' : list.length + ' ' + fname + (S.staples ? ' staples' : ' cards');
     paint('<div class="mkt">' + side
       + '<section class="mgrid"><div class="mtools"><input type="search" id="mq" placeholder="Search a card name" autocomplete="off" value="' + esc(S.q) + '">'
       + '<button type="button" class="btn mfbtn" id="mfbtn" aria-controls="mside" aria-expanded="' + S.side + '">Filters · ' + T.name + (S.kinds.length + S.rar.length ? ' · ' + (S.kinds.length + S.rar.length) : '') + '</button>'
       + '<select id="msort" aria-label="Sort">' + SORTS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === S.sort ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></div>'
       + '<p class="mcount">' + esc(heading) + '</p>'
-      + (list.length ? '<div class="mcards">' + list.slice(S.pg * PAGE, S.pg * PAGE + PAGE).map(tile).join('') + '</div>' + pager(pages)
+      + (list.length ? '<div class="mcards">' + list.slice(0, (S.pg + 1) * PAGE).map(tile).join('') + '</div>' + pager(pages)
         : '<p class="note">No ' + fname + ' card matches. Try clearing a filter.</p>')
       + '</section>'
       + '<aside class="bpanel buysum mcart">' + cartIn + '</aside></div>'
       + '<div class="buybar"><div><b>' + (tot.n ? money(tot.t + tot.ship) : tot.n + ' cards') + '</b><small>' + (tot.n ? 'est. · ' + tot.n + ' cards · ' + T.name : T.name) + '</small></div><button type="button" class="btn primary" id="mgo2"' + (tot.n ? '' : ' disabled') + '>Send to TCGplayer &#8599;</button></div>');
-    banner(); fit();
+    draw1 = tile; banner(); fit(); more();
   }
   var toggle = function (a, v) { var i = a.indexOf(v); if (i > -1) a.splice(i, 1); else a.push(v); };
   host.addEventListener('click', function (e) {
@@ -358,7 +356,6 @@
     if (pm) { var p2 = pm.split(':'), x = inCart(p2[0], +p2[1]); if (x) { x.q = Math.max(0, Math.min(9, x.q + (b.dataset.plus ? 1 : -1))); S.items = S.items.filter(function (y) { return y.q > 0; }); save(); render(); } return; }
     if (b.id === 'mfbtn') { S.side = !S.side; render(); return; }
     if (b.id === 'mreset') { S.kinds = []; S.rar = []; if (S.pop === 'filt') { S.tier = 'all'; S.cond = 'any'; S.pick = {}; } else S.deck = null; if (S.bar) S.staples = false; S.pg = 0; render(); return; }
-    if (b.dataset.pg != null) { S.pg = +b.dataset.pg; render(); var g = document.querySelector('.mgrid'); if (g && g.getBoundingClientRect().top < 0) g.scrollIntoView({ block: 'start' }); return; }
     if (b.dataset.all) { S.staples = false; S.kinds = []; S.q = ''; S.pg = 0; save(); render(); return; }
     if (b.id === 'mclr') { S.items = []; save(); render(); return; }
     if (b.id === 'mgo' || b.id === 'mgo2') { if (totals().n) { if (PH()) { S.pop = null; render(); } nudge(); } return; }

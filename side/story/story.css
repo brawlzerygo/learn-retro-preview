@@ -1,7 +1,7 @@
 /* The home page as one scene. One stage stays on screen; story.js moves it as you scroll. */
 .st{--or:#e8561c;--gold:#ffc46b;position:relative;background:#0b0705;color:#f6ecda;font-family:"Space Grotesk",Verdana,sans-serif}
 .st *{box-sizing:border-box}
-.st-go{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;contain:layout paint}
+.st-go{position:sticky;top:0;height:calc(100vh - var(--fb));height:calc(100svh - var(--fb));overflow:hidden;contain:layout paint}
 .st-w{position:absolute;inset:0;overflow:hidden;z-index:0;isolation:isolate}
 .st-w>*{position:absolute;left:50%;top:50%;visibility:hidden;will-change:transform,opacity}
 .st-pl{width:calc(2100px*var(--u));height:calc(1440px*var(--u));margin:calc(-720px*var(--u)) 0 0 calc(-1050px*var(--u));background-size:100% 100%}
@@ -41,6 +41,7 @@
 .st-d path{animation:std 1.8s infinite}.st-d path+path{animation-delay:.22s}
 .st-d.up{bottom:96px}.st-d:hover img{scale:1.08}.st-d:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
 @keyframes std{0%,to{opacity:.25;transform:translateY(-2px)}45%{opacity:1;transform:translateY(3px)}}
+html:has(.st){scrollbar-width:none}html:has(.st)::-webkit-scrollbar{display:none} /* the story goes round, so a scroll bar would mislead */
 html:has(.st) .lrnv{position:fixed!important;left:0;right:0;top:0;z-index:50}
 @media(max-width:1023px){
 .st-v.a{background:linear-gradient(rgba(11,7,5,.6),transparent 18% 46%,rgba(11,7,5,.9) 62%,#0b0705 78%)}

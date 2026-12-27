@@ -189,3 +189,7 @@ html[data-side]:not([data-side-home])[data-rw][data-rw] :is(.tdtab,.dkacts .btn,
 html[data-side] :is(.lrt-skip,.lrt-b,.lrtour-btn){min-height:44px}
 html[data-side]:not([data-side-home]) .lcs-sw{position:relative}html[data-side]:not([data-side-home]) .lcs-sw:after{content:"";position:absolute;inset:-8px -6px}
 }
+
+/* lists that keep loading: the A to Z links sit above the results, since the end of the list may be thousands of cards away */
+html[data-side] .azd{margin:14px 0 4px}html[data-side] .azd summary{display:inline-flex;align-items:center;min-height:44px;color:#ffc46b;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+html[data-side] :is(.mmore,#pgbot,#rpgbot){display:flex;justify-content:center;min-height:44px;align-items:center;margin:14px 0 0}

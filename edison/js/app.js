@@ -1450,28 +1450,24 @@ function bindFilters(root,s,cb){
 const noData=()=>`<div class="read"><h1 style="font-size:30px">Card data did not load</h1><p>The card list lives in <code>data/cards.js</code>. Run <code>python3 build/build_data.py</code> to build it, then reload this page.</p></div>`;
 const srcNote=()=>`<p class="srcnote">Original data sourced from <a href="https://edisonformat.net" target="_blank" rel="noopener">edisonformat.net</a>, the <a href="https://github.com/MikaMikaDE/mikaRulings" target="_blank" rel="noopener">mikaRulings</a> project, <a href="https://ygoprodeck.com" target="_blank" rel="noopener">YGOPRODeck</a>, <a href="https://yugipedia.com" target="_blank" rel="noopener">Yugipedia</a>, <a href="https://timewizzardrulings.vercel.app" target="_blank" rel="noopener">Time Wizard Rulings</a>, the Official Rulebook (version 7.0) and <a href="https://www.db.yugioh-card.com/" target="_blank" rel="noopener">Konami's official card database</a>. Card text and images are © Konami.</p>`;
 let SS=Object.assign(blankFilter(),store.get('search',{}));
-let PAGE=1,PER=[25,50,100].includes(store.get('searchper',25))?store.get('searchper',25):25;
+let PAGE=1;
 function renderSearch(){
   if(!DB.length){app.innerHTML=noData();return}
   app.innerHTML=`<h1 style="font-size:32px;margin-bottom:4px">Card Search</h1>
   <p class="note" style="margin:0">All ${DB.length.toLocaleString()} Edison-legal cards. Tap a card for its Edison text, rulings and art.</p>
-  ${filterForm(SS,false)}<div class="pager" id="pgtop"></div><div class="cthumbs" id="res"></div><div class="pager" id="pgbot"></div><h2 class="azh2">All cards, A to Z</h2>${azRow()}${srcNote()}`;
+  ${filterForm(SS,false)}<details class="azd"><summary>Browse A to Z</summary>${azRow()}</details><div class="pager" id="pgtop"></div><div class="cthumbs" id="res"></div><div class="pager" id="pgbot"></div>${srcNote()}`;
   bindFilters(app,SS,()=>{PAGE=1;store.set('search',SS);drawRes()});
   drawRes();
 }
-// Results come in pages: 25, 50 or 100 at a time (25 by default), with the same pager above and below.
-function drawRes(scroll){
-  const list=searchCards(SS);const pages=Math.max(1,Math.ceil(list.length/PER));PAGE=Math.min(Math.max(1,PAGE),pages);
-  const from=(PAGE-1)*PER;
-  document.getElementById('res').innerHTML=list.slice(from,from+PER).map(r=>thumb(r)).join('')||'<p class="note">No cards match. Try fewer filters.</p>';
-  const nums=[];for(let p=1;p<=pages;p++){if(p===1||p===pages||Math.abs(p-PAGE)<=2)nums.push(p);else if(nums[nums.length-1]!=='…')nums.push('…')}
-  const pager=`<span class="rcount">${list.length?`${(from+1).toLocaleString()}–${Math.min(from+PER,list.length).toLocaleString()} of ${list.length.toLocaleString()} cards`:'0 cards'}</span>
-    <span class="pgnums">${pages>1?`<button class="btn small" data-pg="${PAGE-1}" ${PAGE===1?'disabled':''} aria-label="Previous page">‹ Prev</button>${nums.map(p=>p==='…'?'<span class="pgdots">…</span>':`<button class="btn small ${p===PAGE?'primary':''}" data-pg="${p}" ${p===PAGE?'aria-current="page"':''}>${p}</button>`).join('')}<button class="btn small" data-pg="${PAGE+1}" ${PAGE===pages?'disabled':''} aria-label="Next page">Next ›</button>`:''}</span>
-    <label class="pgper">Show <select data-per aria-label="Cards per page">${[25,50,100].map(n=>`<option ${n===PER?'selected':''}>${n}</option>`).join('')}</select></label>`;
-  ['pgtop','pgbot'].forEach(id=>{const el=document.getElementById(id);el.innerHTML=pager;
-    el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{PAGE=+b.dataset.pg;drawRes(id==='pgbot')});
-    el.querySelector('[data-per]').onchange=e=>{PER=+e.target.value;store.set('searchper',PER);PAGE=1;drawRes()}});
-  if(scroll)document.getElementById('pgtop').scrollIntoView({block:'start'});
+// Results keep loading as you scroll, 48 at a time (Zack, 2026-12-26: infinite scrolling, no page numbers). PAGE is how many batches are showing.
+const PER=48;let moreIO=null;
+function moreWhenNear(el,left,add){if(moreIO)moreIO.disconnect();el.innerHTML=left>0?'<span class="note">Loading more cards</span>':'';if(left<=0)return;
+  moreIO=new IntersectionObserver(l=>{if(l.some(e=>e.isIntersecting)){moreIO.disconnect();add()}},{rootMargin:'1200px 0px'});moreIO.observe(el)}
+function drawRes(more){
+  const list=searchCards(SS),pages=Math.max(1,Math.ceil(list.length/PER));PAGE=Math.min(Math.max(1,PAGE),pages);const to=PAGE*PER,res=document.getElementById('res');if(!res)return;
+  if(more)res.insertAdjacentHTML('beforeend',list.slice(to-PER,to).map(r=>thumb(r)).join(''));
+  else{res.innerHTML=list.slice(0,to).map(r=>thumb(r)).join('')||'<p class="note">No cards match. Try fewer filters.</p>';document.getElementById('pgtop').innerHTML=`<span class="rcount">${list.length.toLocaleString()} card${list.length===1?'':'s'}</span>`}
+  moreWhenNear(document.getElementById('pgbot'),list.length-to,()=>{PAGE++;drawRes(true)});
 }
 
 /* ============ STARTER DECKS ============ */
@@ -1580,7 +1576,7 @@ function deckPage(o){
 // cards size to the window height (86 px at most), and the middle column narrows with them so both side columns stay equal
 function dkFit(){
   const fx=app.querySelector('.dkfx'),wk=app.querySelector('.wk');if(!wk||!wk.classList.contains('wk3'))return;
-  const Z=document.documentElement.currentCSSZoom||1,box=e=>{const r=e.getBoundingClientRect();return{top:(r.top+scrollY)/Z,bottom:(r.bottom+scrollY)/Z,height:r.height/Z}}; // big screens zoom the page: work in its own sizes
+  const FB=document.querySelector('.lrfb')?.offsetHeight||0,Z=document.documentElement.currentCSSZoom||1,box=e=>{const r=e.getBoundingClientRect();return{top:(r.top+scrollY)/Z,bottom:(r.bottom+scrollY)/Z,height:r.height/Z}}; // big screens zoom the page: work in its own sizes
   const phone=innerWidth<861,G=phone?3:4;
   const three=wk.classList.contains('wk3')&&matchMedia('(min-width:1341px)').matches;
   const cs=getComputedStyle(app),inner=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
@@ -1589,7 +1585,7 @@ function dkFit(){
   const set=w=>{fx.style.setProperty('--w',w+'px');fx.style.setProperty('--w2',Math.max(8,(10*w+9*G-14*G)/15)+'px');wk.style.setProperty('--dw',(10*w+9*G)+'px')};
   // three panes: the whole thing is one screen tall, locked in place (Zack, 2026-12-03: "all this needs to be locked in place")
   wk.classList.toggle('wklock',three);
-  if(three){const top=box(wk).top;wk.style.setProperty('--wkh',Math.max(420,innerHeight/Z-top-12)+'px')}
+  if(three){const top=box(wk).top;wk.style.setProperty('--wkh',Math.max(420,innerHeight/Z-FB-top-12)+'px')}
   if(!fx){wk.style.setProperty('--dw',Math.max(560,maxMid)+'px');return}
   fx.style.setProperty('--g',G+'px');
   // locked layout: the deck pane takes all the width between the list and the narrow viewer; cards fit its real width
@@ -1598,7 +1594,7 @@ function dkFit(){
   if(phone)return;
   // measured from the top of the page, so it fits the same whatever the scroll position
   const bottom=()=>box(fx).bottom;
-  const limit=three?box(wk).bottom-2:innerHeight/Z-8;
+  const limit=three?box(wk).bottom-2:innerHeight/Z-FB-8;
   while(w>30&&bottom()>limit){w--;set(w)}
   // The three panes are the SAME size on every deck (Zack, 2026-12-03): they are sized from a fixed reference, a 40-card
   // Main Deck (4 rows) plus a 15-card Extra and Side Deck row. A deck with more rows only shrinks its own cards to fit
@@ -2009,19 +2005,14 @@ function renderRulings(){
   app.innerHTML=`<div class="pagehead"><div><h1>Rulings</h1><p class="note" style="margin:4px 0 0">Edison rulings for ${withR.length.toLocaleString()} cards. Search by card name or by words in a ruling.</p></div>
     <input type="search" id="rulq" placeholder="Search rulings" aria-label="Search rulings" value="${esc(RULQ)}" style="min-width:min(240px,100%)"></div>
     <div class="pager" id="rpgtop" style="margin-top:16px"></div><div class="rgrid" id="rulbody"></div><div class="pager" id="rpgbot"></div>${srcNote()}`;
-  // Pages like Card search (2026-11-26): 25, 50 or 100 at a time, the same per-page choice, pager above and below.
-  const draw=scroll=>{const q=RULQ.toLowerCase();
+  // Keeps loading as you scroll, like Card search
+  const row=r=>`<div class="rcard"><img loading="lazy" src="${artURL(r)}" alt="" data-rid="${r.id}"><div><h3><button type="button" data-rid="${r.id}">${esc(r.n)}</button>${r.b?` <span class="badge b-${r.b}">${r.b}</span>`:''}</h3><p class="rul">${esc(r.ru)}</p></div></div>`;
+  const draw=more=>{const q=RULQ.toLowerCase();
     const list=withR.filter(r=>!q||r.n.toLowerCase().includes(q)||r.ru.toLowerCase().includes(q)).sort((a,b)=>{const an=a.n.toLowerCase().includes(q),bn=b.n.toLowerCase().includes(q);return (bn-an)||a.n.localeCompare(b.n)});
-    const pages=Math.max(1,Math.ceil(list.length/PER));RPAGE=Math.min(Math.max(1,RPAGE),pages);const from=(RPAGE-1)*PER;
-    document.getElementById('rulbody').innerHTML=list.slice(from,from+PER).map(r=>`<div class="rcard"><img loading="lazy" src="${artURL(r)}" alt="" data-rid="${r.id}"><div><h3><button type="button" data-rid="${r.id}">${esc(r.n)}</button>${r.b?` <span class="badge b-${r.b}">${r.b}</span>`:''}</h3><p class="rul">${esc(r.ru)}</p></div></div>`).join('')||'<p class="note">No rulings match.</p>';
-    const nums=[];for(let p=1;p<=pages;p++){if(p===1||p===pages||Math.abs(p-RPAGE)<=2)nums.push(p);else if(nums[nums.length-1]!=='…')nums.push('…')}
-    const pager=`<span class="rcount">${list.length?`${(from+1).toLocaleString()}–${Math.min(from+PER,list.length).toLocaleString()} of ${list.length.toLocaleString()} cards`:'0 cards'}</span>
-    <span class="pgnums">${pages>1?`<button class="btn small" data-pg="${RPAGE-1}" ${RPAGE===1?'disabled':''} aria-label="Previous page">‹ Prev</button>${nums.map(p=>p==='…'?'<span class="pgdots">…</span>':`<button class="btn small ${p===RPAGE?'primary':''}" data-pg="${p}" ${p===RPAGE?'aria-current="page"':''}>${p}</button>`).join('')}<button class="btn small" data-pg="${RPAGE+1}" ${RPAGE===pages?'disabled':''} aria-label="Next page">Next ›</button>`:''}</span>
-    <label class="pgper">Show <select data-per aria-label="Cards per page">${[25,50,100].map(n=>`<option ${n===PER?'selected':''}>${n}</option>`).join('')}</select></label>`;
-    ['rpgtop','rpgbot'].forEach(id=>{const el=document.getElementById(id);el.innerHTML=pager;
-      el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{RPAGE=+b.dataset.pg;draw(id==='rpgbot')});
-      el.querySelector('[data-per]').onchange=e=>{PER=+e.target.value;store.set('searchper',PER);RPAGE=1;draw()}});
-    if(scroll)document.getElementById('rpgtop').scrollIntoView({block:'start'})};
+    const pages=Math.max(1,Math.ceil(list.length/PER));RPAGE=Math.min(Math.max(1,RPAGE),pages);const to=RPAGE*PER,body=document.getElementById('rulbody');if(!body)return;
+    if(more===true)body.insertAdjacentHTML('beforeend',list.slice(to-PER,to).map(row).join(''));
+    else{body.innerHTML=list.slice(0,to).map(row).join('')||'<p class="note">No rulings match.</p>';document.getElementById('rpgtop').innerHTML=`<span class="rcount">${list.length.toLocaleString()} card${list.length===1?'':'s'}</span>`}
+    moreWhenNear(document.getElementById('rpgbot'),list.length-to,()=>{RPAGE++;draw(true)})};
   document.getElementById('rulq').oninput=e=>{RULQ=e.target.value;RPAGE=1;draw()};draw();
 }
 
@@ -2707,7 +2698,7 @@ function fitArena(){
   const a=document.getElementById('arena');if(!a)return;
   const narrow=window.innerWidth<820;const full=isFull();
   const top=a.getBoundingClientRect().top+window.scrollY;
-  const H=full?window.innerHeight:Math.max(560,window.innerHeight-top);
+  const H=full?window.innerHeight:Math.max(560,window.innerHeight-top-(document.querySelector('.lrfb')?.offsetHeight||0));
   a.style.height=narrow&&!full?'auto':H+'px';
   const W=a.clientWidth;
   const bar=a.querySelector('.abar');const barH=bar?bar.offsetHeight:40;

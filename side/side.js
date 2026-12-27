@@ -37,7 +37,11 @@
   function answer(b) { var z = b.closest('[data-pz]'), a = SAY[b.dataset.a]; z.classList.remove('right', 'wrong'); z.classList.add('done', b.dataset.a === 'goat' ? 'right' : 'wrong'); $('h2', z).textContent = a[0]; $('.pt p', z).textContent = a[1]; $$('.ch button', z).forEach(function (x) { x.classList.toggle('yes', x.dataset.a === 'goat'); x.classList.toggle('no', x.dataset.a !== 'goat'); x.setAttribute('aria-pressed', x === b); }); $('.pe', z).hidden = false; }
   W.LRHome = function (app, next) { var h = (W.LR_HOMES || {})[location.pathname.split('/')[1]]; if (!h) return false; app.innerHTML = h; D.documentElement.setAttribute('data-side-home', ''); if (next) { var s = $('[data-next] a', app); s.textContent = next[1]; s.setAttribute('href', next[0]); } requestAnimationFrame(pins); return true; };
 
+  /* the slim footer: "All links" opens the full one above it */
+  function links(open, back) { var b = $('.lrfb-b'); if (!b) return; D.documentElement.classList.toggle('lrf-open', open); b.setAttribute('aria-expanded', open); if (open) $('#lrfoot').scrollTop = 0; else if (back) b.focus(); }
   function ready() {
+    D.addEventListener('click', function (e) { var b = e.target.closest('.lrfb-b'); if (b) return links(b.getAttribute('aria-expanded') !== 'true'); if (!e.target.closest('#lrfoot') || e.target.closest('#lrfoot a')) links(false); });
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D.documentElement.classList.contains('lrf-open')) links(false, true); });
     here(); pins(); addEventListener('load', pins); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(pins, 80); });
     D.addEventListener('click', function (e) { var b = e.target.closest('.lrs-pick,.lrs-ib,.lrs-dd'); if (b) return toggle(b); if (e.target.closest('.lrs-x,.lrs-shade')) return close(true); if (e.target.closest('.lrh .ch button')) return answer(e.target.closest('button'));
       if (!e.target.closest('.lrs-up,.lrs-sp,.lrs-sw,.lrnv-drop') || e.target.closest('.lrs-up a,.lrs-res a,.lrnv-drop a')) close(); });
