@@ -34,6 +34,8 @@
   var stars = DATA.formats.map(function (f) { return mon(f.id, f.a, 520, f.col); });
   var dk = DATA.deck.map(function (i, n) { return n === DATA.hero ? null : el('st-c', card(n === DATA.star ? 220 : 110) + bg(i)); });
   var hero = el('st-c', card(330) + bg('back')), HW = 330; hero._f = 'back';
+  /* where the four labels point, stuck to the card so they follow its tilt: the edge of the Attribute, just past the last star, the end of the Type line, the end of the ATK/DEF line */
+  var pins = [[.927, .083], [.916, .146], [.380, .770], [.938, .927]].map(function (p) { var e = D.createElement('i'); e.setAttribute('style', 'position:absolute;width:0;height:0;left:' + p[0] * 100 + '%;top:' + p[1] * 100 + '%'); hero.appendChild(e); return e; });
   var T = $$('.st-t').map(function (e) { return [e, e.dataset.t.split(',').map(Number)]; }), L = $$('.st-l'), rail = root.querySelector('.st-r'), rb = $$('.st-r button'), dot = root.querySelector('.st-d'), flash = root.querySelector('.st-f'), cash = root.querySelector('.pr b'), yt = root.querySelector('.st-t.yr');
   function $$(s) { return [].slice.call(root.querySelectorAll(s)); }
 
@@ -120,7 +122,9 @@
     if (late) P = real(DATA.hero);
     var ho = late ? back : 1 - seg(t, 6.6, 6.95); if (show(hero, ho)) { put(hero, { x: P.x, y: P.y, z: P.z, rx: P.rx, rz: P.rz, ry: P.ry, s: P.s * CW / HW }); face(hero, DATA.deck[DATA.hero], P.ry); hero.style.zIndex = t < 2.8 ? 20 : t < 4.15 ? 12 : 10 + DATA.hero; }
     /* the card's parts, pinned to the real spots on the card */
-    { var s = P.s * CW, w2 = s / 2, h2 = s * 1.4584 / 2, px = vw / 2 + P.x * U, py = vh / 2 + P.y * U; L.forEach(function (e, i) { var q = seg(t, 1.8 + i * .13, 1.98 + i * .13) * (1 - seg(t, 2.6, 2.7)), at = [[.86, .055], [.9, .115], [.42, .742], [.9, .945]][i]; e.style.opacity = q; if (q) { e.style.transform = 'translate(' + (px + (-w2 + at[0] * s) * U) + 'px,' + (py + (-h2 + at[1] * 2 * h2) * U - 12) + 'px)'; var ln = Math.max(10, (1 - at[0]) * s * U + (web ? 34 : 6)); e.children[0].style.width = ln * q + 'px'; } }); }
+    if (t > 1.75 && t < 2.75) { var zz = root.currentCSSZoom || 1, g0 = go.getBoundingClientRect(), hr = hero.getBoundingClientRect(), edge0 = (hr.right - g0.left) / zz + (web ? 30 : 5); L.forEach(function (e, i) { var q = seg(t, 1.8 + i * .13, 1.98 + i * .13) * (1 - seg(t, 2.6, 2.7)); e.style.opacity = q; if (!q) return;
+      var a = pins[i].getBoundingClientRect(), x = (a.left - g0.left) / zz, y = (a.top - g0.top) / zz; e.style.transform = 'translate(' + (x - 4.5) + 'px,' + (y - e.offsetHeight / 2) + 'px)'; e.children[0].style.width = Math.max(8, edge0 - x) * q + 'px'; }); }
+    else L.forEach(function (e) { e.style.opacity = 0; });
 
     /* scene 4 and 5: the monster rises, and the years go by on the same board */
     var pop = ss(seg(t, 6.1, 6.5)); flash.style.opacity = Math.sin(seg(t, 6.02, 6.45) * Math.PI) * .5; if (pop) { var fp = on(X[3], Y[2], 0); flash.style.background = 'radial-gradient(circle at ' + (50 + fp.x * U / vw * 100) + '% ' + (50 + fp.y * U / vh * 100) + '%,#fff3d2,#ffb14a 14%,transparent 46%)'; }
@@ -140,6 +144,9 @@
   rb.forEach(function (b, i) { b.addEventListener('click', function () { foot(false); run1(YR[i], Math.min(3600, 1600 + 500 * Math.abs(YR[i] - t))); }); });
   dot.addEventListener('click', function () { if (!play) step(1); });
   root.addEventListener('dragstart', function (e) { e.preventDefault(); }); /* the cards and monsters are a scene, not pictures to pick up (Zack, 2026-12-26) */
+  /* the way back from the end: a short fade, then the first scene (Zack, 2026-12-26) */
+  function toTop() { go.style.transition = 'opacity .22s'; go.style.opacity = 0; foot(false); setTimeout(function () { play = null; lastDir = 0; t = 0; jump(0); first = 1; kick(); ended = performance.now(); go.style.opacity = 1; setTimeout(function () { go.style.transition = go.style.opacity = ''; }, 300); }, calm ? 0 : 240); }
+  addEventListener('DOMContentLoaded', function () { var b = root.querySelector('.st-top'), f = D.getElementById('lrfoot'); if (!b) return; b.addEventListener('click', toTop); if (f) { var c = b.cloneNode(true); c.addEventListener('click', toTop); f.insertBefore(c, f.firstChild); } });
   /* is the story what's on screen? */
   function mine(dir) { return up ? edge(dir) : root.getBoundingClientRect().top < 70; }
   /* One scene per scroll, however many scrolls come at once (Zack, 2026-12-26). While a scene plays, and for a quarter second after it lands, more scrolling the
