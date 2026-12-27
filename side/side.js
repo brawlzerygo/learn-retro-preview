@@ -1,6 +1,9 @@
 /* The top bar's menus and search, and the new home pages (build/side/side.mjs). */
 (function () {
   var D = document, W = window, $ = function (s, r) { return (r || D).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || D).querySelectorAll(s)); };
+  /* a refresh starts at the top of the page (Zack, 2026-12-26); Back and Forward still return to where you were */
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (nav && nav.type === 'reload') { history.scrollRestoration = 'manual'; var top0 = function () { scrollTo({ top: 0, behavior: 'instant' }); }; D.addEventListener('DOMContentLoaded', top0); addEventListener('load', function () { top0(); setTimeout(function () { history.scrollRestoration = 'auto'; }, 300); }); }
   function here() { // which links are the page you are on
     var p = location.pathname, best = function (links, sub) { var b = null, n = 0; links.forEach(function (a) { a.classList.remove('on'); var h = a.getAttribute('href'); if (h[0] !== '/' || h.indexOf('#') > -1) return; /* the Decks link points into the blog page, which has its own */
       var root = h === '/' || /^\/(goat|edison|tengu)\/$/.test(h); if ((root ? p === h : p.indexOf(h) === 0) && h.length > n) { b = a; n = h.length; } }); if (b) { b.classList.add('on'); } return b; };

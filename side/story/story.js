@@ -56,7 +56,12 @@
   var STOPS = [0, 2.45, 3.8, 5.79].concat(YR, [13.2, END, LOOP]), play = null, ended = 0, next = 0; /* each stop is where that scene's last move has finished */
   function pos(at) { var q = root.getBoundingClientRect(); return q.top + scrollY + at / LOOP * (q.height - go.getBoundingClientRect().height); }
   function jump(at) { scrollTo({ top: pos(at), behavior: 'instant' }); }
-  function run1(at, ms) { var d = Math.abs(at - t); play = { a: t, b: at, s: 0, ms: calm ? 1 : ms || Math.min(4800, 1100 + 1150 * d) }; next = 0; kick(); }
+/* A scene moves at full pace from the first frames after the scroll and only slows down as it lands (Zack: "more responsive to the scroll while keeping the same speed").
+     v is its pace now, c the pace it cruises at. Each scene takes 1.1 s plus 1.15 s for each step of the story, 4.8 s at most. */
+  var UP = .12, DOWN = .9;
+  function pace(d, ms) { return d / ((ms || Math.min(4800, 1100 + 1150 * d)) / 1000 - (UP + DOWN) / 2); }
+  function lap(dir) { var lo = 0, hi = LOOP; STOPS.forEach(function (x) { if (dir > 0 ? x <= t + .001 : x < t - .001) lo = Math.max(lo, x); else hi = Math.min(hi, x); }); return Math.max(.3, hi - lo); }
+  function run1(at, ms) { next = 0; if (calm) { play = null; t = at; jump(at); wrap(); first = 1; return kick(); } var dir = at > t ? 1 : -1; if (play && play.dir === dir && !ms) play.b = at; else play = { dir: dir, b: at, v: 0, s: performance.now(), l: 0, c: ms ? pace(Math.abs(at - t), ms) : 0 }; kick(); }
   /* the last scene leads back into the first, both ways, so the story never ends (Zack, 2026-12-26: "infinite scrolling"). LOOP looks exactly like 0. */
   function wrap() { if (!play && t >= LOOP - .001) { t = 0; jump(0); first = 1; } }
   /* the footer is a stop of its own: last scene, footer, then round to the first scene */
@@ -68,7 +73,9 @@
     if (dir < 0 && !play && t < .06) { t = LOOP; jump(LOOP); } var from = play ? play.b : t, l = STOPS.filter(function (x) { return dir > 0 ? x > from + .06 : x < from - .06; }); if (!l.length) return false; run1(dir > 0 ? l[0] : l[l.length - 1]); return true; }
   function frame(now) {
     run = 0;
-    if (play) { if (!play.s) play.s = now; var k = cl((now - play.s) / play.ms, 0, 1); t = mix(play.a, play.b, k < 1 ? .5 - Math.cos(Math.PI * k) / 2 : 1); jump(t); if (k === 1) { play = null; ended = performance.now(); wrap(); if (next) step(next); } }
+    if (play) { var dt = play.l ? cl((now - play.l) / 1000, .001, .05) : .016, left = Math.abs(play.b - t), c = play.c || pace(lap(play.dir)); play.l = now;
+      play.v = Math.max(.02, Math.min(play.v + c * dt / UP, Math.max(c, play.v - c * dt / .4), Math.sqrt(2 * c / DOWN * left))); var go1 = play.v * dt, k = go1 >= left - .0015; t = k ? play.b : t + play.dir * go1; jump(t);
+      if (k) { play = null; ended = performance.now(); wrap(); if (next) step(next); } }
     else { var to = target(); t = first || calm ? to : t + (to - t) * .14; if (Math.abs(to - t) < .0006) t = to; wrap(); }
     first = 0; tx += (mx - tx) * .08; ty += (my - ty) * .08; draw(); if (play || t !== target() && !calm && Math.abs(t - target()) > .0006 || Math.abs(mx - tx) + Math.abs(my - ty) > .003) kick();
   }
@@ -131,13 +138,13 @@
   /* is the story what's on screen? */
   function mine(dir) { return up ? edge(dir) : root.getBoundingClientRect().top < 70; }
   /* ask for a scene while one is playing: turning back happens at once, going on waits for this one to end */
-  function push(dir, late) { if (!play) return step(dir); if ((play.b - play.a) * dir < 0) step(dir); else if (late) next = dir; }
+  function push(dir, late) { if (!play) return step(dir); if (play.dir !== dir) step(dir); else if (late) { if (STOPS.filter(function (x) { return dir > 0 ? x > t && x < play.b : x < t && x > play.b; }).length) return; /* one scene ahead at most */ if (dir > 0 ? play.b < END - .06 : play.b > .06) step(dir); else next = dir; } }
   function both(ev, fn, o) { root.addEventListener(ev, fn, o); addEventListener('DOMContentLoaded', function () { ft = D.getElementById('lrfoot'); if (ft) ft.addEventListener(ev, fn, o); }); }
-  var wAt = 0, wLast = 0, wSum = 0, wDone = false;
+  var wT = 0, wAt = 0, wLast = 0, wSum = 0, wDone = false;
   both('wheel', function (e) {
-    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; var dir = e.deltaY > 0 ? 1 : -1, now = performance.now(), d = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), fresh = now - wAt > 160 || wSum * dir < 0;
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; var dir = e.deltaY > 0 ? 1 : -1, now = performance.now(), d = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), fresh = now - wAt > 120 || wSum * dir < 0 || now - wT > 300 && d > wLast * 1.6 + 8; /* the last one: a new swipe while the trackpad is still gliding */
     if (fresh) { wSum = 0; wDone = false; } wSum += d * dir; var held = !play && wDone && d >= 20 && d >= wLast * .9 && now - ended > 320; wAt = now; wLast = d; /* held: still turning the wheel, and not a trackpad gliding to a halt */
-    if (!mine(dir) || !e.cancelable) return; e.preventDefault(); if (wDone && !held || Math.abs(wSum) < 4) return; wDone = true; push(dir, play && now - play.s > play.ms * .5);
+    if (!mine(dir) || !e.cancelable) return; e.preventDefault(); if (wDone && !held || Math.abs(wSum) < 2) return; wDone = true; wT = now; push(dir, play && now - play.s > 700);
   }, { passive: false });
   /* a footer taller than the screen scrolls inside first; at its edge the story takes over again */
   function edge(dir) { return dir > 0 ? ft.scrollTop + ft.clientHeight >= ft.scrollHeight - 2 : ft.scrollTop <= 1; }
@@ -145,7 +152,7 @@
   both('touchstart', function (e) { ts = e.touches.length === 1 && !e.target.closest('input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
   both('touchmove', function (e) {
     if (!ts || e.touches.length > 1) return; var y = ts.y - e.touches[0].clientY, x = ts.x - e.touches[0].clientX, dir = y > 0 ? 1 : -1; if (ts.no) return; if (!ts.on) { if (Math.abs(y) < 4 && Math.abs(x) < 4) return; if (Math.abs(x) > Math.abs(y) || !mine(dir)) { ts.no = 1; return; } ts.on = 1; }
-    if (e.cancelable) e.preventDefault(); if (!ts.done && Math.abs(y) > 18) { ts.done = 1; push(dir, 1); }
+    if (e.cancelable) e.preventDefault(); if (!ts.done && Math.abs(y) > 8) { ts.done = 1; push(dir, 1); }
   }, { passive: false });
   addEventListener('keydown', function (e) {
     var dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key], a = D.activeElement; if (!dir || e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented || a && a !== D.body && (!root.contains(a) && !(ft && ft.contains(a)) || /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || e.key === ' ') || !mine(dir)) return;
