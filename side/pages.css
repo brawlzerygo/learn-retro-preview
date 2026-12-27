@@ -176,3 +176,10 @@ html[data-side]:not([data-side-home]):not([data-nomo])[data-rw][data-rw] main :h
 .lrp .lrfld{width:94px;height:137px;margin:-68px 0 0 -47px}
 .lrp .mo img{-webkit-mask:linear-gradient(#000 88%,transparent 99%);mask:linear-gradient(#000 88%,transparent 99%)}
 .lrp[data-soft] .mo img{-webkit-mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(#000 88%,transparent 99%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(#000 88%,transparent 99%);mask-composite:intersect}
+
+/* boxes with an icon or button inside: one frame, no second box in it (Zack, 2026-12-26: "the search bar looks weird") */
+html[data-side]:not([data-side-home])[data-rw][data-rw] main.loc :is(.lin,.lplace) :is(input,textarea),html[data-side]:not([data-side-home])[data-rw][data-rw] main.loc .lin.lq button{background:none!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0}
+html[data-side]:not([data-side-home])[data-rw][data-rw] main.loc :is(.lin,.lplace,.lsel){border-color:#5a4231}
+html[data-side]:not([data-side-home])[data-rw][data-rw] main.loc :is(.lin,.lplace,.lsel):hover{border-color:#8a6a52}
+html[data-side]:not([data-side-home])[data-rw][data-rw] main.loc :is(.lin,.lplace,.lsel):focus-within{border-color:#ff9257;box-shadow:0 0 0 3px rgba(255,146,87,.28)}
+html[data-side]:not([data-side-home])[data-rw][data-rw] main.loc .lin.lq button:focus-visible{outline:3px solid #ff9257!important;outline-offset:-6px}
