@@ -75,3 +75,10 @@ html main.loc.mz .lplace input{width:auto}html main.loc.mz .lbar .lsel :is(selec
 @media(max-width:860px){.lhits{position:static;margin-top:8px;box-shadow:0 8px 22px rgba(60,35,15,.14)}.lhits footer{padding:4px 14px 10px}}
 @media(max-width:600px){.lfl.c{grid-column:1/-1}.lfl.s,.lfl.z{grid-column:span 3}}
 .lw .nw{display:inline-block;max-width:100%;white-space:normal} /* city and ZIP stay together, and a city too long for the line wraps instead of running off a phone */
+/* several days and notes (Zack, 2026-12-27) */
+.lday.n2,.lday.n3{align-content:center;gap:4px;font-size:17px}.lday.n3{gap:3px;font-size:15px}.lnotes{margin:10px 0 0;font-size:15.5px;line-height:1.45;overflow-wrap:anywhere;text-wrap:pretty}
+.lrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}.lrow.x{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.lrow .lfl{grid-column:auto}.lrowx{display:grid;place-items:center;width:44px;height:52px;margin-top:28px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}.lrowx:hover{color:var(--ink)}
+.lmore{margin-top:-14px}html main.loc.mz .lin input[type=time]{appearance:none;-webkit-appearance:none;display:block;padding:0 14px !important;line-height:49px;text-align:left}.lin input::-webkit-date-and-time-value{text-align:left}html main.loc.mz .lform .lin.area textarea{min-height:104px}
+@media(max-width:860px){.lday.n2{font-size:15.5px}.lday.n3{font-size:13.5px;gap:1px}}@media(max-width:480px){.lrow{gap:0 10px}.lrow.x{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:0 6px}}
+html main.loc.mz .lform :is(.lsel select,.lsel>button,.lin input[type=time]){font-size:16.5px !important}.loc .lerr{color:#ff9b8c}.loc .bad :is(.lin,.lsel,.lplace),.loc .bad.lplace{border-color:#e0695a}
+@media(max-width:480px){.lrow.x{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 44px}html main.loc.mz .lform .lrow .lsel select{padding:0 26px 0 12px !important}html main.loc.mz .lform .lrow .lin input{padding:0 10px 0 12px !important}}
