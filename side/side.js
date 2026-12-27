@@ -48,7 +48,8 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', ready); else ready();
 
   /* slide the field so one of its own card zones is under the monster, and lay the card there */
-  function lay(l, mo, b, x, y) { var pl = l.querySelector('.pl'), fc = l.querySelector('.fc'), pin = l.querySelector('.pin'); if (!pin) return; var X = [750, 900, 1050, 1197, 1348], n, q, near = null, dx = 0, dy = 0, z = b.width / l.offsetWidth;
+  function lay(l, mo, b, x, y, h) { var pl = l.querySelector('.pl'), fc = l.querySelector('.lrfld'), pin = l.querySelector('.pin'); if (!pin) return; var X = [750, 900, 1050, 1197, 1348], n, q, near = null, dx = 0, dy = 0, z = b.width / l.offsetWidth;
+    var k = Math.max(.62, Math.min(1, h / (innerWidth > 1023 ? 190 : 150))); fc.style.scale = k; pin.style.top = 908 + 29 * k + 'px'; /* a small monster gets a small card, and stands at the bottom edge of its picture */
     mo.style.transform = ''; pl.style.setProperty('--dx', '0px'); pl.style.setProperty('--dy', '0px');
     X.forEach(function (c) { pin.style.left = c + 'px'; var d = Math.abs(pin.getBoundingClientRect().left - x); if (!near || d < near.d) near = { d: d, c: c }; }); pin.style.left = fc.style.left = near.c + 'px';
     for (n = 0; n < 4; n++) { q = pin.getBoundingClientRect(); dx += (x - q.left) / z; dy += (y - q.top) / z; pl.style.setProperty('--dx', dx + 'px'); pl.style.setProperty('--dy', dy + 'px'); }
@@ -62,7 +63,7 @@
       if (e !== m && (/^(IMG|INPUT|SELECT|BUTTON|svg|CANVAS)$/i.test(e.tagName) || !/, 0\)$|transparent/.test(c.backgroundColor) || parseFloat(c.borderTopWidth) && !/, 0\)$/.test(c.borderTopColor))) R.push(x); else for (i = 0; i < e.childNodes.length; i++) q.push(e.childNodes[i]); }
     var best = null, T = b.top + (web ? 10 : 6), pad = web ? 14 : 8, max = web ? 206 : 132, min = web ? 104 : 74, foot = web ? 40 : 24, right = Math.min(innerWidth - 8, innerWidth / 2 + 640);
     for (var X = right; X > innerWidth * .45; X -= 16) { var h = max; for (; h >= min; h -= 6) { var w = h * a, L = X - w, B = T + h, hit = R.some(function (o) { return o.left < X + pad && o.right > L - pad && o.top < B + foot && o.bottom > T; }); if (!hit) break; } if (h >= min && (!best || h > best.h + 24)) best = { h: h, x: X - h * a }; }
-    mo.classList.toggle('on', !!best); if (best) { var z = b.width / l.offsetWidth; /* big screens zoom the page */ mo.style.height = best.h / z + 'px'; mo.style.left = (best.x - b.left) / z + 'px'; mo.style.top = (T - b.top) / z + 'px'; lay(l, mo, b, best.x + best.h * a / 2, T + best.h - 7); }
+    mo.classList.toggle('on', !!best); if (best) { var z = b.width / l.offsetWidth; /* big screens zoom the page */ mo.style.height = best.h / z + 'px'; mo.style.left = (best.x - b.left) / z + 'px'; mo.style.top = (T - b.top) / z + 'px'; lay(l, mo, b, best.x + best.h * a / 2, T + best.h - 7, best.h); }
     l.classList.toggle('on', !!best);
     if (!best && !web) D.documentElement.setAttribute('data-nomo', ''); /* no room here: give the title its full line back */
   }

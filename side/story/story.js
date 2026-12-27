@@ -27,6 +27,8 @@
   var year = el('st-y'), CW = 97;
   var loose = [[2, 0], [3, 0], [5, 0], [2, 3], [4, 3], [6, 3], [0, 0]].map(function (p) { return [el('st-c', card(150) + bg('back')), p]; });
   loose.push([el('st-c', card(150) + bg(72989439)), [2, 1], 1], [el('st-c', card(150) + bg(71413901)), [4, 2], 1], [el('st-c', card(150) + bg(70781052)), [4, 1], 1], [el('st-c', card(150) + bg(55144522)), [5, 3], 1]);
+  /* a monster covers its own card's picture: while it stands there the card shows a glowing opening */
+  var opB = loose[loose.length - 2][0], opS = loose[loose.length - 4][0]; function open(e, o, c) { if (!e._c) { e.classList.add('op'); e.style.setProperty('--c', c); e._c = 1; } if (e._p !== o) { e.style.setProperty('--o', o); e._p = o; } }
   function card(w) { return '--w:' + w + ';width:calc(' + w + 'px*var(--u));height:calc(' + w * 1.4584 + 'px*var(--u));margin:calc(' + -w * .7292 + 'px*var(--u)) 0 0 calc(' + -w / 2 + 'px*var(--u));'; }
   function bg(i) { return 'background-image:url(' + im(i) + ')'; }
   function mon(id, a, h, col) { var w = h * a, e = el('st-m', '--c:' + col + ';width:calc(' + w + 'px*var(--u));height:calc(' + h + 'px*var(--u));margin:calc(' + -h + 'px*var(--u)) 0 0 calc(' + -w / 2 + 'px*var(--u))', '<img src="' + im('w' + id) + '" alt="">'); e._h = h; return e; }
@@ -69,6 +71,7 @@
     loose.forEach(function (l) { var o = 1 - seg(t, 1.2, 1.7); if (show(l[0], t < 1.8 ? o : 0)) { var p = on(X[l[1][0]], Y[l[1][1]], 1); p.rz += l[1][1] < 2 ? 180 : 0; p.s *= CW / 150; put(l[0], p); l[0].style.zIndex = 3; } });
     stand(soldier, on(X[2] + (web ? 40 : 30), Y[1] + 50, 0), web ? .96 : .5, 1 - seg(t, .7, 1.05), 9); stand(breaker, on(X[4], Y[1] + 40, 0), web ? .92 : .43, 1 - seg(t, .8, 1.15), 8);
 
+    open(opS, 1 - seg(t, .7, 1.05), '#ffb14a'); open(opB, 1 - seg(t, .8, 1.15), '#a98bff');
     /* scene 2: one card leaves the board, turns over, and is read */
     var home = on(X[3], Y[2], 2), big = web ? 1.12 : .62, read = flat(web ? 250 - cl((1300 - vw) / 8, 0, 34) : -80, web ? 24 : -H * .5 + 86 + 240 * .66, big * HW / CW, web ? -2 : 0, 0), P;
     home.rz -= 90; var lift = ss(seg(t, .5, 1.4)); P = lerp(home, read, lift); P.z += Math.sin(lift * Math.PI) * (web ? 260 : 120); P.ry = 180 * (1 - ss(seg(t, 1.05, 1.75))); P.rz += tx * 1.5 * lift; if (lift > .9 && t < 2.8) { P.rx = -ty * 7; P.ry += tx * 9; }
@@ -93,6 +96,7 @@
 
     /* scene 4 and 5: the monster rises, and the years go by on the same board */
     var pop = ss(seg(t, 6.1, 6.5)); flash.style.opacity = Math.sin(seg(t, 6.02, 6.45) * Math.PI) * .5; if (pop) { var fp = on(X[3], Y[2], 0); flash.style.background = 'radial-gradient(circle at ' + (50 + fp.x * U / vw * 100) + '% ' + (50 + fp.y * U / vh * 100) + '%,#fff3d2,#ffb14a 14%,transparent 46%)'; }
+    if (dk[DATA.star]) open(dk[DATA.star], late ? 0 : pop, '#ffc25a');
     stars.forEach(function (e, i) { var a = i ? seg(yi, i - .25, i + .05) : pop, b = i === 5 ? seg(t, 11.75, 12.2) : seg(yi, i + .7, i + .92), o = t < 6 ? 0 : cl(a * 1.6, 0, 1) * (1 - b); var p = on(X[3], Y[2] + 40, 0); p.x += b * (i === 5 ? 0 : -260) + (1 - out(a)) * (i ? 240 : 0) * (web ? 1 : .5); stand(e, p, (web ? .84 : .5) * mix(.5, 1, out(a)) * (i === 5 ? 1 - b * .7 : 1), o, 12); });
     var yo = seg(t, 6.75, 7.1) * (1 - seg(t, 11.7, 12)); if (show(year, yo * .3)) { var m = yi - Math.floor(yi), Y0 = DATA.formats[n].y, Y1 = DATA.formats[nx].y, cur = String(Math.round(mix(Y0, Y1, ss(seg(m, .72, 1))))); if (year.textContent !== cur) year.textContent = cur; year.style.zIndex = 5; year.style.transform = 'translate(-50%,-50%) translate(' + (web ? 255 - tx * 30 : 0) * U + 'px,' + (web ? -185 : -H * .34) * U + 'px)'; }
     var who = DATA.formats[t < F ? 0 : Math.floor(yi + .14)]; if (yt._n !== who.y) { yt._n = who.y; yt.querySelector('h2').textContent = who.n + ' ' + who.y; yt.querySelector('p').textContent = who.p; var A = yt.querySelectorAll('a'); A[0].href = who.h; A[0].textContent = 'Go to ' + who.n; }

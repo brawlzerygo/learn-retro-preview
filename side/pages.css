@@ -127,7 +127,7 @@ html[data-side]:not([data-side-home])[data-rw][data-rw] main p.blead{border-top:
 /* the card on the field, its monster over it (Zack, 2026-12-26: "similar to the home page, card on the field with the art hovering it") */
 .lrp .pl{transform:translate3d(calc(260px + var(--dx,0px)),calc(-60px + var(--dy,0px)),0) rotateX(52deg) rotateZ(-13deg) scale(.95)}
 @media(max-width:1023px){.lrp .pl{transform:translate3d(calc(60px + var(--dx,0px)),calc(-40px + var(--dy,0px)),0) rotateX(52deg) rotateZ(-13deg) scale(.62)}}
-.lrp .fc{position:absolute;top:908px;left:1050px;width:110px;height:160px;margin:-80px 0 0 -55px;border-radius:3px;box-shadow:0 0 0 3px #ffc46b,0 0 34px 8px rgba(255,177,74,.55);opacity:0}.lrp.on .fc{opacity:1}.lrp .pin{position:absolute;top:908px;left:1050px;width:0;height:0}
+.lrp .lrfld{position:absolute;top:908px;left:1050px;width:110px;height:160px;margin:-80px 0 0 -55px;border-radius:3px;box-shadow:0 0 0 3px #ffc46b,0 0 34px 8px rgba(255,177,74,.55);opacity:0}.lrp.on .lrfld{opacity:1}.lrp .pin{position:absolute;top:908px;left:1050px;width:0;height:0}
 .lrp:after{background:linear-gradient(transparent 62%,#120c09 98%),linear-gradient(90deg,rgba(18,12,9,.94) 14%,rgba(18,12,9,.55) 48%,rgba(18,12,9,.1) 78%)}
 @media(max-width:1023px){.lrp:after{background:linear-gradient(transparent 58%,#120c09 97%),linear-gradient(90deg,rgba(18,12,9,.86) 20%,rgba(18,12,9,.35))}.lrp .mo{opacity:0}.lrp .mo.on{opacity:.9}}
 /* menus, pop-ups, hover, picked and pressed states the older styles set for a light page (Zack, 2026-12-26: "the format dropdown is messed up") */
@@ -170,3 +170,9 @@ html[data-side]:not([data-side-home])[data-rw][data-rw] main .mcol.unf h3 *{colo
 /* phones: the title wraps around a spot for the monster and its card */
 @media(max-width:767px){html[data-side]:not([data-side-home]):not([data-nomo])[data-rw][data-rw] main:not(.dkwide) h1:not(.post h1):before{content:"";float:right;width:112px;height:112px;background:none;margin:0;position:static;display:block}
 html[data-side]:not([data-side-home]):not([data-nomo])[data-rw][data-rw] main :has(>h1)+*{clear:right}html[data-side]:not([data-side-home]):not([data-nomo])[data-rw][data-rw] main h1~:not(p){clear:right}}
+
+/* the monster covers its card's picture, and the card shows a glowing opening there, so the art is never seen twice (Zack, 2026-12-26) */
+.lrp .lrfld{background-size:100% 100%}.lrp .lrfld:after{content:"";position:absolute;left:11%;top:17.500%;width:78%;height:54%;background:radial-gradient(75% 70% at 50% 45%,#ffd08a,#7a3a12 58%,#1c0e07)}
+.lrp .lrfld{width:94px;height:137px;margin:-68px 0 0 -47px}
+.lrp .mo img{-webkit-mask:linear-gradient(#000 88%,transparent 99%);mask:linear-gradient(#000 88%,transparent 99%)}
+.lrp[data-soft] .mo img{-webkit-mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(#000 88%,transparent 99%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(#000 88%,transparent 99%);mask-composite:intersect}

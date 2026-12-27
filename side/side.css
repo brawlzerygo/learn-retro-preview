@@ -288,3 +288,5 @@ html[data-rw] .lrh .lrh-hero h1{font-size:35px;line-height:1.08}html[data-rw] .l
 @media(max-width:1023px){.lrh .loc .br{min-height:44px}.lrh .loc .zip{margin-top:0}}
 @media(min-width:1024px){.lrh-pin{height:calc(100vh + 620px)}.lrh-pin .in{position:sticky;top:max(60px,calc(50vh - 250px))}}
 @media(prefers-reduced-motion:reduce){.lrh-pin{height:auto}.lrh-pin .in{position:static}}
+
+.lrh .hole{position:absolute;width:77px;height:76px;margin:-38px 0 0 -38px;background:radial-gradient(75% 70% at 50% 45%,var(--c),#7a3a12 58%,#1c0e07)}
