@@ -322,9 +322,9 @@ html[data-side] :is(.tdpop,.tdpop.center){max-height:calc(86vh/var(--zz))}
 html{--fb:0px;--hb:66px}
 html[data-side]{scroll-padding-top:calc(var(--hb) + 10px)}
 @media(max-width:1023px){html[data-side] .mz .mbar{top:var(--hb)}}
-/* the home story has no end, so its footer slides up as a stop of its own between the last scene and the first (story.js) */
+/* the home story's footer slides up as its last stop (story.js) */
 html:has(.st) footer#lrfoot{position:fixed!important;left:0;right:0;bottom:0;z-index:30;margin:0!important;max-height:calc(100vh/var(--zz) - var(--hb));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4a3c31 transparent;visibility:hidden;translate:0 100%;transition:translate .95s cubic-bezier(.45,.05,.25,1),visibility 0s .95s}
 html.st-foot footer#lrfoot{visibility:visible;translate:none;transition:translate .95s cubic-bezier(.45,.05,.25,1)}
-html:has(.st) .st-go{transition:translate .95s cubic-bezier(.45,.05,.25,1)}html.st-foot .st-go{translate:0 calc(-1*var(--fh,0px))}
+html:has(.st) .st-go{transition:translate .95s cubic-bezier(.45,.05,.25,1)}html.st-foot .st-d{visibility:hidden}html.st-foot .st-go{translate:0 calc(-1*var(--fh,0px))}
 @media(prefers-reduced-motion:reduce){html:has(.st) :is(footer#lrfoot,.st-go){transition:none!important}}
 @media print{html:has(.st) footer#lrfoot{position:static!important;visibility:visible;translate:none}}

@@ -2,7 +2,7 @@
    same forwards and backwards. Positions are in units of a 1440 x 780 window (web) or a 390 px wide one (phone). */
 (function () {
   var D = document, W = window, root = D.querySelector('.st'); if (!root) return;
-  var DATA = W.ST_DATA, go = root.querySelector('.st-go'), wd = root.querySelector('.st-w'), END = 17.1, LOOP = 18.9;
+  var DATA = W.ST_DATA, go = root.querySelector('.st-go'), wd = root.querySelector('.st-w'), END = 17.1;
   var calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   var cl = function (v, a, b) { return v < a ? a : v > b ? b : v; }, mix = function (a, b, k) { return a + (b - a) * k; };
   var ss = function (k) { return k * k * (3 - 2 * k); }, out = function (k) { return 1 - Math.pow(1 - k, 3); };
@@ -40,7 +40,7 @@
   var CAM, HOLD, PILE = 3.98;
   function size() {
     var z = root.currentCSSZoom || 1; var fb = parseFloat(getComputedStyle(D.documentElement).getPropertyValue('--fb')) || 0; /* the footer comes later in the page, so ask the style sheet */ go.style.height = z !== 1 ? innerHeight / z - fb + 'px' : ''; vw = innerWidth / z; vh = go.clientHeight; web = vw > 1023; U = web ? Math.max(vw / 1750, Math.min(vw / 1440, vh / 800)) : Math.min(vw / 390, vh / 620); H = vh / U; root.style.setProperty('--u', U); root.style.setProperty('--ys', web ? 330 : 150);
-    root.style.height = vh * (1 + LOOP * (web ? .86 : .74)) + 'px';
+    root.style.height = vh * (1 + END * (web ? .86 : .74)) + 'px';
     var u = web ? 0 : -H * .17;
     //        t     x    y    z  tilt turn zoom
     CAM = web ? [[0, [250, 70, 0, 54, -17, 1.36]], [.55, [150, 60, 120, 44, -8, 1.7]], [1.15, [-60, -300, 420, 22, 0, 2.3]], [2.6, [-60, -520, -300, 40, 8, 1.7]], [4.3, [120, 420, -900, 66, 14, 1.3]], [5.1, [0, -40, 0, 56, -12, 1.12]], [6.4, [210, 0, 60, 58, -16, 1.32]], [7.2, [240, 10, 60, 58, -10, 1.32]], [11.7, [240, 10, 60, 58, 14, 1.32]], [13.4, [120, 420, -900, 66, 14, 1.3]], [14.3, [120, 420, -900, 66, 14, 1.3]], [15.1, [0, -40, 0, 56, -12, 1.12]], [16.2, [120, 40, 0, 40, 9, .36]], [17.1, [120, 40, 0, 34, 3, .3]]]
@@ -50,51 +50,47 @@
   function slot(n) { var cols = web ? 8 : 8, w = web ? 74 : cl((H - 452) / 7.3 - 3, 24, 40), g = web ? 8 : 4, h = w * 1.4584, x = n % cols, y = Math.floor(n / cols); return flat((web ? 300 : 0) + (x - (cols - 1) / 2) * (w + g), (web ? -4 : -H * .5 + 86 + 2.5 * (h + g)) + (y - 2) * (h + g), w / CW); }
 
   var YR = [0, 1, 2, 3, 4, 5].map(function (i) { return 6.95 + .85 * (i + (i ? .12 : .18)); }), t = 0, tx = 0, ty = 0, mx = 0, my = 0, run = 0, first = 1;
-  function target() { var r = root.getBoundingClientRect(), far = r.height - go.getBoundingClientRect().height; return far > 0 ? cl(-r.top / far * LOOP, 0, LOOP) : 0; }
+  function target() { var r = root.getBoundingClientRect(), far = r.height - go.getBoundingClientRect().height; return far > 0 ? cl(-r.top / far * END, 0, END) : 0; }
   /* One scroll, swipe or key plays one whole scene, start to finish, at its own speed (Zack, 2026-12-26: "once that animation starts, it then
      plays all the way through"). How fast the wheel spins never matters. play is the scene being played: from, to, start time, length. */
-  var STOPS = [0, 2.45, 3.8, 5.79].concat(YR, [13.2, END, LOOP]), play = null, ended = 0, next = 0; /* each stop is where that scene's last move has finished */
-  function pos(at) { var q = root.getBoundingClientRect(); return q.top + scrollY + at / LOOP * (q.height - go.getBoundingClientRect().height); }
+  var STOPS = [0, 2.45, 3.8, 5.79].concat(YR, [13.2, END]), play = null, ended = 0, next = 0; /* each stop is where that scene's last move has finished */
+  function pos(at) { var q = root.getBoundingClientRect(); return q.top + scrollY + at / END * (q.height - go.getBoundingClientRect().height); }
   function jump(at) { scrollTo({ top: pos(at), behavior: 'instant' }); }
 /* A scene moves at full pace from the first frames after the scroll and only slows down as it lands (Zack: "more responsive to the scroll while keeping the same speed").
      v is its pace now, c the pace it cruises at. Each scene takes 1.1 s plus 1.15 s for each step of the story, 4.8 s at most. */
   var UP = .12, DOWN = .9;
   function pace(d, ms) { return d / ((ms || Math.min(4800, 1100 + 1150 * d)) / 1000 - (UP + DOWN) / 2); }
-  function lap(dir) { var lo = 0, hi = LOOP; STOPS.forEach(function (x) { if (dir > 0 ? x <= t + .001 : x < t - .001) lo = Math.max(lo, x); else hi = Math.min(hi, x); }); return Math.max(.3, hi - lo); }
-  function run1(at, ms) { next = 0; if (calm) { play = null; t = at; jump(at); wrap(); first = 1; return kick(); } var dir = at > t ? 1 : -1; if (play && play.dir === dir && !ms) play.b = at; else play = { dir: dir, b: at, v: 0, s: performance.now(), l: 0, c: ms ? pace(Math.abs(at - t), ms) : 0 }; kick(); }
-  /* the last scene leads back into the first, both ways, so the story never ends (Zack, 2026-12-26: "infinite scrolling"). LOOP looks exactly like 0. */
-  function wrap() { if (!play && t >= LOOP - .001) { t = 0; jump(0); first = 1; } }
-  /* the footer is a stop of its own: last scene, footer, then round to the first scene */
+  function lap(dir) { var lo = 0, hi = END; STOPS.forEach(function (x) { if (dir > 0 ? x <= t + .001 : x < t - .001) lo = Math.max(lo, x); else hi = Math.min(hi, x); }); return Math.max(.3, hi - lo); }
+  function run1(at, ms) { next = 0; if (calm) { play = null; t = at; jump(at); first = 1; return kick(); } var dir = at > t ? 1 : -1; if (play && play.dir === dir && !ms) play.b = at; else play = { dir: dir, b: at, v: 0, s: performance.now(), l: 0, c: ms ? pace(Math.abs(at - t), ms) : 0 }; kick(); }
+  /* the footer is the last stop, and the page ends there (Zack, 2026-12-26: "shouldnt take you back to the top automatically") */
   var ft = D.getElementById('lrfoot'), html = D.documentElement, up = false, upAt = 0;
   function foot(on) { if (on === up || !ft) return; up = on; upAt = performance.now(); if (on) { ft.scrollTop = 0; html.style.setProperty('--fh', ft.offsetHeight + 'px'); } html.classList.toggle('st-foot', on); }
   function step(dir) {
-    if (up) { if (performance.now() - upAt < 900) return true; foot(false); if (dir < 0) { ended = performance.now(); return true; } }
+    if (up) { if (dir < 0 && performance.now() - upAt >= 500) { foot(false); ended = performance.now(); } return true; }
     else if (dir > 0 && !play && ft && Math.abs(t - END) < .06) { foot(true); ended = performance.now() + 700; return true; }
-    if (dir < 0 && !play && t < .06) { t = LOOP; jump(LOOP); } var from = play ? play.b : t, l = STOPS.filter(function (x) { return dir > 0 ? x > from + .06 : x < from - .06; }); if (!l.length) return false; run1(dir > 0 ? l[0] : l[l.length - 1]); return true; }
+    var from = play ? play.b : t, l = STOPS.filter(function (x) { return dir > 0 ? x > from + .06 : x < from - .06; }); if (!l.length) return false; run1(dir > 0 ? l[0] : l[l.length - 1]); return true; }
   function frame(now) {
     run = 0;
     if (play) { var dt = play.l ? cl((now - play.l) / 1000, .001, .05) : .016, left = Math.abs(play.b - t), c = play.c || pace(lap(play.dir)); play.l = now;
       play.v = Math.max(.02, Math.min(play.v + c * dt / UP, Math.max(c, play.v - c * dt / .4), Math.sqrt(2 * c / DOWN * left))); var go1 = play.v * dt, k = go1 >= left - .0015; t = k ? play.b : t + play.dir * go1; jump(t);
-      if (k) { play = null; ended = performance.now(); wrap(); if (next) step(next); } }
-    else { var to = target(); t = first || calm ? to : t + (to - t) * .14; if (Math.abs(to - t) < .0006) t = to; wrap(); }
+      if (k) { play = null; ended = performance.now(); if (next) step(next); } }
+    else { var to = target(); t = first || calm ? to : t + (to - t) * .14; if (Math.abs(to - t) < .0006) t = to; }
     first = 0; tx += (mx - tx) * .08; ty += (my - ty) * .08; draw(); if (play || t !== target() && !calm && Math.abs(t - target()) > .0006 || Math.abs(mx - tx) + Math.abs(my - ty) > .003) kick();
   }
   function kick() { if (!run) run = requestAnimationFrame(frame); }
 
   function draw() {
-    /* the way back: the shot dives from the tables onto the first board, and the opening scene (time 0) fades in on it */
-    var w = seg(t, END, LOOP), real_t = t, ao = 1, dive = ss(w); if (w) { cam = key(CAM, END).map(function (v, i) { return mix(v, CAM[0][1][i], dive); }); t = 0; ao = ss(seg(w, .62, .92)); } else cam = key(CAM, t).slice(); cam[4] += tx * 3.5; cam[3] -= ty * 2.5; cam[0] += tx * 14;
+    cam = key(CAM, t).slice(); cam[4] += tx * 3.5; cam[3] -= ty * 2.5; cam[0] += tx * 14;
     /* which board, and how much of it shows */
     var F = 6.95, step = .85, yi = cl((t - F) / step, 0, 5), n = Math.floor(yi), k = ss(seg(yi - n, .72, 1)), nx = Math.min(n + 1, 5), O = { temple: 0, rift: 0, hoard: 0, storm: 0, ritual: 0 };
     if (t < 4.2) O.temple = 1 - seg(t, 1.25, 1.9) * .86 - seg(t, 2.7, 3.2) * .14; else if (t < F) O.rift = ss(seg(t, 4.3, 4.9)); else { var a = DATA.formats[n].b, b = DATA.formats[nx].b; O[a] = t < 13.5 ? 1 - ss(seg(t, 11.8, 12.4)) : 0; if (t > 13.5) O.rift = ss(seg(t, 14.3, 14.9)); if (k && a !== b) { O[b] = k; O[a] = 1; } }
-    if (w) { O.rift = 1 - ss(seg(w, .5, .85)); O.temple = ss(seg(w, .3, .6)); }
-    var shut = w ? 1 - ss(seg(w, .1, .6)) : ss(seg(t, 15.35, 16.1)), at = on(0, 0, 0), top = DATA.formats[nx].b; for (var q in planes) { var pl = planes[q]; if (show(pl, O[q])) { put(pl, at); pl.style.zIndex = t >= F && q === top && k ? 2 : 1; pl.style.clipPath = shut ? 'inset(' + 28.5 * shut + '% ' + 20 * shut + '% ' + 18.5 * shut + '% ' + 20.5 * shut + '% round ' + 20 * U * shut + 'px)' : ''; } }
-    tables.forEach(function (T, i) { if (show(T[0], w ? 1 - ss(seg(w, .25, .6)) : ss(seg(t, 15.5 + (i % 5) * .06, 16.05 + (i % 5) * .06)))) { put(T[0], on(T[1] - 5, T[2] + 36, 0)); T[0].style.zIndex = 1; } });
+    var shut = ss(seg(t, 15.35, 16.1)), at = on(0, 0, 0), top = DATA.formats[nx].b; for (var q in planes) { var pl = planes[q]; if (show(pl, O[q])) { put(pl, at); pl.style.zIndex = t >= F && q === top && k ? 2 : 1; pl.style.clipPath = shut ? 'inset(' + 28.5 * shut + '% ' + 20 * shut + '% ' + 18.5 * shut + '% ' + 20.5 * shut + '% round ' + 20 * U * shut + 'px)' : ''; } }
+    tables.forEach(function (T, i) { if (show(T[0], ss(seg(t, 15.5 + (i % 5) * .06, 16.05 + (i % 5) * .06)))) { put(T[0], on(T[1] - 5, T[2] + 36, 0)); T[0].style.zIndex = 1; } });
 
     /* scene 1: the opening board */
     var fly = seg(t, .15, 1.1);
-    loose.forEach(function (l) { var o = 1 - seg(t, 1.2, 1.7); if (show(l[0], t < 1.8 ? o * ao : 0)) { var p = on(X[l[1][0]], Y[l[1][1]], 1); p.rz += l[1][1] < 2 ? 180 : 0; p.s *= CW / 150; put(l[0], p); l[0].style.zIndex = 3; } });
-    stand(soldier, on(X[2] + (web ? 40 : 30), Y[1] + 50, 0), web ? .96 : .5, (1 - seg(t, .7, 1.05)) * ao, 9); stand(breaker, on(X[4], Y[1] + 40, 0), web ? .92 : .43, (1 - seg(t, .8, 1.15)) * ao, 8);
+    loose.forEach(function (l) { var o = 1 - seg(t, 1.2, 1.7); if (show(l[0], t < 1.8 ? o : 0)) { var p = on(X[l[1][0]], Y[l[1][1]], 1); p.rz += l[1][1] < 2 ? 180 : 0; p.s *= CW / 150; put(l[0], p); l[0].style.zIndex = 3; } });
+    stand(soldier, on(X[2] + (web ? 40 : 30), Y[1] + 50, 0), web ? .96 : .5, 1 - seg(t, .7, 1.05), 9); stand(breaker, on(X[4], Y[1] + 40, 0), web ? .92 : .43, 1 - seg(t, .8, 1.15), 8);
 
     /* scene 2: one card leaves the board, turns over, and is read */
     var home = on(X[3], Y[2], 2), big = web ? 1.12 : .62, read = flat(web ? 250 - cl((1300 - vw) / 8, 0, 34) : -80, web ? 24 : -H * .5 + 86 + 240 * .66, big * HW / CW, web ? -2 : 0, 0), P;
@@ -114,7 +110,7 @@
       var w = star ? 220 : 110; put(e, { x: p.x, y: p.y, z: p.z, rx: p.rx, rz: p.rz, ry: p.ry, s: p.s * CW / w }); face(e, DATA.deck[n], p.ry); e.style.zIndex = star && t > 6.15 ? 4 : hk ? 30 + hi + (star && t > 5.82 ? 9 : 0) : t > 4.15 ? 10 + n % 40 : 10; });
     if (t > 4.15 && !late) P = pile(hs, DATA.hero);
     if (late) P = real(DATA.hero);
-    var ho = late ? back : (1 - seg(t, 6.6, 6.95)) * ao; if (show(hero, ho)) { put(hero, { x: P.x, y: P.y, z: P.z, rx: P.rx, rz: P.rz, ry: P.ry, s: P.s * CW / HW }); face(hero, DATA.deck[DATA.hero], P.ry); hero.style.zIndex = t < 2.8 ? 20 : t < 4.15 ? 12 : 10 + DATA.hero; }
+    var ho = late ? back : 1 - seg(t, 6.6, 6.95); if (show(hero, ho)) { put(hero, { x: P.x, y: P.y, z: P.z, rx: P.rx, rz: P.rz, ry: P.ry, s: P.s * CW / HW }); face(hero, DATA.deck[DATA.hero], P.ry); hero.style.zIndex = t < 2.8 ? 20 : t < 4.15 ? 12 : 10 + DATA.hero; }
     /* the card's parts, pinned to the real spots on the card */
     { var s = P.s * CW, w2 = s / 2, h2 = s * 1.4584 / 2, px = vw / 2 + P.x * U, py = vh / 2 + P.y * U; L.forEach(function (e, i) { var q = seg(t, 1.8 + i * .13, 1.98 + i * .13) * (1 - seg(t, 2.6, 2.7)), at = [[.86, .055], [.9, .115], [.42, .742], [.9, .945]][i]; e.style.opacity = q; if (q) { e.style.transform = 'translate(' + (px + (-w2 + at[0] * s) * U) + 'px,' + (py + (-h2 + at[1] * 2 * h2) * U - 12) + 'px)'; var ln = Math.max(10, (1 - at[0]) * s * U + (web ? 34 : 6)); e.children[0].style.width = ln * q + 'px'; } }); }
 
@@ -126,9 +122,9 @@
     var ro = seg(t, 6.8, 7) * (1 - seg(t, 11.65, 11.85)); rail.style.visibility = ro ? 'visible' : 'hidden'; rail.style.opacity = ro; rb.forEach(function (b, i) { b.style.setProperty('--f', cl(yi - i + (i === 5 && yi >= 5 ? seg(t, 11.2, 11.6) : 0), 0, 1)); b.classList.toggle('on', i === Math.floor(yi + .14)); });
 
     /* words */
-    T.forEach(function (x) { var e = x[0], r = x[1], a = r[0] < 0 ? 1 : ss(seg(t, r[0], r[0] + .22)), b = r[1] > END ? 0 : ss(seg(t, r[1], r[1] + .22)), o = w ? (r[1] > END ? 1 - ss(seg(w, 0, .14)) : r[0] < 0 ? ss(seg(w, .8, 1)) : 0) : a * (1 - b), v = o > .01; e.style.visibility = v ? 'visible' : 'hidden'; if (!v) return; e.style.opacity = o; e.style.transform = 'translateY(calc(' + (web ? '-50% + ' : '') + ((1 - a) * 46 - b * 46) + 'px))'; });
+    T.forEach(function (x) { var e = x[0], r = x[1], a = r[0] < 0 ? 1 : ss(seg(t, r[0], r[0] + .22)), b = r[1] > END ? 0 : ss(seg(t, r[1], r[1] + .22)), o = a * (1 - b), v = o > .01; e.style.visibility = v ? 'visible' : 'hidden'; if (!v) return; e.style.opacity = o; e.style.transform = 'translateY(calc(' + (web ? '-50% + ' : '') + ((1 - a) * 46 - b * 46) + 'px))'; });
     if (cash) cash.textContent = '$' + (DATA.price * ss(seg(t, 12.25, 13.1))).toFixed(2);
-    dot.classList.toggle('up', t > 6.75 && t < 11.9); t = real_t;
+    dot.classList.toggle('up', t > 6.75 && t < 11.9);
   }
   function stand(e, p, s, o, z) { if (!show(e, o)) return; e.style.zIndex = z; e.style.transform = 'perspective(' + 1500 * U + 'px) translate3d(' + p.x * U + 'px,' + p.y * U + 'px,' + p.z * U + 'px) scale(' + s + ')'; }
   function face(e, id, ry) { var a = Math.abs(ry) % 360, f = a > 90 && a < 270 ? 'back' : id; if (e._f !== f) { e._f = f; e.style.backgroundImage = 'url(' + im(f) + ')'; } }
