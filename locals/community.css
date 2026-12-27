@@ -74,3 +74,4 @@ html main.loc.mz .lplace input{width:auto}html main.loc.mz .lbar .lsel :is(selec
 .lfl.c{grid-column:span 2}.lfl.s{grid-column:span 2}.lfl.z{grid-column:span 2}
 @media(max-width:860px){.lhits{position:static;margin-top:8px;box-shadow:0 8px 22px rgba(60,35,15,.14)}.lhits footer{padding:4px 14px 10px}}
 @media(max-width:600px){.lfl.c{grid-column:1/-1}.lfl.s,.lfl.z{grid-column:span 3}}
+.lw .nw{display:inline-block;max-width:100%;white-space:normal} /* city and ZIP stay together, and a city too long for the line wraps instead of running off a phone */
