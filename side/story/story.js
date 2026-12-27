@@ -53,7 +53,7 @@
   function target() { var r = root.getBoundingClientRect(), far = r.height - go.getBoundingClientRect().height; return far > 0 ? cl(-r.top / far * END, 0, END) : 0; }
   /* One scroll, swipe or key plays one whole scene, start to finish, at its own speed (Zack, 2026-12-26: "once that animation starts, it then
      plays all the way through"). How fast the wheel spins never matters. play is the scene being played: from, to, start time, length. */
-  var STOPS = [0, 2.45, 3.8, 5.79].concat(YR, [13.2, END]), play = null, ended = 0, next = 0; /* each stop is where that scene's last move has finished */
+  var STOPS = [0, 2.45, 3.8, 5.79].concat(YR, [13.2, END]), play = null, ended = 0, lastDir = 0; /* each stop is where that scene's last move has finished */
   function pos(at) { var q = root.getBoundingClientRect(); return q.top + scrollY + at / END * (q.height - go.getBoundingClientRect().height); }
   function jump(at) { scrollTo({ top: pos(at), behavior: 'instant' }); }
 /* A scene moves at full pace from the first frames after the scroll and only slows down as it lands (Zack: "more responsive to the scroll while keeping the same speed").
@@ -61,7 +61,7 @@
   var UP = .12, DOWN = .9;
   function pace(d, ms) { return d / ((ms || Math.min(4800, 1100 + 1150 * d)) / 1000 - (UP + DOWN) / 2); }
   function lap(dir) { var lo = 0, hi = END; STOPS.forEach(function (x) { if (dir > 0 ? x <= t + .001 : x < t - .001) lo = Math.max(lo, x); else hi = Math.min(hi, x); }); return Math.max(.3, hi - lo); }
-  function run1(at, ms) { next = 0; if (calm) { play = null; t = at; jump(at); first = 1; return kick(); } var dir = at > t ? 1 : -1; if (play && play.dir === dir && !ms) play.b = at; else play = { dir: dir, b: at, v: 0, s: performance.now(), l: 0, c: ms ? pace(Math.abs(at - t), ms) : 0 }; kick(); }
+  function run1(at, ms) { if (calm) { play = null; t = at; jump(at); first = 1; return kick(); } var dir = at > t ? 1 : -1; if (play && play.dir === dir && !ms) play.b = at; else play = { dir: dir, b: at, v: 0, s: performance.now(), l: 0, c: ms ? pace(Math.abs(at - t), ms) : 0 }; kick(); }
   /* the footer is the last stop, and the page ends there (Zack, 2026-12-26: "shouldnt take you back to the top automatically") */
   var ft = D.getElementById('lrfoot'), html = D.documentElement, up = false, upAt = 0;
   function foot(on) { if (on === up || !ft) return; up = on; upAt = performance.now(); if (on) { ft.scrollTop = 0; html.style.setProperty('--fh', ft.offsetHeight + 'px'); } html.classList.toggle('st-foot', on); }
@@ -69,11 +69,19 @@
     if (up) { if (dir < 0 && performance.now() - upAt >= 500) { foot(false); ended = performance.now(); } return true; }
     else if (dir > 0 && !play && ft && Math.abs(t - END) < .06) { foot(true); ended = performance.now() + 700; return true; }
     var from = play ? play.b : t, l = STOPS.filter(function (x) { return dir > 0 ? x > from + .06 : x < from - .06; }); if (!l.length) return false; run1(dir > 0 ? l[0] : l[l.length - 1]); return true; }
+  /* how far through the story you are, down the right side: a mark for each part, and a click goes there (Zack, 2026-12-26) */
+  var AT = [0, 2.45, 3.8, 5.79, YR[0], YR[5], 13.2, END], bar = D.createElement('nav'), fill, marks = [];
+  bar.className = 'st-p'; bar.setAttribute('aria-label', 'Parts of this page'); bar.innerHTML = '<i><b></b></i>'; fill = bar.querySelector('b');
+  ['Start', 'Learn', 'Decks', 'Play free', 'Six formats', '', 'Buy a deck', 'Find locals'].forEach(function (n, i) { if (!n) return; var b = D.createElement('button'); b.type = 'button'; b.style.top = i / 7 * 100 + '%'; b.innerHTML = '<span>' + n + '</span>'; bar.appendChild(b); marks.push([b, i]);
+    b.addEventListener('click', function () { foot(false); if (Math.abs(AT[i] - t) > .06) run1(AT[i], Math.min(4800, 1600 + 500 * Math.abs(AT[i] - t))); }); });
+  go.appendChild(bar);
+  function far() { var i = 0; while (i < 6 && t >= AT[i + 1]) i++; var p = i + cl((t - AT[i]) / (AT[i + 1] - AT[i]), 0, 1), on = 0; fill.style.transform = 'scaleY(' + p / 7 + ')';
+    marks.forEach(function (m, j) { m[0].classList.toggle('past', p >= m[1] - .02); if (p >= m[1] - .5) on = j; }); marks.forEach(function (m, j) { if (j === on) m[0].setAttribute('aria-current', 'step'); else m[0].removeAttribute('aria-current'); }); }
   function frame(now) {
     run = 0;
     if (play) { var dt = play.l ? cl((now - play.l) / 1000, .001, .05) : .016, left = Math.abs(play.b - t), c = play.c || pace(lap(play.dir)); play.l = now;
       play.v = Math.max(.02, Math.min(play.v + c * dt / UP, Math.max(c, play.v - c * dt / .4), Math.sqrt(2 * c / DOWN * left))); var go1 = play.v * dt, k = go1 >= left - .0015; t = k ? play.b : t + play.dir * go1; jump(t);
-      if (k) { play = null; ended = performance.now(); if (next) step(next); } }
+      if (k) { play = null; ended = performance.now(); } }
     else { var to = target(); t = first || calm ? to : t + (to - t) * .14; if (Math.abs(to - t) < .0006) t = to; }
     first = 0; tx += (mx - tx) * .08; ty += (my - ty) * .08; draw(); if (play || t !== target() && !calm && Math.abs(t - target()) > .0006 || Math.abs(mx - tx) + Math.abs(my - ty) > .003) kick();
   }
@@ -124,23 +132,25 @@
     /* words */
     T.forEach(function (x) { var e = x[0], r = x[1], a = r[0] < 0 ? 1 : ss(seg(t, r[0], r[0] + .22)), b = r[1] > END ? 0 : ss(seg(t, r[1], r[1] + .22)), o = a * (1 - b), v = o > .01; e.style.visibility = v ? 'visible' : 'hidden'; if (!v) return; e.style.opacity = o; e.style.transform = 'translateY(calc(' + (web ? '-50% + ' : '') + ((1 - a) * 46 - b * 46) + 'px))'; });
     if (cash) cash.textContent = '$' + (DATA.price * ss(seg(t, 12.25, 13.1))).toFixed(2);
-    dot.classList.toggle('up', t > 6.75 && t < 11.9);
+    dot.classList.toggle('up', t > 6.75 && t < 11.9); far();
   }
   function stand(e, p, s, o, z) { if (!show(e, o)) return; e.style.zIndex = z; e.style.transform = 'perspective(' + 1500 * U + 'px) translate3d(' + p.x * U + 'px,' + p.y * U + 'px,' + p.z * U + 'px) scale(' + s + ')'; }
   function face(e, id, ry) { var a = Math.abs(ry) % 360, f = a > 90 && a < 270 ? 'back' : id; if (e._f !== f) { e._f = f; e.style.backgroundImage = 'url(' + im(f) + ')'; } }
 
   rb.forEach(function (b, i) { b.addEventListener('click', function () { foot(false); run1(YR[i], Math.min(3600, 1600 + 500 * Math.abs(YR[i] - t))); }); });
   dot.addEventListener('click', function () { if (!play) step(1); });
+  root.addEventListener('dragstart', function (e) { e.preventDefault(); }); /* the cards and monsters are a scene, not pictures to pick up (Zack, 2026-12-26) */
   /* is the story what's on screen? */
   function mine(dir) { return up ? edge(dir) : root.getBoundingClientRect().top < 70; }
-  /* ask for a scene while one is playing: turning back happens at once, going on waits for this one to end */
-  function push(dir, late) { if (!play) return step(dir); if (play.dir !== dir) step(dir); else if (late) { if (STOPS.filter(function (x) { return dir > 0 ? x > t && x < play.b : x < t && x > play.b; }).length) return; /* one scene ahead at most */ if (dir > 0 ? play.b < END - .06 : play.b > .06) step(dir); else next = dir; } }
+  /* One scene per scroll, however many scrolls come at once (Zack, 2026-12-26). While a scene plays, and for a quarter second after it lands, more scrolling the
+     same way does nothing; it is never saved up. Scrolling the other way turns the scene around. */
+  function push(dir) { if (play ? play.dir === dir : lastDir === dir && performance.now() - ended < 250) return; lastDir = dir; step(dir); }
   function both(ev, fn, o) { root.addEventListener(ev, fn, o); addEventListener('DOMContentLoaded', function () { ft = D.getElementById('lrfoot'); if (ft) ft.addEventListener(ev, fn, o); }); }
-  var wT = 0, wAt = 0, wLast = 0, wSum = 0, wDone = false;
+  var wAt = 0, wLast = 0, wSum = 0, wDone = false;
   both('wheel', function (e) {
-    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; var dir = e.deltaY > 0 ? 1 : -1, now = performance.now(), d = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), fresh = now - wAt > 120 || wSum * dir < 0 || now - wT > 300 && d > wLast * 1.6 + 8; /* the last one: a new swipe while the trackpad is still gliding */
-    if (fresh) { wSum = 0; wDone = false; } wSum += d * dir; var held = !play && wDone && d >= 20 && d >= wLast * .9 && now - ended > 320; wAt = now; wLast = d; /* held: still turning the wheel, and not a trackpad gliding to a halt */
-    if (!mine(dir) || !e.cancelable) return; e.preventDefault(); if (wDone && !held || Math.abs(wSum) < 2) return; wDone = true; wT = now; push(dir, play && now - play.s > 700);
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; var dir = e.deltaY > 0 ? 1 : -1, now = performance.now(), d = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), fresh = now - wAt > 200 || wSum * dir < 0; /* a scroll that ran on past the landing needs a pause before it counts again */
+    if (fresh) { wSum = 0; wDone = false; } wSum += d * dir; var held = !play && wDone && d >= 20 && d >= wLast * .9 && now - ended > 900; wAt = now; wLast = d; /* held: still turning the wheel, and not a trackpad gliding to a halt */
+    if (!mine(dir) || !e.cancelable) return; e.preventDefault(); if (wDone && !held || Math.abs(wSum) < 2) return; wDone = true; push(dir);
   }, { passive: false });
   /* a footer taller than the screen scrolls inside first; at its edge the story takes over again */
   function edge(dir) { return dir > 0 ? ft.scrollTop + ft.clientHeight >= ft.scrollHeight - 2 : ft.scrollTop <= 1; }
@@ -148,11 +158,11 @@
   both('touchstart', function (e) { ts = e.touches.length === 1 && !e.target.closest('input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
   both('touchmove', function (e) {
     if (!ts || e.touches.length > 1) return; var y = ts.y - e.touches[0].clientY, x = ts.x - e.touches[0].clientX, dir = y > 0 ? 1 : -1; if (ts.no) return; if (!ts.on) { if (Math.abs(y) < 4 && Math.abs(x) < 4) return; if (Math.abs(x) > Math.abs(y) || !mine(dir)) { ts.no = 1; return; } ts.on = 1; }
-    if (e.cancelable) e.preventDefault(); if (!ts.done && Math.abs(y) > 8) { ts.done = 1; push(dir, 1); }
+    if (e.cancelable) e.preventDefault(); if (!ts.done && Math.abs(y) > 8) { ts.done = 1; push(dir); }
   }, { passive: false });
   addEventListener('keydown', function (e) {
     var dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key], a = D.activeElement; if (!dir || e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented || a && a !== D.body && (!root.contains(a) && !(ft && ft.contains(a)) || /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || e.key === ' ') || !mine(dir)) return;
-    e.preventDefault(); if (!e.repeat || !play) push(dir, !e.repeat);
+    e.preventDefault(); if (!e.repeat || !play) push(dir);
   });
   /* any other way in (the scroll bar, a find on the page): finish the scene once it stops moving */
   var idle; function settle() { clearTimeout(idle); if (play || calm) return; idle = setTimeout(function () { if (play || D.hidden) return; var to = target(), n = STOPS.reduce(function (a, b) { return Math.abs(b - to) < Math.abs(a - to) ? b : a; }); if (Math.abs(n - to) > .02) run1(n); }, 170); }

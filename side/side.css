@@ -328,3 +328,6 @@ html.st-foot footer#lrfoot{visibility:visible;translate:none;transition:translat
 html:has(.st) .st-go{transition:translate .95s cubic-bezier(.45,.05,.25,1)}html.st-foot .st-d{visibility:hidden}html.st-foot .st-go{translate:0 calc(-1*var(--fh,0px))}
 @media(prefers-reduced-motion:reduce){html:has(.st) :is(footer#lrfoot,.st-go){transition:none!important}}
 @media print{html:has(.st) footer#lrfoot{position:static!important;visibility:visible;translate:none}}
+
+/* the art on boards, tiles and fans is scenery: it can't be selected or dragged (Zack, 2026-12-26) */
+.lrh-hero img,.lrh-stage img,.drs img,.mo img,.pic img,.lrh-fan img,.lrh-pz img,.dk .da img,.pgb img,.pgb-s img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
