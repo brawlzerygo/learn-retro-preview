@@ -35,7 +35,7 @@
     force: ['Not Mirror Force.', 'Mirror Force can only be activated when an opponent’s monster declares an attack. Scapegoat is a Quick-Play Spell, so you could have chained it and kept four Sheep Tokens.'],
     none: ['You lose both cards.', 'Heavy Storm destroys Scapegoat and Mirror Force. Scapegoat is a Quick-Play Spell, so you could have chained it and kept four Sheep Tokens.'] };
   function answer(b) { var z = b.closest('[data-pz]'), a = SAY[b.dataset.a]; z.classList.remove('right', 'wrong'); z.classList.add('done', b.dataset.a === 'goat' ? 'right' : 'wrong'); $('h2', z).textContent = a[0]; $('.pt p', z).textContent = a[1]; $$('.ch button', z).forEach(function (x) { x.classList.toggle('yes', x.dataset.a === 'goat'); x.classList.toggle('no', x.dataset.a !== 'goat'); x.setAttribute('aria-pressed', x === b); }); $('.pe', z).hidden = false; }
-  W.LRHome = function (app, next) { var h = (W.LR_HOMES || {})[location.pathname.split('/')[1]]; if (!h) return false; app.innerHTML = h; if (next) { var s = $('[data-next] a', app); s.textContent = next[1]; s.setAttribute('href', next[0]); } requestAnimationFrame(pins); return true; };
+  W.LRHome = function (app, next) { var h = (W.LR_HOMES || {})[location.pathname.split('/')[1]]; if (!h) return false; app.innerHTML = h; D.documentElement.setAttribute('data-side-home', ''); if (next) { var s = $('[data-next] a', app); s.textContent = next[1]; s.setAttribute('href', next[0]); } requestAnimationFrame(pins); return true; };
 
   function ready() {
     here(); pins(); addEventListener('load', pins); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(pins, 80); });
@@ -46,4 +46,17 @@
     $$('.lrs-sw input,.lrs-sp input').forEach(function (i) { i.addEventListener('focus', function () { load().catch(function () {}); if (i.value) look(i); }); i.addEventListener('input', function () { look(i); }); });
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', ready); else ready();
+
+  /* the title band's monster: the biggest spot beside the title that covers no text, button or box */
+  function stand() {
+    var l = D.querySelector('.lrp'), mo = l && l.querySelector('.mo'), im = mo && mo.firstChild, m = D.querySelector('main'); if (!im || !im.naturalWidth || !m || !l.offsetHeight || scrollY > 300) return;
+    var b = l.getBoundingClientRect(), a = im.naturalWidth / im.naturalHeight, web = innerWidth > 1023, R = [], r = D.createRange(), q = [m], e, i;
+    while ((e = q.shift())) { if (e.nodeType === 3) { if (e.data.trim()) { r.selectNodeContents(e); R.push.apply(R, r.getClientRects()); } continue; } if (e.nodeType !== 1) continue; var x = e.getBoundingClientRect(); if (x.top > b.bottom || !x.width) continue; var c = getComputedStyle(e); if (c.visibility === 'hidden' || c.opacity === '0') continue;
+      if (e !== m && (/^(IMG|INPUT|SELECT|BUTTON|svg|CANVAS)$/i.test(e.tagName) || !/, 0\)$|transparent/.test(c.backgroundColor) || parseFloat(c.borderTopWidth) && !/, 0\)$/.test(c.borderTopColor))) R.push(x); else for (i = 0; i < e.childNodes.length; i++) q.push(e.childNodes[i]); }
+    var best = null, T = b.top + (web ? 10 : 6), pad = web ? 14 : 8, max = web ? 230 : 150, min = web ? 112 : 84, right = Math.min(innerWidth - 8, innerWidth / 2 + 640);
+    for (var X = right; X > innerWidth * .45; X -= 16) { var h = max; for (; h >= min; h -= 6) { var w = h * a, L = X - w, B = T + h, hit = R.some(function (o) { return o.left < X + pad && o.right > L - pad && o.top < B - 4 && o.bottom > T; }); if (!hit) break; } if (h >= min && (!best || h > best.h + 24)) best = { h: h, x: X - h * a }; }
+    mo.classList.toggle('on', !!best); if (best) { mo.style.height = best.h + 'px'; mo.style.left = best.x - b.left + 'px'; mo.style.top = T - b.top + 'px'; }
+  }
+  var st; function soon() { clearTimeout(st); st = setTimeout(stand, 90); }
+  addEventListener('load', soon); addEventListener('resize', soon); D.addEventListener('DOMContentLoaded', function () { soon(); var m = D.querySelector('main'); if (m) { var o = new MutationObserver(soon); o.observe(m, { childList: true, subtree: true }); setTimeout(function () { o.disconnect(); }, 6000); } }); if (D.fonts) D.fonts.ready.then(soon);
 })();
