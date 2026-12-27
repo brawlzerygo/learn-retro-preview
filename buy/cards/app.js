@@ -169,10 +169,11 @@
   function pager(n) { if (S.pg > n - 1) S.pg = n - 1; return '<p class="mmore note">' + (S.pg < n - 1 ? 'Loading more cards' : '') + '</p>'; }
   function more() {
     if (io) io.disconnect(); var el = host.querySelector('.mmore'), g = host.querySelector('.mcards'); if (!el || !g || !el.textContent) return;
-    io = new IntersectionObserver(function (l) {
-      if (!l.some(function (e) { return e.isIntersecting; })) return; io.disconnect(); var list = shown(); S.pg++; wasPg = S.pg;
-      g.insertAdjacentHTML('beforeend', list.slice(S.pg * PAGE, S.pg * PAGE + PAGE).map(draw1).join('')); if ((S.pg + 1) * PAGE >= list.length) el.textContent = ''; more();
-    }, { rootMargin: '1200px 0px' }); io.observe(el);
+    var add = function () { var list = shown(); S.pg++; wasPg = S.pg;
+      g.insertAdjacentHTML('beforeend', list.slice(S.pg * PAGE, S.pg * PAGE + PAGE).map(draw1).join('')); if ((S.pg + 1) * PAGE >= list.length) el.textContent = ''; else el.textContent = 'Loading more cards'; more();
+    };
+    if ((S.pg + 1) % 4 === 0) { el.innerHTML = '<button type="button" class="btn">Show more cards</button>'; el.firstChild.onclick = add; } // now and then a button, so the footer can be reached
+    else { io = new IntersectionObserver(function (l) { if (l.some(function (e) { return e.isIntersecting; })) { io.disconnect(); add(); } }, { rootMargin: '1200px 0px' }); io.observe(el); }
     if (wasPg > 0 && S.pg === 0) { var q = host.querySelector('.mgrid'); if (q.getBoundingClientRect().top < 0) q.scrollIntoView({ block: 'start' }); } wasPg = S.pg; // a new filter starts from the top
   }
   function shown() {

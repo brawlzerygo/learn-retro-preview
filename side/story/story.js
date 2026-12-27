@@ -56,10 +56,16 @@
   var STOPS = [0, 2.45, 3.8, 5.79].concat(YR, [13.2, END, LOOP]), play = null, ended = 0, next = 0; /* each stop is where that scene's last move has finished */
   function pos(at) { var q = root.getBoundingClientRect(); return q.top + scrollY + at / LOOP * (q.height - go.getBoundingClientRect().height); }
   function jump(at) { scrollTo({ top: pos(at), behavior: 'instant' }); }
-  function run1(at, ms) { var d = Math.abs(at - t); play = { a: t, b: at, s: 0, ms: calm ? 1 : ms || 480 + 640 * d }; next = 0; kick(); }
+  function run1(at, ms) { var d = Math.abs(at - t); play = { a: t, b: at, s: 0, ms: calm ? 1 : ms || Math.min(4800, 1100 + 1150 * d) }; next = 0; kick(); }
   /* the last scene leads back into the first, both ways, so the story never ends (Zack, 2026-12-26: "infinite scrolling"). LOOP looks exactly like 0. */
   function wrap() { if (!play && t >= LOOP - .001) { t = 0; jump(0); first = 1; } }
-  function step(dir) { if (dir < 0 && !play && t < .06) { t = LOOP; jump(LOOP); } var from = play ? play.b : t, l = STOPS.filter(function (x) { return dir > 0 ? x > from + .06 : x < from - .06; }); if (!l.length) return false; run1(dir > 0 ? l[0] : l[l.length - 1]); return true; }
+  /* the footer is a stop of its own: last scene, footer, then round to the first scene */
+  var ft = D.getElementById('lrfoot'), html = D.documentElement, up = false, upAt = 0;
+  function foot(on) { if (on === up || !ft) return; up = on; upAt = performance.now(); if (on) { ft.scrollTop = 0; html.style.setProperty('--fh', ft.offsetHeight + 'px'); } html.classList.toggle('st-foot', on); }
+  function step(dir) {
+    if (up) { if (performance.now() - upAt < 900) return true; foot(false); if (dir < 0) { ended = performance.now(); return true; } }
+    else if (dir > 0 && !play && ft && Math.abs(t - END) < .06) { foot(true); ended = performance.now() + 700; return true; }
+    if (dir < 0 && !play && t < .06) { t = LOOP; jump(LOOP); } var from = play ? play.b : t, l = STOPS.filter(function (x) { return dir > 0 ? x > from + .06 : x < from - .06; }); if (!l.length) return false; run1(dir > 0 ? l[0] : l[l.length - 1]); return true; }
   function frame(now) {
     run = 0;
     if (play) { if (!play.s) play.s = now; var k = cl((now - play.s) / play.ms, 0, 1); t = mix(play.a, play.b, k < 1 ? .5 - Math.cos(Math.PI * k) / 2 : 1); jump(t); if (k === 1) { play = null; ended = performance.now(); wrap(); if (next) step(next); } }
@@ -120,32 +126,36 @@
   function stand(e, p, s, o, z) { if (!show(e, o)) return; e.style.zIndex = z; e.style.transform = 'perspective(' + 1500 * U + 'px) translate3d(' + p.x * U + 'px,' + p.y * U + 'px,' + p.z * U + 'px) scale(' + s + ')'; }
   function face(e, id, ry) { var a = Math.abs(ry) % 360, f = a > 90 && a < 270 ? 'back' : id; if (e._f !== f) { e._f = f; e.style.backgroundImage = 'url(' + im(f) + ')'; } }
 
-  rb.forEach(function (b, i) { b.addEventListener('click', function () { run1(YR[i], 1100); }); });
+  rb.forEach(function (b, i) { b.addEventListener('click', function () { foot(false); run1(YR[i], Math.min(3600, 1600 + 500 * Math.abs(YR[i] - t))); }); });
   dot.addEventListener('click', function () { if (!play) step(1); });
   /* is the story what's on screen? */
-  function mine(dir) { var r = root.getBoundingClientRect(); return r.top < 70; }
+  function mine(dir) { return up ? edge(dir) : root.getBoundingClientRect().top < 70; }
   /* ask for a scene while one is playing: turning back happens at once, going on waits for this one to end */
   function push(dir, late) { if (!play) return step(dir); if ((play.b - play.a) * dir < 0) step(dir); else if (late) next = dir; }
+  function both(ev, fn, o) { root.addEventListener(ev, fn, o); addEventListener('DOMContentLoaded', function () { ft = D.getElementById('lrfoot'); if (ft) ft.addEventListener(ev, fn, o); }); }
   var wAt = 0, wLast = 0, wSum = 0, wDone = false;
-  root.addEventListener('wheel', function (e) {
+  both('wheel', function (e) {
     if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; var dir = e.deltaY > 0 ? 1 : -1, now = performance.now(), d = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), fresh = now - wAt > 160 || wSum * dir < 0;
     if (fresh) { wSum = 0; wDone = false; } wSum += d * dir; var held = !play && wDone && d >= 20 && d >= wLast * .9 && now - ended > 320; wAt = now; wLast = d; /* held: still turning the wheel, and not a trackpad gliding to a halt */
     if (!mine(dir) || !e.cancelable) return; e.preventDefault(); if (wDone && !held || Math.abs(wSum) < 4) return; wDone = true; push(dir, play && now - play.s > play.ms * .5);
   }, { passive: false });
+  /* a footer taller than the screen scrolls inside first; at its edge the story takes over again */
+  function edge(dir) { return dir > 0 ? ft.scrollTop + ft.clientHeight >= ft.scrollHeight - 2 : ft.scrollTop <= 1; }
   var ts = null;
-  root.addEventListener('touchstart', function (e) { ts = e.touches.length === 1 && !e.target.closest('input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
-  root.addEventListener('touchmove', function (e) {
+  both('touchstart', function (e) { ts = e.touches.length === 1 && !e.target.closest('input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  both('touchmove', function (e) {
     if (!ts || e.touches.length > 1) return; var y = ts.y - e.touches[0].clientY, x = ts.x - e.touches[0].clientX, dir = y > 0 ? 1 : -1; if (ts.no) return; if (!ts.on) { if (Math.abs(y) < 4 && Math.abs(x) < 4) return; if (Math.abs(x) > Math.abs(y) || !mine(dir)) { ts.no = 1; return; } ts.on = 1; }
     if (e.cancelable) e.preventDefault(); if (!ts.done && Math.abs(y) > 18) { ts.done = 1; push(dir, 1); }
   }, { passive: false });
   addEventListener('keydown', function (e) {
-    var dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key], a = D.activeElement; if (!dir || e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented || a && a !== D.body && (!root.contains(a) || /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || e.key === ' ') || !mine(dir)) return;
+    var dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key], a = D.activeElement; if (!dir || e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented || a && a !== D.body && (!root.contains(a) && !(ft && ft.contains(a)) || /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || e.key === ' ') || !mine(dir)) return;
     e.preventDefault(); if (!e.repeat || !play) push(dir, !e.repeat);
   });
   /* any other way in (the scroll bar, a find on the page): finish the scene once it stops moving */
   var idle; function settle() { clearTimeout(idle); if (play || calm) return; idle = setTimeout(function () { if (play || D.hidden) return; var to = target(), n = STOPS.reduce(function (a, b) { return Math.abs(b - to) < Math.abs(a - to) ? b : a; }); if (Math.abs(n - to) > .02) run1(n); }, 170); }
+  D.addEventListener('focusin', function (e) { if (ft && ft.contains(e.target)) { if (!up) { play = null; t = END; jump(END); foot(true); } } else if (up && root.contains(e.target)) foot(false); });
   addEventListener('scroll', function () { kick(); settle(); }, { passive: true });
-  var lw = 0; addEventListener('resize', function () { if (innerWidth === lw && !web) return kick(); var at = play ? play.b : t; lw = innerWidth; size(); play = null; jump(at); first = 1; kick(); });
+  var lw = 0; addEventListener('resize', function () { if (innerWidth === lw && !web) return kick(); var at = play ? play.b : t; lw = innerWidth; size(); play = null; foot(false); jump(at); first = 1; kick(); });
   if (matchMedia('(hover:hover) and (pointer:fine)').matches && !calm) { addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; kick(); }, { passive: true }); D.documentElement.addEventListener('pointerleave', function () { mx = my = 0; kick(); }); }
   lw = innerWidth; size(); kick(); W.ST_T = function () { return t; };
   /* load every picture before it is needed, so nothing pops in */

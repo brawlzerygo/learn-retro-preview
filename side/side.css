@@ -318,26 +318,13 @@ html[data-side] .builder .bres{max-height:calc(68vh/var(--zz))}
 html[data-side] :is(.tdpop,.tdpop.center){max-height:calc(86vh/var(--zz))}
 }
 
-/* The header and a slim footer stay on screen on every page; the page moves between them (Zack, 2026-12-26). --fb is the footer's height, --hb the header's.
-   "All links" opens the full footer above it. Anything else that sits at the bottom of the screen has to sit on --fb. */
-html{--fb:44px;--hb:66px}
-html[data-side]{scroll-padding:calc(var(--hb) + 10px) 0 calc(var(--fb) + 10px)}
-html[data-side] body{padding-bottom:var(--fb)!important}
-.lrfb,.lrfb *{box-sizing:border-box}
-.lrfb{position:fixed;left:0;right:0;bottom:0;z-index:42;height:var(--fb);background:#0d0806;border-top:1px solid #35281f;color:#c9b8a1;font:500 14.5px/1.3 "Space Grotesk",Verdana,sans-serif}
-.lrfb .in{display:flex;align-items:center;gap:6px;height:100%;max-width:1280px;margin:0 auto}
-.lrfb p{margin:0 auto 0 0;color:#a89783;white-space:nowrap}
-.lrfb :is(a,button){display:inline-flex;align-items:center;gap:6px;height:100%;padding:0 12px;border:0;background:none;color:#d8c6ad!important;font:inherit;text-decoration:none!important;white-space:nowrap;cursor:pointer}
-.lrfb :is(a,button):hover{color:#fff!important}.lrfb :is(a,button):focus-visible{outline:2px solid #ffc46b;outline-offset:-3px}
-.lrfb .lrfb-b{color:#ffc46b!important;font-weight:600!important;margin-right:-12px}.lrfb-b svg{transition:rotate .2s}.lrfb-b[aria-expanded=true] svg{rotate:180deg}
-html[data-side][data-rw] footer#lrfoot{position:fixed!important;left:0;right:0;bottom:var(--fb);z-index:42!important;margin:0!important;max-height:calc(100vh/var(--zz) - var(--fb) - var(--hb) - 20px);overflow-y:auto;overscroll-behavior:contain;background:#140d09!important;border-top:1px solid #35281f!important;box-shadow:0 -24px 60px rgba(0,0,0,.6);visibility:hidden;opacity:0;transform:translateY(16px);transition:opacity .18s,transform .18s,visibility 0s .18s;scrollbar-width:thin;scrollbar-color:#4a3c31 transparent}
-html[data-side][data-rw].lrf-open footer#lrfoot{visibility:visible;opacity:1;transform:none;transition:opacity .18s,transform .18s}
-html[data-side] :is(.lesson-foot,.buybar){bottom:var(--fb)!important}
-html[data-side] #lr-consent{bottom:calc(var(--fb) + 8px)!important}
-@media(max-width:1340px){.lrfb .in{padding:0 28px}}
-@media(max-width:1023px){.lrfb .in{padding:0 8px}.lrfb-b{margin-right:0}html[data-side] .mz .mbar{top:var(--hb)}html[data-side] :is(.wk.wkopen .wk-side,.tdpop.sheet){z-index:43}}
-@media(max-width:899px){.lrfb p{display:none}}
-@media(max-width:767px){.lrfb .lr-cookie-link{display:none!important}.lrfb .in{justify-content:space-between;gap:0}.lrfb :is(a,button){padding:0 8px}}
-@media(max-width:374px){.lrfb{font-size:13.5px}.lrfb :is(a,button){padding:0 5px}}
-@media(prefers-reduced-motion:reduce){html[data-side][data-rw] footer#lrfoot,.lrfb-b svg{transition:none}}
-@media print{.lrfb{display:none}html[data-side][data-rw] footer#lrfoot{position:static!important;visibility:visible;opacity:1;transform:none}}
+/* The header stays on screen on every page (Zack, 2026-12-26). --hb is its height. The full footer closes the page. */
+html{--fb:0px;--hb:66px}
+html[data-side]{scroll-padding-top:calc(var(--hb) + 10px)}
+@media(max-width:1023px){html[data-side] .mz .mbar{top:var(--hb)}}
+/* the home story has no end, so its footer slides up as a stop of its own between the last scene and the first (story.js) */
+html:has(.st) footer#lrfoot{position:fixed!important;left:0;right:0;bottom:0;z-index:30;margin:0!important;max-height:calc(100vh/var(--zz) - var(--hb));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4a3c31 transparent;visibility:hidden;translate:0 100%;transition:translate .95s cubic-bezier(.45,.05,.25,1),visibility 0s .95s}
+html.st-foot footer#lrfoot{visibility:visible;translate:none;transition:translate .95s cubic-bezier(.45,.05,.25,1)}
+html:has(.st) .st-go{transition:translate .95s cubic-bezier(.45,.05,.25,1)}html.st-foot .st-go{translate:0 calc(-1*var(--fh,0px))}
+@media(prefers-reduced-motion:reduce){html:has(.st) :is(footer#lrfoot,.st-go){transition:none!important}}
+@media print{html:has(.st) footer#lrfoot{position:static!important;visibility:visible;translate:none}}

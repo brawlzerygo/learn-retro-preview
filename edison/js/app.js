@@ -1461,13 +1461,14 @@ function renderSearch(){
 }
 // Results keep loading as you scroll, 48 at a time (Zack, 2026-12-26: infinite scrolling, no page numbers). PAGE is how many batches are showing.
 const PER=48;let moreIO=null;
-function moreWhenNear(el,left,add){if(moreIO)moreIO.disconnect();el.innerHTML=left>0?'<span class="note">Loading more cards</span>':'';if(left<=0)return;
+function moreWhenNear(el,left,batch,add){if(moreIO)moreIO.disconnect();el.innerHTML=left>0?'<span class="note">Loading more cards</span>':'';if(left<=0)return;
+  if(batch%4===0){el.innerHTML='<button type="button" class="btn">Show more cards</button>';el.firstChild.onclick=add;return} // now and then a button, so the footer can be reached
   moreIO=new IntersectionObserver(l=>{if(l.some(e=>e.isIntersecting)){moreIO.disconnect();add()}},{rootMargin:'1200px 0px'});moreIO.observe(el)}
 function drawRes(more){
   const list=searchCards(SS),pages=Math.max(1,Math.ceil(list.length/PER));PAGE=Math.min(Math.max(1,PAGE),pages);const to=PAGE*PER,res=document.getElementById('res');if(!res)return;
   if(more)res.insertAdjacentHTML('beforeend',list.slice(to-PER,to).map(r=>thumb(r)).join(''));
   else{res.innerHTML=list.slice(0,to).map(r=>thumb(r)).join('')||'<p class="note">No cards match. Try fewer filters.</p>';document.getElementById('pgtop').innerHTML=`<span class="rcount">${list.length.toLocaleString()} card${list.length===1?'':'s'}</span>`}
-  moreWhenNear(document.getElementById('pgbot'),list.length-to,()=>{PAGE++;drawRes(true)});
+  moreWhenNear(document.getElementById('pgbot'),list.length-to,PAGE,()=>{PAGE++;drawRes(true)});
 }
 
 /* ============ STARTER DECKS ============ */
@@ -2012,7 +2013,7 @@ function renderRulings(){
     const pages=Math.max(1,Math.ceil(list.length/PER));RPAGE=Math.min(Math.max(1,RPAGE),pages);const to=RPAGE*PER,body=document.getElementById('rulbody');if(!body)return;
     if(more===true)body.insertAdjacentHTML('beforeend',list.slice(to-PER,to).map(row).join(''));
     else{body.innerHTML=list.slice(0,to).map(row).join('')||'<p class="note">No rulings match.</p>';document.getElementById('rpgtop').innerHTML=`<span class="rcount">${list.length.toLocaleString()} card${list.length===1?'':'s'}</span>`}
-    moreWhenNear(document.getElementById('rpgbot'),list.length-to,()=>{RPAGE++;draw(true)})};
+    moreWhenNear(document.getElementById('rpgbot'),list.length-to,RPAGE,()=>{RPAGE++;draw(true)})};
   document.getElementById('rulq').oninput=e=>{RULQ=e.target.value;RPAGE=1;draw()};draw();
 }
 
