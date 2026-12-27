@@ -39,7 +39,7 @@
 
   var CAM, HOLD, PILE = 3.98;
   function size() {
-    var z = root.currentCSSZoom || 1; var fb = D.querySelector('.lrfb'); fb = fb ? fb.offsetHeight : 0; go.style.height = z !== 1 ? innerHeight / z - fb + 'px' : ''; vw = innerWidth / z; vh = go.clientHeight; web = vw > 1023; U = web ? Math.max(vw / 1750, Math.min(vw / 1440, vh / 800)) : Math.min(vw / 390, vh / 620); H = vh / U; root.style.setProperty('--u', U); root.style.setProperty('--ys', web ? 330 : 150);
+    var z = root.currentCSSZoom || 1; var fb = parseFloat(getComputedStyle(D.documentElement).getPropertyValue('--fb')) || 0; /* the footer comes later in the page, so ask the style sheet */ go.style.height = z !== 1 ? innerHeight / z - fb + 'px' : ''; vw = innerWidth / z; vh = go.clientHeight; web = vw > 1023; U = web ? Math.max(vw / 1750, Math.min(vw / 1440, vh / 800)) : Math.min(vw / 390, vh / 620); H = vh / U; root.style.setProperty('--u', U); root.style.setProperty('--ys', web ? 330 : 150);
     root.style.height = vh * (1 + LOOP * (web ? .86 : .74)) + 'px';
     var u = web ? 0 : -H * .17;
     //        t     x    y    z  tilt turn zoom
